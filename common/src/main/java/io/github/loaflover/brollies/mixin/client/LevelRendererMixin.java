@@ -1,8 +1,15 @@
 package io.github.loaflover.brollies.mixin.client;
 
+import io.github.loaflover.brollies.Shelter;
 import io.github.loaflover.brollies.client.RainCover;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -29,5 +36,19 @@ abstract class LevelRendererMixin {
         BlockPos top = level.getHeightmapPos(type, pos);
         boolean covered = level instanceof Level real && RainCover.height(real, pos.getX(), pos.getZ(), top.getY()) > top.getY();
         return covered ? top.atY(level.getMinBuildHeight()) : top; // the game skips splashes at the bottom of the world
+    }
+
+    /** Under cover the rain is muffled, as it is below a roof, and drops are heard tapping on the cloth. */
+    @Redirect(method = "tickRain", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/multiplayer/ClientLevel;playLocalSound(Lnet/minecraft/core/BlockPos;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FFZ)V"))
+    private void brollies$drumming(ClientLevel level, BlockPos pos, SoundEvent sound, SoundSource source, float volume, float pitch, boolean delay) {
+        Entity listener = Minecraft.getInstance().getCameraEntity();
+        if (listener != null && (sound == SoundEvents.WEATHER_RAIN && Shelter.isSheltered(listener) || Shelter.isUnderParasol(listener))) {
+            level.playLocalSound(pos, SoundEvents.WEATHER_RAIN_ABOVE, source, 0.1F, 0.5F, delay);
+            level.playLocalSound(BlockPos.containing(listener.getEyePosition()).above(), SoundEvents.POINTED_DRIPSTONE_DRIP_WATER, source,
+                    0.3F, 1.2F + 0.6F * level.random.nextFloat(), false);
+        } else {
+            level.playLocalSound(pos, sound, source, volume, pitch, delay);
+        }
     }
 }

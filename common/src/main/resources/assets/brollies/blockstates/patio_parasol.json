@@ -1,7 +1,10 @@
 {
   "variants": {
-    "half=lower": {
+    "half=lower,middle=false": {
       "model": "brollies:block/patio_parasol_lower"
+    },
+    "half=lower,middle=true": {
+      "model": "brollies:block/patio_parasol_middle"
     },
     "half=upper": {
       "model": "brollies:block/patio_parasol_upper"

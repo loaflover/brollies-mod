@@ -22,7 +22,11 @@ public final class Compat {
     }
 
     public static ItemStack dyed(DyeColor colour) {
-        return DyedItemColor.applyDyes(Content.stackOf(UmbrellaKind.WOOL), List.of(DyeItem.byColor(colour)));
+        return dyed(List.of(colour));
+    }
+
+    public static ItemStack dyed(List<DyeColor> colours) {
+        return DyedItemColor.applyDyes(Content.stackOf(UmbrellaKind.WOOL), colours.stream().map(DyeItem::byColor).toList());
     }
 
     public static int colour(ItemStack stack) {

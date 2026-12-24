@@ -10,15 +10,17 @@ Umbrellas that really keep the rain and sun off. Dye them, glide with one, or te
 
 **Umbrellas**
 
-- **Umbrella** (wool and sticks): dye it in any of the 16 colours, or mix your own.
+- **Umbrella** (wool and sticks): takes the colour of the wool you use. Dye it later, or mix your own colour.
 - **Paper Umbrella** (paper and bamboo): cheap, but it wears out fast.
 - **Copper Umbrella**: attracts lightning to whoever holds it in a thunderstorm. You have been warned.
 - **Phantom Umbrella** (phantom membrane): slows your fall while you hold it.
 
 **Blocks**
 
-- **Patio Parasol**: shelters the 3x3 area beneath it.
-- **Umbrella Stand**: stores one umbrella and shows it. Works with comparators.
+- **Patio Parasol**: shelters the 3x3 area beneath it. Right-click it with a stick to make it taller.
+- **Umbrella Stand**: holds up to four umbrellas and shows them. Works with comparators.
+
+**Rain sounds different** under an umbrella or a parasol: muffled, with drops tapping on the cloth.
 
 **Villagers and wandering traders** put up an umbrella when it rains on them and put it away afterwards.
 
@@ -35,6 +37,7 @@ Four settings in `config/brollies.properties` turn off villager umbrellas, light
 - The parasol's canopy is wider than its block, so it will poke through walls and blocks placed right next to it.
 - Villager umbrellas are only a picture. They cannot be traded for, stolen or dropped, and they do not shelter the villager.
 - Villagers with a changed model from another mod may not show an umbrella.
+
 ## Categories
 
 Main: Cosmetic. Also: Armor, Tools, and Weapons; Adventure and RPG.
@@ -43,10 +46,10 @@ Main: Cosmetic. Also: Armor, Tools, and Weapons; Adventure and RPG.
 
 | File | Minecraft | Loader | Needs |
 |---|---|---|---|
-| `brollies-forge-1.20.1-1.0.0.jar` | 1.20.1 | Forge (tested on 47.4.32) | nothing else |
-| `brollies-fabric-1.20.1-1.0.0.jar` | 1.20.1 | Fabric (tested on loader 0.16.14 and 0.20.1) | Fabric API |
-| `brollies-neoforge-1.21.1-1.0.0.jar` | 1.21.1 | NeoForge (tested on 21.1.268) | nothing else |
+| `brollies-forge-1.20.1-1.1.0.jar` | 1.20.1 | Forge (tested on 47.4.32) | nothing else |
+| `brollies-fabric-1.20.1-1.1.0.jar` | 1.20.1 | Fabric (tested on loader 0.16.14 and 0.20.1) | Fabric API |
+| `brollies-neoforge-1.21.1-1.1.0.jar` | 1.21.1 | NeoForge (tested on 21.1.268) | nothing else |
 
 ## Pictures
 
-Use the ones in `screenshots/`.
+Use the ones in `screenshots/`. `icon.png` is the page icon.

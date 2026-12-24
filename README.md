@@ -4,12 +4,12 @@ Umbrellas that really keep the rain and sun off.
 
 | Item | Made from | What it does |
 |---|---|---|
-| Umbrella | 3 wool, 2 sticks | Keeps you dry and out of the sun. Dye it any colour. |
+| Umbrella | 3 wool, 2 sticks | Keeps you dry and out of the sun. Takes the colour of its wool, and can be dyed. |
 | Paper Umbrella | 3 paper, 2 bamboo | The same shelter, but it wears out fast. |
 | Copper Umbrella | umbrella + 3 copper ingots | The same shelter, but it attracts lightning to you in thunderstorms. |
 | Phantom Umbrella | umbrella + 3 phantom membranes | The same shelter, and it slows long falls. |
-| Patio Parasol | 3 wool, 2 wooden fences | Shelters the 3x3 area under it. Two blocks tall. |
-| Umbrella Stand | 7 bricks | Holds one umbrella. Right-click to put it in or take it out. |
+| Patio Parasol | 3 wool, 2 wooden fences | Shelters the 3x3 area under it. Two blocks tall; right-click it with a stick to make it taller, up to four. |
+| Umbrella Stand | 7 bricks | Holds four umbrellas. Right-click with one to put it in, or with anything else to take the last one out. |
 
 Villagers and wandering traders put up umbrellas when it rains on them.
 
@@ -21,9 +21,11 @@ Villagers and wandering traders put up umbrellas when it rains on them.
 - Umbrellas only wear out while they are really keeping off rain or sun. In steady rain an umbrella
   lasts about 30 minutes and a paper one about 4. Repair them in an anvil with wool, paper, copper
   ingots or phantom membranes.
-- Dyes mix the same way as on leather armour. Wash the colour out in a cauldron to start again.
+- Dyes mix the same way as on leather armour, and so does wool of different colours. White wool gives the plain
+  umbrella. Wash the colour out in a cauldron to start again.
+- Under an umbrella or a parasol, rain sounds muffled and drops tap on the cloth.
 - A lightning rod nearby still takes the strike before a copper umbrella does.
-- A comparator reads 15 from a full umbrella stand and 0 from an empty one.
+- A comparator reads 0, 4, 8, 12 or 15 from a stand with none to four umbrellas.
 
 ## Settings
 

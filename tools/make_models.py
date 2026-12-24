@@ -113,11 +113,10 @@ def umbrella_templates():
     hand = {"rotation": [18, 0, 8], "translation": [0, 6.5, 0.5], "scale": [1, 1, 1]}
     # In first person the canopy sits high up, so it frames the view instead of blocking it.
     first = {"rotation": [4, 0, 6], "translation": [4, 13, -2.5], "scale": [0.7, 0.7, 0.7]}
-    mirror = lambda d: {**d, "rotation": [d["rotation"][0], -d["rotation"][1], -d["rotation"][2]]}
+    # No left hand entries: the game mirrors the right hand ones by itself.
     write("models/item/template_umbrella_open", {
         "gui_light": "side", "textures": {"particle": "#cloth"}, "elements": parts,
-        "display": {"thirdperson_righthand": hand, "thirdperson_lefthand": mirror(hand),
-                    "firstperson_righthand": first, "firstperson_lefthand": mirror(first)}})
+        "display": {"thirdperson_righthand": hand, "firstperson_righthand": first}})
 
     # Closed: point down, handle up, standing on y = 0.
     def cloth(half, y0, y1, v):
@@ -161,6 +160,12 @@ def parasol():
         "textures": {"particle": "brollies:block/patio_parasol_cloth", "pole": "brollies:block/patio_parasol_pole",
                      "base": "brollies:block/patio_parasol_base"}, "elements": lower})
 
+    # The extra piece in a parasol that was made taller.
+    write("models/block/patio_parasol_middle", {
+        "parent": "minecraft:block/block",
+        "textures": {"particle": "brollies:block/patio_parasol_pole", "pole": "brollies:block/patio_parasol_pole"},
+        "elements": [shaft(7, 9, 0, 16, pole, 0, caps=False)]})
+
     cos, sin, rim_y = math.cos(math.radians(22.5)), math.sin(math.radians(22.5)), 16
     top = rim_y + 24 / cos * sin
     step = lambda r: top - r / cos * sin
@@ -185,8 +190,10 @@ def parasol():
         "textures": {"particle": "brollies:block/patio_parasol_cloth", "pole": "brollies:block/patio_parasol_pole",
                      **{t: f"brollies:block/patio_parasol_{t}" for t in ("cloth", "corner", "fringe")}},
         "elements": upper})
-    write("blockstates/patio_parasol", {"variants": {f"half={h}": {"model": f"brollies:block/patio_parasol_{h}"}
-                                                     for h in ("lower", "upper")}})
+    write("blockstates/patio_parasol", {"variants": {
+        "half=lower,middle=false": {"model": "brollies:block/patio_parasol_lower"},
+        "half=lower,middle=true": {"model": "brollies:block/patio_parasol_middle"},
+        "half=upper": {"model": "brollies:block/patio_parasol_upper"}}})
     write("models/item/patio_parasol", {"parent": "minecraft:item/generated", "textures": {"layer0": "brollies:item/patio_parasol"}})
 
 

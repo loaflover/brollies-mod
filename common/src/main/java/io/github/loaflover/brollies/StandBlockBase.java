@@ -41,23 +41,23 @@ public abstract class StandBlockBase extends BaseEntityBlock {
         return RenderShape.MODEL;
     }
 
-    /** Takes the stored umbrella out, or puts the held one in. */
+    /** Puts the held umbrella in, or takes one out when holding anything else. */
     protected static InteractionResult interact(Level level, BlockPos pos, Player player, InteractionHand hand) {
         if (!(level.getBlockEntity(pos) instanceof StandBlockEntityBase stand)) return InteractionResult.PASS;
         ItemStack held = player.getItemInHand(hand);
-        if (!stand.getUmbrella().isEmpty()) {
+        boolean puttingIn = held.getItem() instanceof UmbrellaItemBase;
+        if (puttingIn ? stand.umbrellas().size() >= StandBlockEntityBase.SIZE : stand.umbrellas().isEmpty()) return InteractionResult.PASS;
+        if (!puttingIn) {
             if (!level.isClientSide) {
-                ItemStack out = stand.getUmbrella();
-                stand.setUmbrella(ItemStack.EMPTY);
+                ItemStack out = stand.takeLast();
                 if (held.isEmpty()) player.setItemInHand(hand, out);
                 else if (!player.getInventory().add(out)) player.drop(out, false);
                 level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1.0F, 0.9F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (!(held.getItem() instanceof UmbrellaItemBase)) return InteractionResult.PASS;
         if (!level.isClientSide) {
-            stand.setUmbrella(player.getAbilities().instabuild ? held.copyWithCount(1) : held.split(1));
+            stand.add(player.getAbilities().instabuild ? held.copyWithCount(1) : held.split(1));
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1.0F, 0.9F);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -66,7 +66,9 @@ public abstract class StandBlockBase extends BaseEntityBlock {
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof StandBlockEntityBase stand) {
-            Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stand.getUmbrella());
+            for (ItemStack umbrella : stand.umbrellas()) {
+                Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, umbrella);
+            }
             level.updateNeighbourForOutputSignal(pos, this);
         }
         super.onRemove(state, level, pos, newState, moved);
@@ -80,6 +82,7 @@ public abstract class StandBlockBase extends BaseEntityBlock {
     @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         BlockEntity entity = level.getBlockEntity(pos);
-        return entity instanceof StandBlockEntityBase stand && !stand.getUmbrella().isEmpty() ? 15 : 0;
+        // 0, 4, 8, 12 and 15.
+        return entity instanceof StandBlockEntityBase stand ? Math.min(15, 4 * stand.umbrellas().size()) : 0;
     }
 }

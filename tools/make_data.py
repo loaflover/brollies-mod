@@ -61,13 +61,16 @@ for base, new in (("common-1.20.1", False), ("neoforge-1.21.1", True)):
 
     for block in ("patio_parasol", "umbrella_stand"):
         entry = {"type": "minecraft:item", "name": f"{MOD}:{block}"}
-        if block == "patio_parasol":  # two blocks tall: only the bottom half drops it
-            entry["conditions"] = [{"condition": "minecraft:block_state_property", "block": f"{MOD}:{block}",
-                                    "properties": {"half": "lower"}}]
+        entries = [entry]
+        if block == "patio_parasol":  # the bottom drops the parasol, and each extra piece drops its stick
+            entries.append({"type": "minecraft:item", "name": "minecraft:stick"})
+            for e, middle in zip(entries, ("false", "true")):
+                e["conditions"] = [{"condition": "minecraft:block_state_property", "block": f"{MOD}:{block}",
+                                    "properties": {"half": "lower", "middle": middle}}]
         write(base, f"{MOD}/loot_table{s}/blocks/{block}.json", {
             "type": "minecraft:block",
-            "pools": [{"rolls": 1, "bonus_rolls": 0, "entries": [entry],
-                       "conditions": [{"condition": "minecraft:survives_explosion"}]}],
+            "pools": [{"rolls": 1, "bonus_rolls": 0, "entries": [e],
+                       "conditions": [{"condition": "minecraft:survives_explosion"}]} for e in entries],
         })
 
     write(base, f"minecraft/tags/block{s}/mineable/axe.json", tag(f"{MOD}:patio_parasol"))

@@ -13,7 +13,33 @@
               "condition": "minecraft:block_state_property",
               "block": "brollies:patio_parasol",
               "properties": {
-                "half": "lower"
+                "half": "lower",
+                "middle": "false"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:stick",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "brollies:patio_parasol",
+              "properties": {
+                "half": "lower",
+                "middle": "true"
               }
             }
           ]
