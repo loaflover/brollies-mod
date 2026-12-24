@@ -1,0 +1,16 @@
+{
+  "itemGroup.brollies": "Brollies",
+  "item.brollies.umbrella": "Umbrella",
+  "item.brollies.paper_umbrella": "Paper Umbrella",
+  "item.brollies.copper_umbrella": "Copper Umbrella",
+  "item.brollies.phantom_umbrella": "Phantom Umbrella",
+  "block.brollies.patio_parasol": "Patio Parasol",
+  "block.brollies.umbrella_stand": "Umbrella Stand",
+  "tooltip.brollies.shelter": "Hold it to keep rain and sun off you",
+  "tooltip.brollies.umbrella": "Can be dyed",
+  "tooltip.brollies.paper_umbrella": "Wears out fast",
+  "tooltip.brollies.copper_umbrella": "Warning: attracts lightning to you in thunderstorms!",
+  "tooltip.brollies.phantom_umbrella": "Slows your fall while held",
+  "tooltip.brollies.patio_parasol": "Shelters the 3x3 area beneath it",
+  "tooltip.brollies.umbrella_stand": "Right-click to store or take one umbrella"
+}

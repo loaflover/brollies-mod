@@ -1,0 +1,21 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "brollies:item/umbrella_canopy",
+    "layer1": "brollies:item/umbrella_handle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "brollies:pose": 0.5
+      },
+      "model": "brollies:item/umbrella_open"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 1.0
+      },
+      "model": "brollies:item/umbrella_closed"
+    }
+  ]
+}

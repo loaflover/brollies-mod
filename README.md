@@ -1,0 +1,62 @@
+# Brollies
+
+Umbrellas that really keep the rain and sun off.
+
+| Item | Made from | What it does |
+|---|---|---|
+| Umbrella | 3 wool, 2 sticks | Keeps you dry and out of the sun. Dye it any colour. |
+| Paper Umbrella | 3 paper, 2 bamboo | The same shelter, but it wears out fast. |
+| Copper Umbrella | umbrella + 3 copper ingots | The same shelter, but it attracts lightning to you in thunderstorms. |
+| Phantom Umbrella | umbrella + 3 phantom membranes | The same shelter, and it slows long falls. |
+| Patio Parasol | 3 wool, 2 wooden fences | Shelters the 3x3 area under it. Two blocks tall. |
+| Umbrella Stand | 7 bricks | Holds one umbrella. Right-click to put it in or take it out. |
+
+Villagers and wandering traders put up umbrellas when it rains on them.
+
+## Good to know
+
+- Hold the umbrella in either hand. A zombie or skeleton holding one does not burn in daylight.
+- "Dry" counts for the whole game. While you hold an umbrella, rain does not put out your fire,
+  and a Riptide trident does not work from rain alone.
+- Umbrellas only wear out while they are really keeping off rain or sun. In steady rain an umbrella
+  lasts about 30 minutes and a paper one about 4. Repair them in an anvil with wool, paper, copper
+  ingots or phantom membranes.
+- Dyes mix the same way as on leather armour. Wash the colour out in a cauldron to start again.
+- A lightning rod nearby still takes the strike before a copper umbrella does.
+- A comparator reads 15 from a full umbrella stand and 0 from an empty one.
+
+## Settings
+
+`config/brollies.properties`, made the first time you run the mod. Restart after changing it.
+
+| Setting | Who sets it | Turns off |
+|---|---|---|
+| `villagers` | each player | villager and trader umbrellas (they are only a picture) |
+| `lightning` | the server | the copper umbrella attracting lightning |
+| `durability` | the server | all umbrella wear |
+| `slow_falling` | the server | the phantom umbrella's slow falling |
+
+## Install
+
+Put the file for your version in `mods/`, on both the server and every player's game.
+The Fabric version also needs Fabric API.
+
+| Minecraft | Loader |
+|---|---|
+| 1.20.1 | Forge 47.2 or newer |
+| 1.20.1 | Fabric, with Fabric API |
+| 1.21.1 | NeoForge 21.1 |
+
+## For developers
+
+- `common/` is shared by all versions, `common-1.20.1/` by the two 1.20.1 ones.
+- `tools/make_data.py`, `make_models.py` and `draw_textures.py` write the recipes, models and pictures.
+- To change the art, see [ASSETS.md](ASSETS.md).
+
+## Building
+
+Needs Java 21; Java 17 is downloaded automatically for Forge.
+
+- Everything: `./gradlew build` (on Windows: `gradlew.bat build`)
+- One version: `./gradlew :fabric-1.20.1:build`
+- Finished files: `<version>/build/libs/`

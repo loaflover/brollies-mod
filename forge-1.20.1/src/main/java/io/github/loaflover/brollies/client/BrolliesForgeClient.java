@@ -1,0 +1,51 @@
+package io.github.loaflover.brollies.client;
+
+import io.github.loaflover.brollies.Brollies;
+import io.github.loaflover.brollies.Content;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.client.renderer.item.ItemPropertyFunction;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.item.Item;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+
+/** Loaded by Forge on the client only. */
+@Mod.EventBusSubscriber(modid = Brollies.ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class BrolliesForgeClient {
+    private BrolliesForgeClient() {}
+
+    @SubscribeEvent
+    static void setup(FMLClientSetupEvent event) {
+        ItemPropertyFunction pose = (stack, level, entity, seed) -> UmbrellaModels.currentPose();
+        event.enqueueWork(() -> {
+            for (Item item : Content.UMBRELLAS.values()) ItemProperties.register(item, UmbrellaModels.PROPERTY, pose);
+        });
+    }
+
+    @SubscribeEvent
+    static void colours(RegisterColorHandlersEvent.Item event) {
+        for (Item item : Content.UMBRELLAS.values()) event.register(UmbrellaModels::tint, item);
+    }
+
+    @SubscribeEvent
+    static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(Content.standEntity, StandRenderer::new);
+    }
+
+    @SubscribeEvent
+    static void layers(EntityRenderersEvent.AddLayers event) {
+        addUmbrella(event.getRenderer(EntityType.VILLAGER));
+        addUmbrella(event.getRenderer(EntityType.WANDERING_TRADER));
+    }
+
+    private static <T extends AbstractVillager, M extends EntityModel<T>> void addUmbrella(LivingEntityRenderer<T, M> renderer) {
+        if (renderer != null) renderer.addLayer(new VillagerUmbrellaLayer<>(renderer));
+    }
+}

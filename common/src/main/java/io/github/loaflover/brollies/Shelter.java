@@ -1,0 +1,130 @@
+package io.github.loaflover.brollies;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+/** Who is sheltered, and what that costs their umbrella. */
+public final class Shelter {
+    /** How far above an entity's feet a parasol canopy still counts. */
+    private static final int PARASOL_REACH = 4;
+    /** Chance per tick (one in this many) of losing a point of durability in the rain. */
+    private static final int RAIN_WEAR = 100;
+    /** The sunburn check already passes only about once a second, so this gives a similar rate to rain. */
+    private static final int SUN_WEAR = 4;
+    private static final int GLIDE_WEAR = 20;
+    /** Long enough to hide network jitter, short enough to end soon after the umbrella is put away. */
+    private static final int GLIDE_TICKS = 12;
+    private static final int GLIDE_RENEW = 4;
+    /** Falls shorter than this (a normal jump is 1.25) do not open the glide. */
+    private static final float GLIDE_START = 1.3F;
+
+    private Shelter() {}
+
+    public static boolean isUmbrella(LivingEntity entity, InteractionHand hand) {
+        return entity.getItemInHand(hand).getItem() instanceof UmbrellaItemBase;
+    }
+
+    public static boolean isHolding(LivingEntity entity, UmbrellaKind kind) {
+        return handWith(entity, kind) != null;
+    }
+
+    private static InteractionHand handWith(LivingEntity entity, UmbrellaKind kind) {
+        if (entity.getMainHandItem().getItem() instanceof UmbrellaItemBase u && u.kind == kind) return InteractionHand.MAIN_HAND;
+        if (entity.getOffhandItem().getItem() instanceof UmbrellaItemBase u && u.kind == kind) return InteractionHand.OFF_HAND;
+        return null;
+    }
+
+    private static InteractionHand handWithAny(LivingEntity entity) {
+        if (isUmbrella(entity, InteractionHand.MAIN_HAND)) return InteractionHand.MAIN_HAND;
+        if (isUmbrella(entity, InteractionHand.OFF_HAND)) return InteractionHand.OFF_HAND;
+        return null;
+    }
+
+    public static boolean isSheltered(Entity entity) {
+        return entity instanceof LivingEntity living && handWithAny(living) != null || isUnderParasol(entity);
+    }
+
+    public static boolean isUnderParasol(Entity entity) {
+        return canopyHeight(entity.level(), entity.blockPosition()) != Integer.MIN_VALUE;
+    }
+
+    /** Y of the block holding the canopy that covers this position, or MIN_VALUE when none does. */
+    public static int canopyHeight(Level level, BlockPos feet) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = feet.getX() - 1; x <= feet.getX() + 1; x++) {
+            for (int z = feet.getZ() - 1; z <= feet.getZ() + 1; z++) {
+                // Most columns have nothing above the entity, and the height map says so cheaply.
+                int top = Math.min(level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, feet.getY() + PARASOL_REACH);
+                for (int y = feet.getY() + 1; y <= top; y++) {
+                    if (isCanopy(level.getBlockState(pos.set(x, y, z)))) return y;
+                }
+            }
+        }
+        return Integer.MIN_VALUE;
+    }
+
+    public static boolean isCanopy(BlockState state) {
+        return state.getBlock() instanceof ParasolBlockBase
+                && state.getValue(ParasolBlockBase.HALF) == DoubleBlockHalf.UPPER;
+    }
+
+    /** The game's own rule for "rain falls on this entity", before any umbrella is considered. */
+    public static boolean rainReaches(Entity entity) {
+        Level level = entity.level();
+        if (!level.isRaining()) return false;
+        BlockPos feet = entity.blockPosition();
+        return level.isRainingAt(feet)
+                || level.isRainingAt(BlockPos.containing(feet.getX(), entity.getBoundingBox().maxY, feet.getZ()));
+    }
+
+    /** Called when the sun would have set this mob on fire. Returns true when something shades it. */
+    public static boolean blockSun(LivingEntity entity) {
+        if (isUnderParasol(entity)) return true;
+        InteractionHand hand = handWithAny(entity);
+        if (hand == null) return false;
+        wear(entity, hand, SUN_WEAR);
+        return true;
+    }
+
+    /** Runs at the start of every living entity's tick, on the server only. */
+    public static void tick(LivingEntity entity) {
+        InteractionHand hand = handWithAny(entity);
+        if (hand == null) return;
+        if (rainReaches(entity) && !isUnderParasol(entity)) wear(entity, hand, RAIN_WEAR);
+        if (Config.slowFalling) glide(entity);
+    }
+
+    private static void glide(LivingEntity entity) {
+        if (entity.onGround() || entity.isPassenger() || entity.isInWater() || entity.isInLava()
+                || entity.isFallFlying() || entity.onClimbable() || entity.isNoGravity()) return;
+        if (entity instanceof Player player && player.getAbilities().flying) return;
+        InteractionHand hand = handWith(entity, UmbrellaKind.PHANTOM);
+        if (hand == null) return;
+
+        // The normal slow falling effect does the work, a few ticks at a time. That way the
+        // server is in charge and the player's own game needs to be told nothing extra.
+        MobEffectInstance current = entity.getEffect(MobEffects.SLOW_FALLING);
+        if (current == null && entity.fallDistance < GLIDE_START) return;
+        if (current != null && (current.getDuration() > GLIDE_TICKS || current.isInfiniteDuration())) return; // a real potion
+        if (current == null || current.getDuration() <= GLIDE_RENEW) {
+            entity.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, GLIDE_TICKS, 0, false, false, false));
+        }
+        entity.resetFallDistance();
+        wear(entity, hand, GLIDE_WEAR);
+    }
+
+    private static void wear(LivingEntity entity, InteractionHand hand, int oneIn) {
+        if (Config.durability && entity.getRandom().nextInt(oneIn) == 0) {
+            Compat.damageHeld(entity, hand);
+        }
+    }
+}

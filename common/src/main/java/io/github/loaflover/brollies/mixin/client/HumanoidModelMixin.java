@@ -1,0 +1,40 @@
+package io.github.loaflover.brollies.mixin.client;
+
+import io.github.loaflover.brollies.Shelter;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Holds the umbrella arm steady and out in front, instead of swinging it by the side. */
+@Mixin(HumanoidModel.class)
+abstract class HumanoidModelMixin<T extends LivingEntity> {
+    @Shadow public ModelPart rightArm;
+    @Shadow public ModelPart leftArm;
+    @Shadow public float swimAmount;
+
+    @Inject(method = "poseRightArm", at = @At("TAIL"))
+    private void brollies$rightArm(T entity, CallbackInfo ci) {
+        brollies$raise(entity, rightArm, HumanoidArm.RIGHT);
+    }
+
+    @Inject(method = "poseLeftArm", at = @At("TAIL"))
+    private void brollies$leftArm(T entity, CallbackInfo ci) {
+        brollies$raise(entity, leftArm, HumanoidArm.LEFT);
+    }
+
+    @Unique
+    private void brollies$raise(T entity, ModelPart arm, HumanoidArm side) {
+        InteractionHand hand = entity.getMainArm() == side ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+        if (swimAmount > 0 || entity.isFallFlying() || !Shelter.isUmbrella(entity, hand)) return;
+        arm.xRot = -1.4F; // the same angle zombies hold their arms at, so one item pose suits both
+        arm.yRot = side == HumanoidArm.RIGHT ? -0.15F : 0.15F;
+    }
+}

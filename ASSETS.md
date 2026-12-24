@@ -1,0 +1,101 @@
+# Replacing the art
+
+Every picture in Brollies was drawn by a script as a starting point. You can replace any of them, one at a time.
+
+## How to do it
+
+1. Open a picture in a pixel art program (Aseprite, Piskel, GIMP and paint.net all work).
+2. Paint over it. Keep the size at **16x16** and save as **PNG** with a transparent background.
+3. Save it with exactly the same name in the same folder.
+4. Build the mod (`./gradlew build`) and look at it in the game.
+
+32x32 also works if you want more detail. Keep the picture square.
+
+**Do not run `tools/draw_textures.py` after you replace something.** It would draw over your work.
+
+All paths below start from `common/src/main/resources/`.
+
+## 1. Easiest: inventory icons (16x16)
+
+Folder: `assets/brollies/textures/item/`
+
+| File | What it is | Watch out for |
+|---|---|---|
+| `patio_parasol.png` | Parasol icon | |
+| `paper_umbrella.png` | Paper umbrella icon | |
+| `copper_umbrella.png` | Copper umbrella icon | |
+| `phantom_umbrella.png` | Phantom umbrella icon | |
+| `umbrella_handle.png` | Handle and tip of the wool umbrella icon | Drawn on top of the canopy below |
+| `umbrella_canopy.png` | Cloth of the wool umbrella icon | **Use only greys.** The game adds the dye colour |
+
+## 2. Easy: block textures (16x16)
+
+Folder: `assets/brollies/textures/block/`
+
+| File | What it is | Watch out for |
+|---|---|---|
+| `umbrella_stand_side.png` | Sides of the stand | Only the middle 10 columns and bottom 11 rows show |
+| `umbrella_stand_top.png` | Rim and inside floor of the stand | The rim is the 10x10 ring in the middle |
+| `patio_parasol_pole.png` | Parasol pole | Only the left 4 columns show |
+| `patio_parasol_base.png` | Parasol foot | Only the middle 8x8 shows |
+| `patio_parasol_cloth.png` | Parasol stripes | The left and right edges must match, as it repeats |
+| `patio_parasol_corner.png` | The same stripes cut along the diagonal | Keep the see-through half exactly as it is |
+| `patio_parasol_fringe.png` | Fringe around the rim | Only the top 3 rows show |
+
+## 3. Medium: cloth and poles for the 3D umbrellas (16x16)
+
+Folder: `assets/brollies/textures/item/`
+
+These cover the open umbrella in your hand and the closed one in the stand.
+
+| File | What it is |
+|---|---|
+| `umbrella_open_cloth.png` | Wool canopy. **Use only greys**, the game adds the dye colour |
+| `paper_umbrella_open_cloth.png` | Paper canopy |
+| `copper_umbrella_open_cloth.png` | Copper canopy |
+| `phantom_umbrella_open_cloth.png` | Phantom canopy, with a ragged edge |
+| `umbrella_pole.png` | Wooden pole and grip |
+| `paper_umbrella_pole.png` | Bamboo pole and grip |
+| `copper_umbrella_pole.png` | Metal pole and grip |
+| `phantom_umbrella_pole.png` | Bone pole and grip |
+
+- The cloth picture is one of four matching sides. The point is the top of the umbrella and the bottom row is the rim.
+  Keep the wedge shape, or gaps will show where the sides meet.
+- On the poles, the left 4 columns are the shaft and columns 9 to 12 are the grip.
+
+## 4. The mod's icon (128x128)
+
+| File | Where it shows |
+|---|---|
+| `brollies_icon.png` | The in-game mod list. You can also use it for the CurseForge page, where 400x400 looks sharper |
+
+## 5. Harder: 3D models
+
+Open these in [Blockbench](https://www.blockbench.net) (free) with *File > Open Model*.
+
+| File | What it is |
+|---|---|
+| `assets/brollies/models/item/template_umbrella_open.json` | Open umbrella. All four umbrellas share it. The *Display* tab sets how it is held |
+| `assets/brollies/models/item/template_umbrella_closed.json` | Closed umbrella shown in the stand |
+| `assets/brollies/models/block/umbrella_stand.json` | Umbrella stand |
+| `assets/brollies/models/block/patio_parasol_lower.json` | Parasol foot and lower pole |
+| `assets/brollies/models/block/patio_parasol_upper.json` | Parasol canopy and upper pole |
+
+- Cloth faces of the two umbrella models need *Tint* switched on, or dyes will not colour them.
+- Do not run `tools/make_models.py` after editing these. It would write over your work.
+- To give one umbrella its own shape, edit its small file, such as `paper_umbrella_open.json`, in place of the template.
+
+## 6. Sounds
+
+Brollies has no sound files. It uses the game's own sounds:
+
+| Moment | Sound used now |
+|---|---|
+| Putting an umbrella in the stand | Item placed in an item frame |
+| Taking one out | Item taken from an item frame |
+| Umbrella breaking | Tool breaking |
+| Parasol placed, broken or walked on | Wool |
+| Stand placed, broken or walked on | Stone |
+
+New sounds would be `.ogg` files (mono) in `assets/brollies/sounds/`. They also need a `sounds.json` and a small
+code change, so ask a programmer to help. Good ones to add first: an umbrella opening, and rain tapping on cloth.

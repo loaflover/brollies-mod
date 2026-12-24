@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""Draws every Brollies texture. All of it is original pixel art made by this script.
+
+Run from anywhere:  python3 draw_textures.py     (needs: pip install pillow)
+If you have replaced a picture by hand, do not run this again: it would draw over yours.
+"""
+import random
+from pathlib import Path
+
+from PIL import Image
+
+ASSETS = Path(__file__).resolve().parent.parent / "common/src/main/resources"
+TEX = ASSETS / "assets/brollies/textures"
+
+
+def rgb(h, a=255):
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+
+
+CLEAR = (0, 0, 0, 0)
+# Five shades each, from outline to highlight. 'r' is the thin rib line between panels.
+CLOTH = dict(o="6a6a72", d="a6a6ac", m="cbcbd0", l="e8e8ea", h="ffffff", r="93939b")  # grey: the game tints it
+PAPER = dict(o="7a5a36", d="cdae78", m="e2c893", l="f0dcae", h="fbf0cf", r="b48f58", a="c2452f", b="8f2d22")
+COPPER = dict(o="6b2f1c", d="a8522f", m="c96d43", l="e38c5f", h="fbc29b", r="8b4026", a="5fae94", b="3f8573")
+PHANTOM = dict(o="1f2742", d="3d4d78", m="5468a0", l="7488bf", h="a9bde4", r="2f3b61", a="9be36a", b="5fa53f")
+WOOD = dict(O="3b2412", D="5e3b1e", M="855630", L="a97445")
+BAMBOO = dict(O="4d5a1d", D="7a8b2f", M="a3b545", L="c8d66e")
+METAL = dict(O="54291a", D="8f4529", M="c0683f", L="eaa07a")
+BONE = dict(O="6f6a5c", D="a8a18d", M="d5cfba", L="f3efe0")
+POLE = dict(O="6b5138", D="a8875f", M="c9a87c", L="e3c79d")
+
+
+def art(name, rows, *palettes):
+    colours = {".": CLEAR}
+    for p in palettes:
+        colours.update({k: rgb(v) for k, v in p.items()})
+    img = Image.new("RGBA", (16, 16), CLEAR)
+    for y, row in enumerate(rows):
+        assert len(row) == 16, (name, y, row, len(row))
+        for x, c in enumerate(row):
+            img.putpixel((x, y), colours[c])
+    save(name, img)
+    return img
+
+
+def save(name, img):
+    file = TEX / f"{name}.png"
+    file.parent.mkdir(parents=True, exist_ok=True)
+    img.save(file)
+
+
+# ---------------------------------------------------------------- icons
+DOME = [
+    "................",
+    "................",
+    ".....oooooo.....",
+    "...oohlrrmdoo...",
+    "..ohhlrllmrddo..",
+    ".ohhlrlllmmrddo.",
+    ".ohhrllllmmmrdo.",
+    "ohhlrllllmmmrddo",
+    "ohoorlloommroodo",
+    "oo..ooo..ooo..oo",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+HANDLE = [
+    ".......LM.......",
+    ".......LD.......",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    ".......LD.......",
+    ".......LD.......",
+    ".......LD.......",
+    ".......LD.......",
+    "....MD.LD.......",
+    "....LMDMD.......",
+    ".....MMD........",
+]
+
+
+def over(base, top):
+    return ["".join(t if t != "." else b for b, t in zip(br, tr)) for br, tr in zip(base, top)]
+
+
+def icons():
+    art("item/umbrella_canopy", DOME, CLOTH)
+    art("item/umbrella_handle", HANDLE, WOOD)
+
+    # Paper: a wide, shallow cone with a painted ring and a straight bamboo handle.
+    art("item/paper_umbrella", [
+        ".......LD.......",
+        ".......LD.......",
+        "......oooo......",
+        ".....ohlmdo.....",
+        "...oohrlmrdoo...",
+        "..ohhrllmmrddo..",
+        ".oaaraaabbrbbbo.",
+        "ohhhrlllmmmrdddo",
+        "ohhrllllmmmmrddo",
+        "oooooooooooooooo",
+        ".......LD.......",
+        ".......LD.......",
+        ".......OD.......",
+        ".......LD.......",
+        ".......LD.......",
+        ".......OO.......",
+    ], PAPER, BAMBOO)
+
+    # Copper: green patches where it has weathered, and a tall spike to catch lightning.
+    copper = over(DOME, HANDLE)
+    copper[0] = "......LhLD......"
+    copper[1] = ".......LD......."
+    copper[5] = ".ohhlrlllmmraao."
+    copper[6] = ".ohhrllllmmmrao."
+    copper[7] = "ohalrllllmaarddo"
+    copper[8] = "oaaorlloomaroodo"
+    art("item/copper_umbrella", copper, COPPER, METAL)
+
+    # Phantom: ragged wing edge, bone handle, and two green glints like a phantom's eyes.
+    phantom = over(DOME, HANDLE)
+    phantom[5] = ".ohhlrlllmmrddo."
+    phantom[6] = ".ohballllmabrdo."
+    phantom[7] = "ohhlrllllmmmrddo"
+    phantom[8] = "ohoorooooooroodo"
+    phantom[9] = "oo..oo.LD.oo..oo"
+    phantom[10] = "o....o.LD.o....o"
+    art("item/phantom_umbrella", phantom, PHANTOM, BONE)
+
+    art("item/patio_parasol", [
+        ".......LD.......",
+        "......oooo......",
+        "....oohRRwoo....",
+        "..oohhRRRRwwoo..",
+        ".ohhhRRRRRSwwwo.",
+        "ohhhRRRRRRSSwwwo",
+        "owwwRRRRRSSSwwwo",
+        "oowoSRoRSoSSowoo",
+        ".o.o.o.LD.o.o.o.",
+        ".......LD.......",
+        ".......LD.......",
+        ".......LD.......",
+        ".......LD.......",
+        ".......LD.......",
+        ".....OMMMDO.....",
+        "....OLMMMDDO....",
+    ], dict(o="5c2320", h="fffaf0", w="dfd3c0", R="d8443a", S="ab2f2b"), POLE)
+
+
+# ---------------------------------------------------------------- cloth for the 3D umbrellas
+def canopy(name, p, trim=None, seed=1, ragged=False):
+    """One of the four sides of an open canopy: a wedge, point at the top, rim at the bottom.
+    The see-through corners matter. Keep them if you repaint this."""
+    rnd = random.Random(seed)
+    img = Image.new("RGBA", (16, 16), CLEAR)
+    for y in range(16):
+        slant = (y + 1) / 16 * 16.5
+        radius = slant * 0.924 if slant <= 10.5 else 9.70 + (slant - 10.5) * 0.707
+        half = min(8, max(1, round(8 * radius / 13.94 + 0.25)))
+        for x in range(8 - half, 8 + half):
+            edge = min(x - (8 - half), 7 + half - x)
+            shade = "l" if y < 5 else "m" if y < 12 else "d"
+            if edge == 0:
+                shade = "r"
+            elif x in (7, 8) and y > 2:
+                shade = "h" if x == 7 and y < 11 else shade
+            elif edge == 1 and y > 5:
+                shade = "d" if y > 9 else "m"
+            elif rnd.random() < 0.10:
+                shade = {"l": "h", "m": "l", "d": "m"}[shade]
+            if trim and y in trim:
+                shade = "a" if x < 8 or edge < 2 else "b"
+                if edge == 0:
+                    shade = "r"
+            img.putpixel((x, y), rgb(p[shade]))
+    # Rim: a light band above a dark hem. Ragged cloth gets notches cut out of the hem.
+    for x in range(1, 15):
+        img.putpixel((x, 14), rgb(p["l"]))
+    for x in range(16):
+        img.putpixel((x, 15), CLEAR if ragged and x in (3, 4, 7, 8, 11, 12) else rgb(p["o"]))
+        if ragged and x in (3, 4, 7, 8, 11, 12):
+            img.putpixel((x, 14), rgb(p["o"]))
+    save(name, img)
+    return img
+
+
+def patches(name, img, p, spots):
+    for x, y in spots:
+        if img.getpixel((x, y))[3]:
+            img.putpixel((x, y), rgb(p["a" if (x + y) % 3 else "b"]))
+    save(name, img)
+
+
+def pole(name, p, joints=()):
+    """Left half: the shaft. Right half: the grip."""
+    img = Image.new("RGBA", (16, 16))
+    shaft = "LMDM"
+    for y in range(16):
+        for x in range(16):
+            key = shaft[x % 4]
+            if x >= 8:
+                key = "MDOD"[x % 4] if y % 4 else "LMDM"[x % 4]
+            if y in joints:
+                key = "O"
+            img.putpixel((x, y), rgb(p[key]))
+    save(name, img)
+
+
+# ---------------------------------------------------------------- blocks
+def blocks():
+    red, red2, white, white2, hem = map(rgb, ("d8443a", "b93630", "fbf5e8", "e4dac8", "8c2622"))
+
+    def stripe(x):
+        return x % 8 in (0, 1, 6, 7)
+
+    full = Image.new("RGBA", (16, 16))
+    corner = Image.new("RGBA", (16, 16), CLEAR)
+    for y in range(16):
+        for x in range(16):
+            c = red if stripe(x) else white
+            if (x * 7 + y * 5) % 11 == 0 or x % 8 in (1, 5):
+                c = red2 if stripe(x) else white2
+            full.putpixel((x, y), c)
+            if x <= y:
+                corner.putpixel((x, y), hem if x == y else c)
+    save("block/patio_parasol_cloth", full)
+    save("block/patio_parasol_corner", corner)
+
+    fringe = Image.new("RGBA", (16, 16), CLEAR)
+    for x in range(16):
+        length = 3 if x % 4 in (1, 2) else 2
+        for y in range(length):
+            c = red if stripe(x) else white
+            fringe.putpixel((x, y), hem if y == 0 else c if y < length - 1 else (red2 if stripe(x) else white2))
+    save("block/patio_parasol_fringe", fringe)
+
+    wood = Image.new("RGBA", (16, 16))
+    base = Image.new("RGBA", (16, 16))
+    rnd = random.Random(4)
+    for y in range(16):
+        for x in range(16):
+            key = "LMDM"[x % 4]
+            if y in (3, 11):
+                key = "O"
+            wood.putpixel((x, y), rgb(POLE[key]))
+            stone = ["9a938a", "8b847b", "aaa39a"][rnd.choice((0, 0, 0, 1, 2))]
+            if x in (4, 11) or y in (4, 11):
+                stone = "b9b2a8" if x == 4 or y == 4 else "746e66"
+            base.putpixel((x, y), rgb(stone))
+    save("block/patio_parasol_pole", wood)
+    save("block/patio_parasol_base", base)
+
+    # Stand: a blue glazed pot with a cream band and a tiny umbrella painted on it.
+    glaze = dict(O="1f3b52", D="2f5a78", M="3f7698", L="5b97b8", H="8fc0d6", c="f1e6cc", s="d3c3a0", r="d8443a")
+    side = art("block/umbrella_stand_side", [
+        "OOOOOOOOOOOOOOOO",
+        "OOOOOOOOOOOOOOOO",
+        "OOOOOOOOOOOOOOOO",
+        "OOOOOOOOOOOOOOOO",
+        "OOOOOOOOOOOOOOOO",
+        "HHHHHHLLLLLLMMMM",
+        "DDDDDDDDDDDDDDDD",
+        "LLLLHLLMMMMMDDDD",
+        "LLLcccccccccsDDD",
+        "LLLccccrrcccsDDD",
+        "LLLcccrrrrccsDDD",
+        "LLLccccOccccsDDD",
+        "LLLccOcOccccsDDD",
+        "LLLcccOcccccsDDD",
+        "LLHLLLMMMMMDDDDD",
+        "DDDDDDDDDDDOOOOO",
+    ], glaze)
+    del side
+    art("block/umbrella_stand_top", [
+        "................",
+        "................",
+        "................",
+        "...HHHHHHHLLL...",
+        "...HLLLLLLLLM...",
+        "...HLOOOOOOLM...",
+        "...HLOOOOOOLM...",
+        "...HLOOOOOOLM...",
+        "...HLOOOOOOLM...",
+        "...LLOOOOOOLM...",
+        "...LLOOOOOOLM...",
+        "...LLLLLLLLMM...",
+        "...LMMMMMMMMD...",
+        "................",
+        "................",
+        "................",
+    ], glaze)
+
+
+def mod_icon():
+    """128x128 picture for the mod list."""
+    canopy_img = Image.open(TEX / "item/umbrella_canopy.png").convert("RGBA")
+    icon = Image.new("RGBA", (16, 16), rgb("8fb7cf"))
+    for x, y in ((1, 1), (4, 11), (13, 10), (11, 13), (2, 13), (14, 1), (12, 0), (3, 1)):
+        icon.putpixel((x, y), rgb("d9edf7"))
+        if y < 15:
+            icon.putpixel((x, y + 1), rgb("b9d8e8"))
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = canopy_img.getpixel((x, y))
+            if a:
+                icon.putpixel((x, y), (r * 0xD8 // 255, g * 0x44 // 255, b * 0x3A // 255, 255))
+    icon.alpha_composite(Image.open(TEX / "item/umbrella_handle.png").convert("RGBA"))
+    icon.resize((128, 128), Image.NEAREST).save(ASSETS / "brollies_icon.png")
+
+
+if __name__ == "__main__":
+    icons()
+    canopy("item/umbrella_open_cloth", CLOTH)
+    canopy("item/paper_umbrella_open_cloth", PAPER, trim=(8, 9), seed=2)
+    green = [(5, 12), (6, 12), (6, 13), (10, 7), (11, 8), (3, 13), (12, 13), (12, 12), (4, 9), (9, 13)]
+    patches("item/copper_umbrella_open_cloth", canopy("item/copper_umbrella_open_cloth", COPPER, seed=3), COPPER, green)
+    patches("item/phantom_umbrella_open_cloth", canopy("item/phantom_umbrella_open_cloth", PHANTOM, seed=4, ragged=True), PHANTOM,
+            [(5, 10), (6, 10), (9, 10), (10, 10)])
+    pole("item/umbrella_pole", WOOD)
+    pole("item/paper_umbrella_pole", BAMBOO, joints=(3, 9, 14))
+    pole("item/copper_umbrella_pole", METAL)
+    pole("item/phantom_umbrella_pole", BONE)
+    blocks()
+    mod_icon()

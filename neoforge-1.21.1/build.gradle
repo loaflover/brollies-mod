@@ -1,0 +1,9 @@
+plugins { id 'net.neoforged.moddev' }
+apply from: rootProject.file('gradle/common.gradle')
+neoForge {
+    version = neoforge_121
+    runs {
+        client { client() }
+    }
+    mods { brollies { sourceSet sourceSets.main } }
+}

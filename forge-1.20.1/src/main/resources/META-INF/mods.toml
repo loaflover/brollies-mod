@@ -1,0 +1,22 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All rights reserved; free to use in modpacks (see LICENSE)"
+[[mods]]
+modId="${id}"
+version="${version}"
+displayName="${name}"
+authors="${authors}"
+description="${description}"
+logoFile="brollies_icon.png"
+[[dependencies.${id}]]
+modId="forge"
+mandatory=true
+versionRange="[47.2,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.${id}]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"

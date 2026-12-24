@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "brollies:item/copper_umbrella"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "brollies:pose": 0.5
+      },
+      "model": "brollies:item/copper_umbrella_open"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 1.0
+      },
+      "model": "brollies:item/copper_umbrella_closed"
+    }
+  ]
+}
