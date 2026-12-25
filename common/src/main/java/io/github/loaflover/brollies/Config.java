@@ -5,14 +5,17 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Properties;
 
-/** Four on/off switches in config/brollies.properties. Read once at start-up. */
+/** Six on/off switches in config/brollies.properties. Read once at start-up. */
 public final class Config {
     public static boolean villagers = true;
     public static boolean lightning = true;
     public static boolean durability = true;
     public static boolean slowFalling = true;
+    public static boolean campfireLift = true;
+    public static boolean monsters = true;
 
     private Config() {}
 
@@ -32,8 +35,9 @@ public final class Config {
         lightning = flag(read, "lightning");
         durability = flag(read, "durability");
         slowFalling = flag(read, "slow_falling");
-        if (read.containsKey("villagers") && read.containsKey("lightning")
-                && read.containsKey("durability") && read.containsKey("slow_falling")) return;
+        campfireLift = flag(read, "campfire_lift");
+        monsters = flag(read, "monsters");
+        if (read.keySet().containsAll(List.of("villagers", "lightning", "durability", "slow_falling", "campfire_lift", "monsters"))) return;
         try {
             Files.createDirectories(configDir);
             Files.writeString(file, """
@@ -51,7 +55,13 @@ public final class Config {
 
                     # The phantom umbrella slows falls. Set on the server.
                     slow_falling=%s
-                    """.formatted(villagers, lightning, durability, slowFalling));
+
+                    # Campfire smoke lifts whoever holds a phantom umbrella. Set on the server.
+                    campfire_lift=%s
+
+                    # Some zombies and skeletons that spawn in the rain hold an umbrella. Set on the server.
+                    monsters=%s
+                    """.formatted(villagers, lightning, durability, slowFalling, campfireLift, monsters));
         } catch (IOException e) {
             Brollies.LOG.warn("Could not write {}", file, e);
         }

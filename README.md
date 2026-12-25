@@ -7,17 +7,25 @@ Umbrellas that really keep the rain and sun off.
 | Umbrella | 3 wool, 2 sticks | Keeps you dry and out of the sun. Takes the colour of its wool, and can be dyed. |
 | Paper Umbrella | 3 paper, 2 bamboo | The same shelter, but it wears out fast. |
 | Copper Umbrella | umbrella + 3 copper ingots | The same shelter, but it attracts lightning to you in thunderstorms. |
-| Phantom Umbrella | umbrella + 3 phantom membranes | The same shelter, and it slows long falls. |
-| Red Shroombrella | 3 red mushrooms, 2 sticks | The same shelter, and it looks like a giant red mushroom. |
-| Brown Shroombrella | 3 brown mushrooms, 2 sticks | The same, but wide and flat like a giant brown mushroom. |
+| Phantom Umbrella | umbrella + 3 phantom membranes | The same shelter, it slows long falls, and campfire smoke lifts you up. |
+| Red Shroombrella | 3 red mushrooms, mycelium, stick | The same shelter, and it looks like a giant red mushroom. |
+| Brown Shroombrella | 3 brown mushrooms, mycelium, stick | The same, but wide and flat like a giant brown mushroom. |
 | Patio Parasol | 3 wool, 2 wooden fences | Shelters the 3x3 area under it. Two blocks tall; right-click it with a stick to make it taller, up to four. Right-click to open or close it. Takes the colour of its middle wool, and can be dyed in place. |
+| Red or Brown Mushroom Parasol | 3 red or brown mushroom blocks, mushroom stem, mycelium | A giant mushroom that works like the parasol. Land on top and you bounce, with no fall damage. Cannot be dyed. |
 | Umbrella Stand | 7 bricks | Holds four umbrellas. Right-click with one to put it in, or with anything else to take the last one out. |
 | Rain Sensor | 3 glass, 3 copper ingots, 3 wooden slabs | Like a daylight detector, but for rain: gives a redstone signal while rain falls on it. Right-click to reverse it. |
 
 Villagers and wandering traders put up umbrellas when it rains on them.
 
+About one in ten zombies and skeletons that spawn in the rain hold an umbrella, and do not burn when the sun comes back.
+Kill one yourself and there is about a one in four chance that it drops.
+
 ## Good to know
 
+- Mycelium only grows on mushroom islands, and you need a Silk Touch tool to pick it up.
+- To ride the smoke, jump beside or over a lit campfire with a phantom umbrella in your hand. It lifts you about 13 blocks,
+  or about 27 with a hay bale under the fire. Anything solid above the fire stops it. Sneak to let go.
+- Sneak when you land on a mushroom parasol to land normally, which hurts as usual. A closed one bounces too, but is smaller.
 - Hold the umbrella in either hand. A zombie or skeleton holding one does not burn in daylight.
 - "Dry" counts for the whole game. While you hold an umbrella, rain does not put out your fire,
   and a Riptide trident does not work from rain alone.
@@ -48,6 +56,8 @@ Villagers and wandering traders put up umbrellas when it rains on them.
 | `lightning` | the server | the copper umbrella attracting lightning |
 | `durability` | the server | all umbrella wear |
 | `slow_falling` | the server | the phantom umbrella's slow falling |
+| `campfire_lift` | the server | rising on campfire smoke with a phantom umbrella |
+| `monsters` | the server | zombies and skeletons that spawn with umbrellas |
 
 ## Install
 

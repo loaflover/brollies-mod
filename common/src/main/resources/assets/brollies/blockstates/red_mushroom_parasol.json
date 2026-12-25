@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "half=lower,middle=false": {
+      "model": "brollies:block/red_mushroom_parasol_lower"
+    },
+    "half=lower,middle=true": {
+      "model": "brollies:block/red_mushroom_parasol_middle"
+    },
+    "half=upper,open=true": {
+      "model": "brollies:block/red_mushroom_parasol_upper"
+    },
+    "half=upper,open=false": {
+      "model": "brollies:block/red_mushroom_parasol_folded"
+    }
+  }
+}

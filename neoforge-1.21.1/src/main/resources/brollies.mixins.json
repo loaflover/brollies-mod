@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "io.github.loaflover.brollies.mixin",
   "compatibilityLevel": "JAVA_17",
-  "mixins": ["EntityMixin", "LivingEntityMixin", "MobMixin", "ServerLevelMixin", "ShapedRecipeMixin"],
+  "mixins": ["BlockCollisionsMixin", "EntityMixin", "LithiumCollisionsMixin", "LivingEntityMixin", "MobMixin", "MonsterSpawnMixin", "ServerLevelMixin", "ShapedRecipeMixin"],
   "client": ["client.HumanoidModelMixin", "client.ItemRendererMixin", "client.LevelRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }

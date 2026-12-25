@@ -10,6 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MOD = "brollies"
 WOOL, STICK, BAMBOO = {"tag": "minecraft:wool"}, {"item": "minecraft:stick"}, {"item": "minecraft:bamboo"}
+# Only found on mushroom islands, and only with Silk Touch. That is what keeps the mushroom things rare.
+MYCELIUM = {"item": "minecraft:mycelium"}
 
 # name: (pattern, key, the ingredient that unlocks it, category)
 RECIPES = {
@@ -19,8 +21,10 @@ RECIPES = {
                         {"item": "brollies:umbrella"}, "equipment"),
     "phantom_umbrella": ([" M ", "MUM"], {"M": {"item": "minecraft:phantom_membrane"}, "U": {"item": "brollies:umbrella"}},
                          {"item": "minecraft:phantom_membrane"}, "equipment"),
-    **{f"{c}_shroombrella": (["MMM", " S ", " S "], {"M": {"item": f"minecraft:{c}_mushroom"}, "S": STICK},
-                             {"item": f"minecraft:{c}_mushroom"}, "equipment") for c in ("red", "brown")},
+    **{f"{c}_shroombrella": (["MMM", " Y ", " S "], {"M": {"item": f"minecraft:{c}_mushroom"}, "Y": MYCELIUM, "S": STICK},
+                             MYCELIUM, "equipment") for c in ("red", "brown")},
+    **{f"{c}_mushroom_parasol": (["BBB", " T ", " Y "], {"B": {"item": f"minecraft:{c}_mushroom_block"}, "T": {"item": "minecraft:mushroom_stem"},
+                                                          "Y": MYCELIUM}, MYCELIUM, "building") for c in ("red", "brown")},
     "patio_parasol": (["WWW", " F ", " F "], {"W": WOOL, "F": {"tag": "minecraft:wooden_fences"}}, WOOL, "building"),
     "umbrella_stand": (["B B", "B B", "BBB"], {"B": {"item": "minecraft:brick"}}, {"item": "brollies:umbrella"}, "building"),
     "rain_sensor": (["GGG", "CCC", "SSS"], {"G": {"item": "minecraft:glass"}, "C": {"item": "minecraft:copper_ingot"},
@@ -63,27 +67,32 @@ for base, new in (("common-1.20.1", False), ("neoforge-1.21.1", True)):
             "rewards": {"recipes": [f"{MOD}:{name}"]},
         })
 
-    for block in ("patio_parasol", "umbrella_stand", "rain_sensor"):
+    for block in ("patio_parasol", "red_mushroom_parasol", "brown_mushroom_parasol", "umbrella_stand", "rain_sensor"):
         entry = {"type": "minecraft:item", "name": f"{MOD}:{block}"}
         entries = [entry]
+        stick = {"type": "minecraft:item", "name": "minecraft:stick"}
+
+        def state(**properties):
+            return {"condition": "minecraft:block_state_property", "block": f"{MOD}:{block}", "properties": properties}
         if block == "patio_parasol":  # the bottom drops the parasol, and each extra piece drops its stick
             # Red is the colour an item has when nothing is written on it, so red ones stay stackable.
             painted = {**entry, "functions": [{"function": "minecraft:copy_state", "block": f"{MOD}:{block}", "properties": ["color"]}]}
-            entries += [painted, {"type": "minecraft:item", "name": "minecraft:stick"}]
-
-            def state(**properties):
-                return {"condition": "minecraft:block_state_property", "block": f"{MOD}:{block}", "properties": properties}
+            entries += [painted, stick]
             for e, middle in zip(entries, ("false", "false", "true")):
                 e["conditions"] = [state(half="lower", middle=middle)]
             entry["conditions"].append(state(color="red"))
             painted["conditions"].append({"condition": "minecraft:inverted", "term": state(color="red")})
+        elif block.endswith("parasol"):
+            entries += [stick]
+            for e, middle in zip(entries, ("false", "true")):
+                e["conditions"] = [state(half="lower", middle=middle)]
         write(base, f"{MOD}/loot_table{s}/blocks/{block}.json", {
             "type": "minecraft:block",
             "pools": [{"rolls": 1, "bonus_rolls": 0, "entries": [e],
                        "conditions": [{"condition": "minecraft:survives_explosion"}]} for e in entries],
         })
 
-    write(base, f"minecraft/tags/block{s}/mineable/axe.json", tag(f"{MOD}:patio_parasol", f"{MOD}:rain_sensor"))
+    write(base, f"minecraft/tags/block{s}/mineable/axe.json", tag(*(f"{MOD}:{b}" for b in ("patio_parasol", "rain_sensor", "red_mushroom_parasol", "brown_mushroom_parasol"))))
     write(base, f"minecraft/tags/block{s}/mineable/pickaxe.json", tag(f"{MOD}:umbrella_stand"))
     if new:
         write(base, "minecraft/tags/item/dyeable.json", tag(f"{MOD}:umbrella"))

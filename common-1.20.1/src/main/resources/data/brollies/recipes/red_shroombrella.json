@@ -3,12 +3,15 @@
   "category": "equipment",
   "pattern": [
     "MMM",
-    " S ",
+    " Y ",
     " S "
   ],
   "key": {
     "M": {
       "item": "minecraft:red_mushroom"
+    },
+    "Y": {
+      "item": "minecraft:mycelium"
     },
     "S": {
       "item": "minecraft:stick"

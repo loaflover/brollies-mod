@@ -54,17 +54,29 @@ public abstract class ParasolBlockBase extends Block {
 
     private static final VoxelShape FOLDED = Shapes.or(Block.box(7, 0, 7, 9, 26, 9), Block.box(5, 4, 5, 11, 25, 11));
 
-    protected ParasolBlockBase() {
+    protected ParasolBlockBase(MapColor onMaps, SoundType sound) {
         // forceSolidOn makes the canopy count for the height map, so rain visibly stops on it.
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F).sound(SoundType.WOOL)
+        super(BlockBehaviour.Properties.of().mapColor(onMaps).strength(1.0F).sound(sound)
                 .noOcclusion().forceSolidOn().pushReaction(PushReaction.DESTROY).ignitedByLava());
-        registerDefaultState(stateDefinition.any().setValue(HALF, DoubleBlockHalf.LOWER).setValue(MIDDLE, false)
-                .setValue(OPEN, true).setValue(POWERED, false).setValue(COLOR, DyeColor.RED));
+        BlockState state = stateDefinition.any().setValue(HALF, DoubleBlockHalf.LOWER).setValue(MIDDLE, false)
+                .setValue(OPEN, true).setValue(POWERED, false);
+        registerDefaultState(takesDye() ? state.setValue(COLOR, DyeColor.RED) : state);
+    }
+
+    /** Whether it has coloured stripes. Asked while the block is still being made, so it may not depend on fields. */
+    protected boolean takesDye() {
+        return true;
+    }
+
+    /** What the pick block key gives. */
+    protected ItemStack picked(BlockState state) {
+        return takesDye() ? Compat.parasol(state.getValue(COLOR)) : new ItemStack(this);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HALF, MIDDLE, OPEN, POWERED, COLOR);
+        builder.add(HALF, MIDDLE, OPEN, POWERED);
+        if (takesDye()) builder.add(COLOR);
     }
 
     @Override
@@ -90,7 +102,7 @@ public abstract class ParasolBlockBase extends Block {
         return state.getValue(HALF) == DoubleBlockHalf.LOWER && !state.getValue(MIDDLE);
     }
 
-    private static boolean isTop(BlockState state) {
+    protected static boolean isTop(BlockState state) {
         return state.getValue(HALF) == DoubleBlockHalf.UPPER;
     }
 
@@ -131,7 +143,8 @@ public abstract class ParasolBlockBase extends Block {
         BlockPos top = end(level, pos, true);
         if (base == null || top == null) return InteractionResult.PASS;
         if (held.is(Items.STICK)) return extend(level, base, top, player, held);
-        if (!(held.getItem() instanceof DyeItem dye) || level.getBlockState(base).getValue(COLOR) == dye.getDyeColor()) return InteractionResult.PASS;
+        if (!(held.getItem() instanceof DyeItem dye) || !((ParasolBlockBase) level.getBlockState(base).getBlock()).takesDye()
+                || level.getBlockState(base).getValue(COLOR) == dye.getDyeColor()) return InteractionResult.PASS;
         if (!level.isClientSide) {
             changeAll(level, base, top, s -> s.setValue(COLOR, dye.getDyeColor()));
             if (!player.getAbilities().instabuild) held.shrink(1);

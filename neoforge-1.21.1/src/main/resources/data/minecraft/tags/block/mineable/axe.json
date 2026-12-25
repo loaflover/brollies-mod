@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "brollies:patio_parasol",
-    "brollies:rain_sensor"
+    "brollies:rain_sensor",
+    "brollies:red_mushroom_parasol",
+    "brollies:brown_mushroom_parasol"
   ]
 }

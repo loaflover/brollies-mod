@@ -268,14 +268,61 @@ def shroombrellas():
             (15, 26, 4, 2), (15, 22, 2, 2), (5, 7, 2, 2), (25, 24, 2, 2)],
            [(7, 40, 4, 3), (19, 41, 4, 3), (13, 37, 4, 3), (24, 37, 2, 3), (6, 37, 2, 2), (10, 34, 3, 3), (18, 34, 3, 2)],
            [(49, 36, 2, 3), (52, 39, 2, 2), (48, 41, 2, 2)])
-    shroom_sheet("red", RED_CAP, RED_STEM, red, (33, 45))
-    shroom_sheet("brown", BROWN_CAP, BROWN_STEM, ([(8, 9, 4, 2), (19, 12, 3, 2), (12, 21, 5, 2), (23, 21, 3, 2), (4, 17, 3, 2)], [], []), (36, 43))
+    shroom_sheet("item/red_shroombrella_model", RED_CAP, RED_STEM, red, (33, 45))
+    shroom_sheet("item/brown_shroombrella_model", BROWN_CAP, BROWN_STEM, ([(8, 9, 4, 2), (19, 12, 3, 2), (12, 21, 5, 2), (23, 21, 3, 2), (4, 17, 3, 2)], [], []), (36, 43))
 
 
-def shroom_sheet(colour, cap, flesh, spots, side_rows):
-    """64x64 picture for the 3D shroombrella. tools/make_models.py says which part goes where."""
+def mushroom_parasols():
+    art("item/red_mushroom_parasol", [
+        "....oooooooo....",
+        "..oohhrwwrrroo..",
+        ".ohhrrwwwwrrrdo.",
+        "ohwwrrwwwWrwwrdo",
+        "owwwwrrWWrwwwWdo",
+        "owwWWrrrrrrwWrdo",
+        "orrrrrwwrrrrrddo",
+        "oddddrwWrddddddo",
+        "ooGgGgGgGgGgGgoo",
+        ".oooosLssDDoooo.",
+        "....DsLssDDD....",
+        ".....sLssD......",
+        ".....sLssD......",
+        ".....sLssD......",
+        "....sLLsssD.....",
+        "....DDDDDDD.....",
+    ], RED_CAP, RED_STEM)
+    art("item/brown_mushroom_parasol", [
+        "................",
+        "................",
+        "....oooooooo....",
+        ".oooohhhrrroooo.",
+        "ohhhhhrrrwWrrrdo",
+        "ohrrwWrrrrrrrrdo",
+        "orrrrrrrrrrrrddo",
+        "oddddddddddddddo",
+        "ooGgGgGgGgGgGgoo",
+        ".oooosLssDDoooo.",
+        "....DsLssDDD....",
+        ".....sLssD......",
+        ".....sLssD......",
+        ".....sLssD......",
+        "....sLLsssD.....",
+        "....DDDDDDD.....",
+    ], BROWN_CAP, BROWN_STEM)
+    red = ([(21, 21, 6, 6), (13, 16, 4, 4), (31, 12, 4, 4), (32, 30, 4, 4), (15, 32, 4, 4), (22, 5, 4, 4), (40, 21, 3, 4), (5, 28, 4, 4),
+            (28, 39, 4, 4), (9, 8, 3, 3), (38, 36, 3, 3), (12, 0, 5, 3), (33, 1, 4, 2), (0, 13, 3, 5), (45, 31, 3, 5), (16, 45, 5, 3)],
+           [(3, 73, 5, 4), (13, 74, 4, 4), (23, 73, 5, 4), (34, 74, 4, 4), (42, 73, 4, 4), (10, 69, 4, 2), (29, 69, 4, 3), (17, 66, 4, 3), (28, 66, 3, 2)],
+           [(66, 69, 4, 4), (74, 71, 4, 4), (71, 74, 3, 2), (74, 66, 3, 3), (69, 65, 3, 2)])
+    brown = ([(11, 13, 6, 3), (30, 18, 5, 3), (17, 31, 7, 3), (35, 32, 5, 3), (5, 26, 5, 3), (24, 4, 6, 2)], [], [])
+    for colour, cap, flesh, spots, last in (("red", RED_CAP, RED_STEM, red, 79), ("brown", BROWN_CAP, BROWN_STEM, brown, 76)):
+        shroom_sheet(f"block/{colour}_mushroom_parasol", cap, flesh, spots, (64, last), 128)
+
+
+def shroom_sheet(name, cap, flesh, spots, side_rows, size=64):
+    """64x64 picture for a 3D shroombrella, 128x128 for a giant one. tools/make_models.py says which part goes where."""
+    big, half, wide = size == 128, size // 2, 48 if size == 128 else 32
     rnd = random.Random(7)
-    img = Image.new("RGBA", (64, 64), rgb(cap["d"]))
+    img = Image.new("RGBA", (size, size), rgb(cap["d"]))
     first, last = side_rows
 
     def paint(x0, y0, w, h, tone):
@@ -286,26 +333,28 @@ def shroom_sheet(colour, cap, flesh, spots, side_rows):
     def speckle(base, x, y):
         roll = rnd.random()
         return cap["h"] if base == "r" and roll < 0.08 else cap["d"] if base == "r" and roll > 0.92 else cap[base]
-    paint(0, 0, 32, 32, lambda x, y: speckle("h" if math.hypot(x - 15.5, y - 15.5) < 3.5 and colour == "brown" else "r", x, y))
-    paint(0, 32, 32, 16, lambda x, y: cap["d"] if y >= last - 1 else speckle("r", x, y))
-    paint(48, 32, 6, 32, lambda x, y: speckle("r", x, y))
+    middle = wide / 2 - 0.5
+    paint(0, 0, wide, wide, lambda x, y: speckle("h" if math.hypot(x - middle, y - middle) < wide * 7 / 64 and cap is BROWN_CAP else "r", x, y))
+    paint(0, half, wide, 16, lambda x, y: cap["d"] if y >= last - 1 else speckle("r", x, y))
+    paint(*((64, 64, 16, 16) if big else (48, 32, 6, 32)), lambda x, y: speckle("r", x, y))
 
     def gills(x, y):
-        dx, dy = x - 47.5, y - 15.5
-        if math.hypot(dx, dy) < 2.6:
+        dx, dy = x - half - middle, y - middle
+        if math.hypot(dx, dy) < (4 if big else 2.6):
             return flesh["G"]
-        return flesh["G" if int((math.atan2(dy, dx) + math.pi) / math.pi * 18) % 2 else "g"]
-    paint(32, 0, 32, 32, gills)
-    paint(40, 32, 6, 24, lambda x, y: flesh["L" if x == 42 else "D" if x == 45 or (x * 5 + y * 3) % 13 == 0 else "s"])
-    paint(40, 56, 6, 8, lambda x, y: flesh["s" if (x + y) % 3 else "D"])
-    for group, limit in zip(spots, ((0, 32), (first, last), (32, 56))):
+        return flesh["G" if int((math.atan2(dy, dx) + math.pi) / math.pi * (30 if big else 18)) % 2 else "g"]
+    paint(half, 0, wide, wide, gills)
+    light, dark = (94, 100) if big else (42, 45)
+    paint(*((91, 64, 10, 16) if big else (40, 32, 6, 24)), lambda x, y: flesh["L" if x == light else "D" if x == dark or (x * 5 + y * 3) % 13 == 0 else "s"])
+    paint(*((91, 84, 10, 10) if big else (40, 56, 6, 8)), lambda x, y: flesh["s" if (x + y) % 3 else "D"])
+    for group, limit in zip(spots, ((0, wide), (first, last), (half, size))):
         for x0, y0, w, h in group:
             for y in range(y0, min(y0 + h, limit[1])):
                 for x in range(x0, x0 + w):
                     if (w > 3 or h > 3) and w > 2 and h > 2 and x in (x0, x0 + w - 1) and y in (y0, y0 + h - 1):
                         continue  # round off the big ones
                     img.putpixel((x, y), rgb(cap["W" if y == y0 + h - 1 or x == x0 + w - 1 else "w"]))
-    save(f"item/{colour}_shroombrella_model", img)
+    save(name, img)
 
 
 # ---------------------------------------------------------------- blocks
@@ -472,5 +521,6 @@ if __name__ == "__main__":
     pole("item/copper_umbrella_pole", METAL)
     pole("item/phantom_umbrella_pole", BONE)
     shroombrellas()
+    mushroom_parasols()
     blocks()
     mod_icon()

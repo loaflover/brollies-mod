@@ -8,6 +8,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -28,6 +29,12 @@ public final class Shelter {
     private static final int GLIDE_RENEW = 4;
     /** Falls shorter than this (a normal jump is 1.25) do not open the glide. */
     private static final float GLIDE_START = 1.3F;
+
+    /** How high smoke carries someone: from a campfire, and from one with a hay bale under it. */
+    private static final int SMOKE = 10;
+    private static final int SIGNAL_SMOKE = 24;
+    /** Strength IV, about four blocks a second. */
+    private static final int LIFT_STRENGTH = 3;
 
     private Shelter() {}
 
@@ -119,7 +126,7 @@ public final class Shelter {
         InteractionHand hand = handWithAny(entity);
         if (hand == null) return;
         if (rainReaches(entity) && !isUnderParasol(entity)) wear(entity, hand, RAIN_WEAR);
-        if (Config.slowFalling) glide(entity);
+        if (Config.slowFalling || Config.campfireLift) glide(entity);
     }
 
     private static void glide(LivingEntity entity) {
@@ -128,6 +135,8 @@ public final class Shelter {
         if (entity instanceof Player player && player.getAbilities().flying) return;
         InteractionHand hand = handWith(entity, UmbrellaKind.PHANTOM);
         if (hand == null) return;
+
+        if (Config.campfireLift && lift(entity, hand) || !Config.slowFalling) return;
 
         // The normal slow falling effect does the work, a few ticks at a time. That way the
         // server is in charge and the player's own game needs to be told nothing extra.
@@ -139,6 +148,37 @@ public final class Shelter {
         }
         entity.resetFallDistance();
         wear(entity, hand, GLIDE_WEAR);
+    }
+
+    /** Rises on campfire smoke. Also done with a normal effect, for the same reason. Sneaking lets go. */
+    private static boolean lift(LivingEntity entity, InteractionHand hand) {
+        if (entity.isShiftKeyDown()) return false;
+        MobEffectInstance current = entity.getEffect(MobEffects.LEVITATION);
+        if (current != null && (current.getDuration() > GLIDE_TICKS || current.isInfiniteDuration())) return false; // from something else
+        if (current != null && current.getDuration() > GLIDE_RENEW) return true;
+        if (!isInSmoke(entity.level(), entity.blockPosition())) return false;
+        entity.addEffect(new MobEffectInstance(MobEffects.LEVITATION, GLIDE_TICKS, LIFT_STRENGTH, false, false, false));
+        entity.resetFallDistance();
+        wear(entity, hand, GLIDE_WEAR);
+        return true;
+    }
+
+    /** Whether a lit campfire is burning below here or right beside that, with nothing solid in between. */
+    public static boolean isInSmoke(Level level, BlockPos feet) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = feet.getX() - 1; x <= feet.getX() + 1; x++) {
+            for (int z = feet.getZ() - 1; z <= feet.getZ() + 1; z++) {
+                for (int down = 0; down <= SIGNAL_SMOKE; down++) {
+                    BlockState state = level.getBlockState(pos.set(x, feet.getY() - down, z));
+                    if (CampfireBlock.isLitCampfire(state)) {
+                        if (down <= (state.getValue(CampfireBlock.SIGNAL_FIRE) ? SIGNAL_SMOKE : SMOKE)) return true;
+                        break;
+                    }
+                    if (!state.getCollisionShape(level, pos).isEmpty()) break;
+                }
+            }
+        }
+        return false;
     }
 
     private static void wear(LivingEntity entity, InteractionHand hand, int oneIn) {

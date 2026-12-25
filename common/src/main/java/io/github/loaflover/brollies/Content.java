@@ -1,6 +1,7 @@
 package io.github.loaflover.brollies;
 
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import net.minecraft.core.cauldron.CauldronInteraction;
@@ -12,10 +13,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.material.MapColor;
 
 /** Everything the mod adds. Each loader calls these when it is time to register. */
 public final class Content {
     public static Block parasol;
+    public static final Map<String, Block> MUSHROOM_PARASOLS = new LinkedHashMap<>();
     public static Block stand;
     public static Block sensor;
     public static Item parasolItem;
@@ -28,6 +31,9 @@ public final class Content {
 
     public static void blocks(BiConsumer<ResourceLocation, Block> out) {
         out.accept(Brollies.id("patio_parasol"), parasol = new ParasolBlock());
+        MUSHROOM_PARASOLS.put("red_mushroom_parasol", new MushroomParasolBlock(MapColor.COLOR_RED, 20, 19));
+        MUSHROOM_PARASOLS.put("brown_mushroom_parasol", new MushroomParasolBlock(MapColor.DIRT, 16, 18));
+        MUSHROOM_PARASOLS.forEach((id, block) -> out.accept(Brollies.id(id), block));
         out.accept(Brollies.id("umbrella_stand"), stand = new StandBlock());
         out.accept(Brollies.id("rain_sensor"), sensor = new RainSensorBlock());
     }
@@ -39,6 +45,7 @@ public final class Content {
             out.accept(Brollies.id(kind.id), item);
         }
         out.accept(Brollies.id("patio_parasol"), parasolItem = new DescribedBlockItem(parasol, "tooltip.brollies.patio_parasol"));
+        MUSHROOM_PARASOLS.forEach((id, block) -> out.accept(Brollies.id(id), new DescribedBlockItem(block, "tooltip.brollies.mushroom_parasol")));
         out.accept(Brollies.id("umbrella_stand"), standItem = new DescribedBlockItem(stand, "tooltip.brollies.umbrella_stand"));
         out.accept(Brollies.id("rain_sensor"), sensorItem = new DescribedBlockItem(sensor, "tooltip.brollies.rain_sensor"));
     }
@@ -60,6 +67,7 @@ public final class Content {
                     output.accept(UMBRELLAS.get(UmbrellaKind.RED_MUSHROOM));
                     output.accept(UMBRELLAS.get(UmbrellaKind.BROWN_MUSHROOM));
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.parasol(colour));
+                    MUSHROOM_PARASOLS.values().forEach(output::accept);
                     output.accept(standItem);
                     output.accept(sensorItem);
                 }).build();

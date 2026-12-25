@@ -1,0 +1,214 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "minecraft:block/brown_mushroom_block",
+    "shroom": "brollies:block/brown_mushroom_parasol"
+  },
+  "elements": [
+    {
+      "from": [
+        5.5,
+        0.0,
+        5.5
+      ],
+      "to": [
+        10.5,
+        5.0,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.6875,
+            9.375,
+            12.3125,
+            10.0
+          ],
+          "texture": "#shroom"
+        },
+        "south": {
+          "uv": [
+            11.6875,
+            9.375,
+            12.3125,
+            10.0
+          ],
+          "texture": "#shroom"
+        },
+        "east": {
+          "uv": [
+            11.6875,
+            9.375,
+            12.3125,
+            10.0
+          ],
+          "texture": "#shroom"
+        },
+        "west": {
+          "uv": [
+            11.6875,
+            9.375,
+            12.3125,
+            10.0
+          ],
+          "texture": "#shroom"
+        },
+        "up": {
+          "uv": [
+            11.6875,
+            10.8125,
+            12.3125,
+            11.4375
+          ],
+          "texture": "#shroom"
+        },
+        "down": {
+          "uv": [
+            11.6875,
+            10.8125,
+            12.3125,
+            11.4375
+          ],
+          "texture": "#shroom"
+        }
+      }
+    },
+    {
+      "from": [
+        1.0,
+        5.0,
+        1.0
+      ],
+      "to": [
+        15.0,
+        14.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.125,
+            8.5,
+            9.875,
+            9.625
+          ],
+          "texture": "#shroom"
+        },
+        "south": {
+          "uv": [
+            8.125,
+            8.5,
+            9.875,
+            9.625
+          ],
+          "texture": "#shroom"
+        },
+        "east": {
+          "uv": [
+            8.125,
+            8.5,
+            9.875,
+            9.625
+          ],
+          "texture": "#shroom"
+        },
+        "west": {
+          "uv": [
+            8.125,
+            8.5,
+            9.875,
+            9.625
+          ],
+          "texture": "#shroom"
+        },
+        "up": {
+          "uv": [
+            2.125,
+            2.125,
+            3.875,
+            3.875
+          ],
+          "texture": "#shroom"
+        },
+        "down": {
+          "uv": [
+            10.125,
+            2.125,
+            11.875,
+            3.875
+          ],
+          "texture": "#shroom"
+        }
+      }
+    },
+    {
+      "from": [
+        3.0,
+        14.0,
+        3.0
+      ],
+      "to": [
+        13.0,
+        17.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.375,
+            8.125,
+            9.625,
+            8.5
+          ],
+          "texture": "#shroom"
+        },
+        "south": {
+          "uv": [
+            8.375,
+            8.125,
+            9.625,
+            8.5
+          ],
+          "texture": "#shroom"
+        },
+        "east": {
+          "uv": [
+            8.375,
+            8.125,
+            9.625,
+            8.5
+          ],
+          "texture": "#shroom"
+        },
+        "west": {
+          "uv": [
+            8.375,
+            8.125,
+            9.625,
+            8.5
+          ],
+          "texture": "#shroom"
+        },
+        "up": {
+          "uv": [
+            2.375,
+            2.375,
+            3.625,
+            3.625
+          ],
+          "texture": "#shroom"
+        },
+        "down": {
+          "uv": [
+            10.375,
+            2.375,
+            11.625,
+            3.625
+          ],
+          "texture": "#shroom"
+        }
+      }
+    }
+  ]
+}

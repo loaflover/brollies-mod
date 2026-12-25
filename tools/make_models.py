@@ -148,41 +148,47 @@ def umbrella_templates():
 # ---------------------------------------------------------------- shroombrellas
 # One 64x64 picture per colour, so 4 pixels are 1 step of uv and 1 pixel is 1/16 block, like on a normal block.
 # Top left: the cap from above. Top right: the gills from below. Below them: cap sides, stem, and the folded cap.
-def px(*n):
-    return tuple(v / 4 for v in n)
+def px(*n, size=64):
+    return tuple(v * 16 / size for v in n)
 
 
-def cap_box(x0, y0, z0, x1, y1, z1, skip=(), down="gills"):
+# How the picture is laid out: its size, the middle of the cap, the middle of the gills, and the row of y = 0 on the sides.
+HELD = (64, 16, 48, 58)
+PARASOL = (128, 24, 88, 88)
+
+
+def cap_box(x0, y0, z0, x1, y1, z1, skip=(), down="gills", sheet=HELD):
     """A piece of the cap. Coordinates are from the middle of the stem; every pixel lands where it belongs on the cap."""
-    row = lambda y: 58 - y
-    under = px(x0 + 48, z1 + 16, x1 + 48, z0 + 16) if down == "gills" else px(x0 + 16, z1 + 16, x1 + 16, z0 + 16)
-    faces = {"up": px(x0 + 16, z0 + 16, x1 + 16, z1 + 16), "down": under,
-             "north": px(16 - x1, row(y1), 16 - x0, row(y0)), "south": px(x0 + 16, row(y1), x1 + 16, row(y0)),
-             "west": px(z0 + 16, row(y1), z1 + 16, row(y0)), "east": px(16 - z1, row(y1), 16 - z0, row(y0))}
+    size, mid, gills, bottom = sheet
+    at = lambda *n: px(*n, size=size)
+    under = gills if down == "gills" else mid
+    faces = {"up": at(x0 + mid, z0 + mid, x1 + mid, z1 + mid), "down": at(x0 + under, z1 + mid, x1 + under, z0 + mid),
+             "north": at(mid - x1, bottom - y1, mid - x0, bottom - y0), "south": at(x0 + mid, bottom - y1, x1 + mid, bottom - y0),
+             "west": at(z0 + mid, bottom - y1, z1 + mid, bottom - y0), "east": at(mid - z1, bottom - y1, mid - z0, bottom - y0)}
     return box((8 + x0, y0, 8 + z0), (8 + x1, y1, 8 + z1), {s: ("#shroom", uv) for s, uv in faces.items() if s not in skip})
 
 
-def cap_layer(radius, corner, y0, y1):
+def cap_layer(radius, corner, y0, y1, sheet=HELD):
     """A square slab with its corners cut off, so the cap looks round."""
     c = radius - corner
-    return [cap_box(-c, y0, -radius, c, y1, radius), cap_box(c, y0, -c, radius, y1, c, ("west",)),
-            cap_box(-radius, y0, -c, -c, y1, c, ("east",))]
+    return [cap_box(-c, y0, -radius, c, y1, radius, sheet=sheet), cap_box(c, y0, -c, radius, y1, c, ("west",), sheet=sheet),
+            cap_box(-radius, y0, -c, -c, y1, c, ("east",), sheet=sheet)]
 
 
-def cap_lip(radius, corner, y0, y1):
+def cap_lip(radius, corner, y0, y1, sheet=HELD):
     """The rim that hangs down around the gills."""
     c, i = radius - corner, radius - 2
     out = []
     for s in (-1, 1):
         lo, hi = sorted((s * i, s * radius))
-        out += [cap_box(-c, y0, lo, c, y1, hi, ("up",), "cap"), cap_box(lo, y0, -c, hi, y1, c, ("up",), "cap")]
+        out += [cap_box(-c, y0, lo, c, y1, hi, ("up",), "cap", sheet), cap_box(lo, y0, -c, hi, y1, c, ("up",), "cap", sheet)]
         for t in (-1, 1):
             x0, x1 = sorted((s * (c - 2), s * c))
             z0, z1 = sorted((t * (c - 2), t * i))
-            out.append(cap_box(x0, y0, z0, x1, y1, z1, ("up",), "cap"))
+            out.append(cap_box(x0, y0, z0, x1, y1, z1, ("up",), "cap", sheet))
             x0, x1 = sorted((s * c, s * i))
             z0, z1 = sorted((t * (c - 2), t * c))
-            out.append(cap_box(x0, y0, z0, x1, y1, z1, ("up",), "cap"))
+            out.append(cap_box(x0, y0, z0, x1, y1, z1, ("up",), "cap", sheet))
     return out
 
 
@@ -279,6 +285,44 @@ def parasol():
         "layer0": "brollies:item/patio_parasol", "layer1": "brollies:item/patio_parasol_stripes"}})
 
 
+def mushroom_parasols():
+    """The giant mushrooms. The solid shape in MushroomParasolBlock follows the lower two steps of each cap."""
+    def trunk(half, y0, y1):
+        side = px(96 - half, 80 - y1, 96 + half, 80 - y0, size=128)
+        end = px(96 - half, 89 - half, 96 + half, 89 + half, size=128)
+        return box((8 - half, y0, 8 - half), (8 + half, y1, 8 + half), {
+            **{s: ("#shroom", side) for s in ("north", "south", "east", "west")}, "up": ("#shroom", end), "down": ("#shroom", end)})
+
+    def bud(half, y0, y1):
+        """A piece of the closed cap, which looks like a young, round mushroom."""
+        side = px(72 - half, 82 - y1, 72 + half, 82 - y0, size=128)
+        up, down = px(24 - half, 24 - half, 24 + half, 24 + half, size=128), px(88 - half, 24 - half, 88 + half, 24 + half, size=128)
+        return box((8 - half, y0, 8 - half), (8 + half, y1, 8 + half), {
+            **{s: ("#shroom", side) for s in ("north", "south", "east", "west")}, "up": ("#shroom", up), "down": ("#shroom", down)})
+
+    P = PARASOL
+    caps = {
+        "red": cap_lip(24, 8, 9, 13, P) + cap_layer(24, 8, 13, 16, P) + cap_layer(20, 6, 16, 19, P) + cap_layer(14, 5, 19, 22, P)
+               + cap_layer(7, 2, 22, 23, P) + [trunk(2.5, 0, 13), trunk(4, 5, 7)],
+        "brown": cap_lip(24, 8, 12, 14, P) + cap_layer(24, 8, 14, 16, P) + cap_layer(16, 6, 16, 18, P) + cap_layer(7, 2, 18, 19, P)
+                 + [trunk(2.5, 0, 14), trunk(4, 7, 9)],
+    }
+    for colour, cap in caps.items():
+        name = f"{colour}_mushroom_parasol"
+        parts = {"lower": [trunk(4.5, 0, 3), trunk(3.5, 3, 5), trunk(2.5, 5, 16)], "middle": [trunk(2.5, 0, 16)], "upper": cap,
+                 "folded": [trunk(2.5, 0, 5), bud(7, 5, 14), bud(5, 14, 17)]}
+        for part, elements in parts.items():
+            write(f"models/block/{name}_{part}", {
+                "parent": "minecraft:block/block", "ambientocclusion": False,
+                "textures": {"particle": f"minecraft:block/{colour}_mushroom_block", "shroom": f"brollies:block/{name}"}, "elements": elements})
+        write(f"blockstates/{name}", {"variants": {
+            "half=lower,middle=false": {"model": f"brollies:block/{name}_lower"},
+            "half=lower,middle=true": {"model": f"brollies:block/{name}_middle"},
+            "half=upper,open=true": {"model": f"brollies:block/{name}_upper"},
+            "half=upper,open=false": {"model": f"brollies:block/{name}_folded"}}})
+        write(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"brollies:item/{name}"}})
+
+
 def canopy(out, layer, tint, step, cos):
     for side in "nsew":
         for d in (-1, 1):  # left and right of the middle, mirrored
@@ -342,5 +386,6 @@ if __name__ == "__main__":
     umbrella_templates()
     shroombrellas()
     parasol()
+    mushroom_parasols()
     stand()
     sensor()

@@ -2,7 +2,7 @@
 
 ## Summary (under 250 characters)
 
-Umbrellas that really keep the rain and sun off. Dye them, glide with one, or tempt the lightning. Adds parasols, a rain sensor, an umbrella stand, and villagers who put up umbrellas when it rains.
+Umbrellas that really keep the rain and sun off: glide with one, ride campfire smoke, or tempt the lightning. Adds parasols, bouncy giant mushrooms, a rain sensor, and villagers and monsters with umbrellas.
 
 ## Description
 
@@ -13,22 +13,25 @@ Umbrellas that really keep the rain and sun off. Dye them, glide with one, or te
 - **Umbrella** (wool and sticks): takes the colour of the wool you use. Dye it later, or mix your own colour.
 - **Paper Umbrella** (paper and bamboo): cheap, but it wears out fast.
 - **Copper Umbrella**: attracts lightning to whoever holds it in a thunderstorm. You have been warned.
-- **Phantom Umbrella** (phantom membrane): slows your fall while you hold it.
-- **Shroombrella** (mushrooms and sticks): a giant mushroom to stand under. The red one is a tall spotted dome, the brown one is wide and flat.
+- **Phantom Umbrella** (phantom membrane): slows your fall while you hold it. Jump over a campfire and the smoke lifts you up; put a hay bale under the fire to go twice as high.
+- **Shroombrella** (mushrooms, mycelium and a stick): a giant mushroom to stand under. The red one is a tall spotted dome, the brown one is wide and flat.
 
 **Blocks**
 
 - **Patio Parasol**: shelters the 3x3 area beneath it. Comes in 16 colours. Right-click to open or close it, or use redstone. Use a stick to make it taller.
+- **Mushroom Parasol**, red or brown: a giant mushroom that shelters the same area. Land on top and you bounce.
 - **Rain Sensor**: like a daylight detector, but for rain. Connect one to a parasol with redstone and it opens itself when it rains. Keep the sensor out from under the parasol, or it stays dry.
 - **Umbrella Stand**: holds up to four umbrellas and shows them. Works with comparators.
+
+**The mushroom items need mycelium**, so you have to find a mushroom island first (and bring Silk Touch).
 
 **Rain sounds different** under an umbrella or a parasol: muffled, with drops tapping on the cloth.
 
 **Villagers and wandering traders** put up an umbrella when it rains on them and put it away afterwards.
 
-Zombies and skeletons holding an umbrella do not burn in daylight, so be careful what you drop.
+**Some zombies and skeletons** that spawn in the rain bring an umbrella too. They do not burn in daylight while they hold it, and sometimes drop it when you kill them.
 
-Four settings in `config/brollies.properties` turn off villager umbrellas, lightning, wear and slow falling.
+Six settings in `config/brollies.properties` turn off villager umbrellas, monster umbrellas, lightning, wear, slow falling and the campfire lift.
 
 **Limits**
 
@@ -48,9 +51,9 @@ Main: Cosmetic. Also: Armor, Tools, and Weapons; Adventure and RPG.
 
 | File | Minecraft | Loader | Needs |
 |---|---|---|---|
-| `brollies-forge-1.20.1-1.3.0.jar` | 1.20.1 | Forge (tested on 47.4.32) | nothing else |
-| `brollies-fabric-1.20.1-1.3.0.jar` | 1.20.1 | Fabric (tested on loader 0.16.14 and 0.20.1) | Fabric API |
-| `brollies-neoforge-1.21.1-1.3.0.jar` | 1.21.1 | NeoForge (tested on 21.1.268) | nothing else |
+| `brollies-forge-1.20.1-1.4.0.jar` | 1.20.1 | Forge (tested on 47.4.32) | nothing else |
+| `brollies-fabric-1.20.1-1.4.0.jar` | 1.20.1 | Fabric (tested on loader 0.16.14 and 0.20.1) | Fabric API |
+| `brollies-neoforge-1.21.1-1.4.0.jar` | 1.21.1 | NeoForge (tested on 21.1.268) | nothing else |
 
 ## Pictures
 

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB",
+    " T ",
+    " Y "
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:red_mushroom_block"
+    },
+    "T": {
+      "item": "minecraft:mushroom_stem"
+    },
+    "Y": {
+      "item": "minecraft:mycelium"
+    }
+  },
+  "result": {
+    "id": "brollies:red_mushroom_parasol",
+    "count": 1
+  }
+}

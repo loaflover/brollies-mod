@@ -10,10 +10,20 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class ParasolBlock extends ParasolBlockBase {
+    public ParasolBlock() {
+        this(MapColor.WOOL, SoundType.WOOL);
+    }
+
+    protected ParasolBlock(MapColor onMaps, SoundType sound) {
+        super(onMaps, sound);
+    }
+
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
@@ -31,7 +41,7 @@ public class ParasolBlock extends ParasolBlockBase {
 
     @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
-        return Compat.parasol(state.getValue(COLOR));
+        return picked(state);
     }
 
     @Override

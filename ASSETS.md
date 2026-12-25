@@ -27,6 +27,7 @@ Folder: `assets/brollies/textures/item/`
 | `copper_umbrella.png` | Copper umbrella icon | |
 | `phantom_umbrella.png` | Phantom umbrella icon | |
 | `red_shroombrella.png`, `brown_shroombrella.png` | Shroombrella icons | |
+| `red_mushroom_parasol.png`, `brown_mushroom_parasol.png` | Mushroom parasol icons | |
 | `umbrella_handle.png` | Handle and tip of the wool umbrella icon | Drawn on top of the canopy below |
 | `umbrella_canopy.png` | Cloth of the wool umbrella icon | **Use only greys.** The game adds the dye colour |
 
@@ -79,6 +80,17 @@ These cover the open umbrella in your hand and the closed one in the stand.
 | Columns 41 to 46, below the gills | The stem |
 | Columns 49 to 54, below the gills | The folded cap in the stand |
 
+**Mushroom parasols** use one 128x128 picture each, in `assets/brollies/textures/block/`: `red_mushroom_parasol.png` and
+`brown_mushroom_parasol.png`.
+
+| Part of the picture | What it is |
+|---|---|
+| Top left, 48x48 | The cap seen from above |
+| Columns 65 to 112, top 48 rows | The gills seen from below |
+| Left, rows 65 to 80 | The sides of the cap |
+| Columns 65 to 80, rows 65 to 80 | The sides of the closed cap |
+| Columns 92 to 101, rows 65 to 94 | The stem, with its ends below row 84 |
+
 ## 4. The mod's icon (128x128)
 
 | File | Where it shows |
@@ -99,6 +111,7 @@ Open these in [Blockbench](https://www.blockbench.net) (free) with *File > Open 
 | `assets/brollies/models/block/patio_parasol_lower.json` | Parasol foot and lower pole |
 | `assets/brollies/models/block/patio_parasol_upper.json` | Open parasol canopy and upper pole |
 | `assets/brollies/models/block/patio_parasol_folded.json` | The same, closed |
+| `assets/brollies/models/block/red_mushroom_parasol_*.json`, `brown_mushroom_parasol_*.json` | Mushroom parasols, in the same four parts |
 | `assets/brollies/models/block/rain_sensor*.json` | Rain sensor |
 
 - Cloth faces of the two umbrella models need *Tint* switched on, or dyes will not colour them.
@@ -115,6 +128,8 @@ Brollies has no sound files. It uses the game's own sounds:
 | Taking one out | Item taken from an item frame |
 | Umbrella breaking | Tool breaking |
 | Parasol placed, broken or walked on | Wool |
+| Mushroom parasol placed, broken or walked on | Wood |
+| Bouncing on it | Slime block |
 | Stand placed, broken or walked on | Stone |
 
 New sounds would be `.ogg` files (mono) in `assets/brollies/sounds/`. They also need a `sounds.json` and a small
