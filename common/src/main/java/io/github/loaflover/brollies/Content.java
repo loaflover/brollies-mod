@@ -57,6 +57,8 @@ public final class Content {
                     output.accept(UMBRELLAS.get(UmbrellaKind.PAPER));
                     output.accept(UMBRELLAS.get(UmbrellaKind.COPPER));
                     output.accept(UMBRELLAS.get(UmbrellaKind.PHANTOM));
+                    output.accept(UMBRELLAS.get(UmbrellaKind.RED_MUSHROOM));
+                    output.accept(UMBRELLAS.get(UmbrellaKind.BROWN_MUSHROOM));
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.parasol(colour));
                     output.accept(standItem);
                     output.accept(sensorItem);

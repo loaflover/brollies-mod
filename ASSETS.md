@@ -26,6 +26,7 @@ Folder: `assets/brollies/textures/item/`
 | `paper_umbrella.png` | Paper umbrella icon | |
 | `copper_umbrella.png` | Copper umbrella icon | |
 | `phantom_umbrella.png` | Phantom umbrella icon | |
+| `red_shroombrella.png`, `brown_shroombrella.png` | Shroombrella icons | |
 | `umbrella_handle.png` | Handle and tip of the wool umbrella icon | Drawn on top of the canopy below |
 | `umbrella_canopy.png` | Cloth of the wool umbrella icon | **Use only greys.** The game adds the dye colour |
 
@@ -68,6 +69,16 @@ These cover the open umbrella in your hand and the closed one in the stand.
   Keep the wedge shape, or gaps will show where the sides meet.
 - On the poles, the left 4 columns are the shaft and columns 9 to 12 are the grip.
 
+**Shroombrellas** use one bigger picture each (64x64): `red_shroombrella_model.png` and `brown_shroombrella_model.png`.
+
+| Part of the picture | What it is |
+|---|---|
+| Top left, 32x32 | The cap seen from above |
+| Top right, 32x32 | The gills seen from below |
+| Left, rows 33 to 48 | The sides of the cap |
+| Columns 41 to 46, below the gills | The stem |
+| Columns 49 to 54, below the gills | The folded cap in the stand |
+
 ## 4. The mod's icon (128x128)
 
 | File | Where it shows |
@@ -80,8 +91,10 @@ Open these in [Blockbench](https://www.blockbench.net) (free) with *File > Open 
 
 | File | What it is |
 |---|---|
-| `assets/brollies/models/item/template_umbrella_open.json` | Open umbrella. All four umbrellas share it. The *Display* tab sets how it is held |
+| `assets/brollies/models/item/template_umbrella_open.json` | Open umbrella. The four cloth umbrellas share it. The *Display* tab sets how it is held |
 | `assets/brollies/models/item/template_umbrella_closed.json` | Closed umbrella shown in the stand |
+| `assets/brollies/models/item/red_shroombrella_open.json`, `brown_shroombrella_open.json` | Open shroombrellas |
+| `assets/brollies/models/item/red_shroombrella_closed.json`, `brown_shroombrella_closed.json` | The same, folded in the stand |
 | `assets/brollies/models/block/umbrella_stand.json` | Umbrella stand |
 | `assets/brollies/models/block/patio_parasol_lower.json` | Parasol foot and lower pole |
 | `assets/brollies/models/block/patio_parasol_upper.json` | Open parasol canopy and upper pole |

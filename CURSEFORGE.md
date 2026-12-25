@@ -14,6 +14,7 @@ Umbrellas that really keep the rain and sun off. Dye them, glide with one, or te
 - **Paper Umbrella** (paper and bamboo): cheap, but it wears out fast.
 - **Copper Umbrella**: attracts lightning to whoever holds it in a thunderstorm. You have been warned.
 - **Phantom Umbrella** (phantom membrane): slows your fall while you hold it.
+- **Shroombrella** (mushrooms and sticks): a giant mushroom to stand under. The red one is a tall spotted dome, the brown one is wide and flat.
 
 **Blocks**
 
@@ -47,9 +48,9 @@ Main: Cosmetic. Also: Armor, Tools, and Weapons; Adventure and RPG.
 
 | File | Minecraft | Loader | Needs |
 |---|---|---|---|
-| `brollies-forge-1.20.1-1.2.0.jar` | 1.20.1 | Forge (tested on 47.4.32) | nothing else |
-| `brollies-fabric-1.20.1-1.2.0.jar` | 1.20.1 | Fabric (tested on loader 0.16.14 and 0.20.1) | Fabric API |
-| `brollies-neoforge-1.21.1-1.2.0.jar` | 1.21.1 | NeoForge (tested on 21.1.268) | nothing else |
+| `brollies-forge-1.20.1-1.3.0.jar` | 1.20.1 | Forge (tested on 47.4.32) | nothing else |
+| `brollies-fabric-1.20.1-1.3.0.jar` | 1.20.1 | Fabric (tested on loader 0.16.14 and 0.20.1) | Fabric API |
+| `brollies-neoforge-1.21.1-1.3.0.jar` | 1.21.1 | NeoForge (tested on 21.1.268) | nothing else |
 
 ## Pictures
 

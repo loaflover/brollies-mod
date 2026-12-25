@@ -4,6 +4,7 @@
 Run from anywhere:  python3 draw_textures.py     (needs: pip install pillow)
 If you have replaced a picture by hand, do not run this again: it would draw over yours.
 """
+import math
 import random
 from pathlib import Path
 
@@ -218,6 +219,95 @@ def pole(name, p, joints=()):
     save(name, img)
 
 
+# ---------------------------------------------------------------- shroombrellas
+RED_CAP = dict(o="5e1414", d="9c2220", r="c4302a", h="e2564a", w="f6eee0", W="d9ccb8")
+BROWN_CAP = dict(o="4a3220", d="775538", r="977051", h="b48f6d", w="c9a986", W="b08c69")
+RED_STEM = dict(g="efe4d0", G="cdbb9c", s="e9dfcb", L="fbf5e8", D="b9a98c")
+BROWN_STEM = dict(g="dcc4a0", G="b39670", s="e0d2b8", L="f3e9d6", D="ab987a")
+
+
+def shroombrellas():
+    art("item/red_shroombrella", [
+        "................",
+        ".....oooooo.....",
+        "...oohhrrrroo...",
+        "..ohhwwrrrrrdo..",
+        ".ohhwwwwrrwwrdo.",
+        ".ohrwwwWrrwWrdo.",
+        "ohrrrwWrrrrrrrdo",
+        "owwrrrrrwwrrrrdo",
+        "owWrrrrwwwWrrwwo",
+        "oorrrrrrwWrrrWoo",
+        ".ooGgGgGgGgGgoo.",
+        "...ooosLsDooo...",
+        "......sLsD......",
+        "......sLsD......",
+        ".....sLLssD.....",
+        ".....oDDDDo.....",
+    ], RED_CAP, RED_STEM)
+    art("item/brown_shroombrella", [
+        "................",
+        "................",
+        "................",
+        ".....oooooo.....",
+        "..ooohhhhrrooo..",
+        ".ohhhwwrrrrrrdo.",
+        "ohhrrrrrrrwWrddo",
+        "ohrrrrwWrrrrrddo",
+        "oodrrrrrrrrdddoo",
+        ".ooGgGgGgGgGgoo.",
+        "...ooosLsDooo...",
+        "......sLsD......",
+        "......sLsD......",
+        "......sLsD......",
+        ".....sLLssD.....",
+        ".....oDDDDo.....",
+    ], BROWN_CAP, BROWN_STEM)
+    # left, top, width, height of each spot: on the cap from above, on its sides, and on the folded cap
+    red = ([(14, 14, 4, 4), (9, 10, 3, 3), (20, 9, 3, 3), (21, 19, 3, 3), (10, 21, 3, 3), (4, 14, 2, 4), (26, 13, 2, 4), (14, 4, 4, 2),
+            (15, 26, 4, 2), (15, 22, 2, 2), (5, 7, 2, 2), (25, 24, 2, 2)],
+           [(7, 40, 4, 3), (19, 41, 4, 3), (13, 37, 4, 3), (24, 37, 2, 3), (6, 37, 2, 2), (10, 34, 3, 3), (18, 34, 3, 2)],
+           [(49, 36, 2, 3), (52, 39, 2, 2), (48, 41, 2, 2)])
+    shroom_sheet("red", RED_CAP, RED_STEM, red, (33, 45))
+    shroom_sheet("brown", BROWN_CAP, BROWN_STEM, ([(8, 9, 4, 2), (19, 12, 3, 2), (12, 21, 5, 2), (23, 21, 3, 2), (4, 17, 3, 2)], [], []), (36, 43))
+
+
+def shroom_sheet(colour, cap, flesh, spots, side_rows):
+    """64x64 picture for the 3D shroombrella. tools/make_models.py says which part goes where."""
+    rnd = random.Random(7)
+    img = Image.new("RGBA", (64, 64), rgb(cap["d"]))
+    first, last = side_rows
+
+    def paint(x0, y0, w, h, tone):
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                img.putpixel((x, y), rgb(tone(x, y)))
+
+    def speckle(base, x, y):
+        roll = rnd.random()
+        return cap["h"] if base == "r" and roll < 0.08 else cap["d"] if base == "r" and roll > 0.92 else cap[base]
+    paint(0, 0, 32, 32, lambda x, y: speckle("h" if math.hypot(x - 15.5, y - 15.5) < 3.5 and colour == "brown" else "r", x, y))
+    paint(0, 32, 32, 16, lambda x, y: cap["d"] if y >= last - 1 else speckle("r", x, y))
+    paint(48, 32, 6, 32, lambda x, y: speckle("r", x, y))
+
+    def gills(x, y):
+        dx, dy = x - 47.5, y - 15.5
+        if math.hypot(dx, dy) < 2.6:
+            return flesh["G"]
+        return flesh["G" if int((math.atan2(dy, dx) + math.pi) / math.pi * 18) % 2 else "g"]
+    paint(32, 0, 32, 32, gills)
+    paint(40, 32, 6, 24, lambda x, y: flesh["L" if x == 42 else "D" if x == 45 or (x * 5 + y * 3) % 13 == 0 else "s"])
+    paint(40, 56, 6, 8, lambda x, y: flesh["s" if (x + y) % 3 else "D"])
+    for group, limit in zip(spots, ((0, 32), (first, last), (32, 56))):
+        for x0, y0, w, h in group:
+            for y in range(y0, min(y0 + h, limit[1])):
+                for x in range(x0, x0 + w):
+                    if (w > 3 or h > 3) and w > 2 and h > 2 and x in (x0, x0 + w - 1) and y in (y0, y0 + h - 1):
+                        continue  # round off the big ones
+                    img.putpixel((x, y), rgb(cap["W" if y == y0 + h - 1 or x == x0 + w - 1 else "w"]))
+    save(f"item/{colour}_shroombrella_model", img)
+
+
 # ---------------------------------------------------------------- blocks
 def blocks():
     # The stripes are grey pictures of their own, laid over the white cloth and tinted by the game.
@@ -381,5 +471,6 @@ if __name__ == "__main__":
     pole("item/paper_umbrella_pole", BAMBOO, joints=(3, 9, 14))
     pole("item/copper_umbrella_pole", METAL)
     pole("item/phantom_umbrella_pole", BONE)
+    shroombrellas()
     blocks()
     mod_icon()

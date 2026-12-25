@@ -23,6 +23,7 @@ public abstract class UmbrellaItemBase extends Item {
             case PAPER -> lines.accept(Component.translatable("tooltip.brollies.paper_umbrella").withStyle(ChatFormatting.GRAY));
             case PHANTOM -> lines.accept(Component.translatable("tooltip.brollies.phantom_umbrella").withStyle(ChatFormatting.GRAY));
             case COPPER -> lines.accept(Component.translatable("tooltip.brollies.copper_umbrella").withStyle(ChatFormatting.RED));
+            case RED_MUSHROOM, BROWN_MUSHROOM -> { }
         }
     }
 

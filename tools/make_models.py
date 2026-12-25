@@ -145,6 +145,87 @@ def umbrella_templates():
             {"predicate": {"brollies:pose": 1.0}, "model": f"brollies:item/{name}_closed"}]})
 
 
+# ---------------------------------------------------------------- shroombrellas
+# One 64x64 picture per colour, so 4 pixels are 1 step of uv and 1 pixel is 1/16 block, like on a normal block.
+# Top left: the cap from above. Top right: the gills from below. Below them: cap sides, stem, and the folded cap.
+def px(*n):
+    return tuple(v / 4 for v in n)
+
+
+def cap_box(x0, y0, z0, x1, y1, z1, skip=(), down="gills"):
+    """A piece of the cap. Coordinates are from the middle of the stem; every pixel lands where it belongs on the cap."""
+    row = lambda y: 58 - y
+    under = px(x0 + 48, z1 + 16, x1 + 48, z0 + 16) if down == "gills" else px(x0 + 16, z1 + 16, x1 + 16, z0 + 16)
+    faces = {"up": px(x0 + 16, z0 + 16, x1 + 16, z1 + 16), "down": under,
+             "north": px(16 - x1, row(y1), 16 - x0, row(y0)), "south": px(x0 + 16, row(y1), x1 + 16, row(y0)),
+             "west": px(z0 + 16, row(y1), z1 + 16, row(y0)), "east": px(16 - z1, row(y1), 16 - z0, row(y0))}
+    return box((8 + x0, y0, 8 + z0), (8 + x1, y1, 8 + z1), {s: ("#shroom", uv) for s, uv in faces.items() if s not in skip})
+
+
+def cap_layer(radius, corner, y0, y1):
+    """A square slab with its corners cut off, so the cap looks round."""
+    c = radius - corner
+    return [cap_box(-c, y0, -radius, c, y1, radius), cap_box(c, y0, -c, radius, y1, c, ("west",)),
+            cap_box(-radius, y0, -c, -c, y1, c, ("east",))]
+
+
+def cap_lip(radius, corner, y0, y1):
+    """The rim that hangs down around the gills."""
+    c, i = radius - corner, radius - 2
+    out = []
+    for s in (-1, 1):
+        lo, hi = sorted((s * i, s * radius))
+        out += [cap_box(-c, y0, lo, c, y1, hi, ("up",), "cap"), cap_box(lo, y0, -c, hi, y1, c, ("up",), "cap")]
+        for t in (-1, 1):
+            x0, x1 = sorted((s * (c - 2), s * c))
+            z0, z1 = sorted((t * (c - 2), t * i))
+            out.append(cap_box(x0, y0, z0, x1, y1, z1, ("up",), "cap"))
+            x0, x1 = sorted((s * c, s * i))
+            z0, z1 = sorted((t * (c - 2), t * c))
+            out.append(cap_box(x0, y0, z0, x1, y1, z1, ("up",), "cap"))
+    return out
+
+
+def stem(half, y0, y1, row=None):
+    row = 47 - y1 if row is None else row
+    side = px(43 - half, row, 43 + half, row + y1 - y0)
+    end = px(43 - half, 56, 43 + half, 56 + 2 * half)
+    return box((8 - half, y0, 8 - half), (8 + half, y1, 8 + half),
+               {**{s: ("#shroom", side) for s in ("north", "south", "east", "west")}, "up": ("#shroom", end), "down": ("#shroom", end)})
+
+
+def shroombrellas():
+    # Same grip and reach as the other umbrellas. Red is a tall dome, brown is wide and flat, like the giant mushrooms.
+    hand = {"rotation": [18, 0, 8], "translation": [0, 6.5, 0.5], "scale": [1, 1, 1]}
+    # Held further out than the cloth ones, because the thick stem would fill the view.
+    first = {"red": {"rotation": [4, 0, 6], "translation": [6.5, 12, -8], "scale": [0.55, 0.55, 0.55]},
+             "brown": {"rotation": [4, 0, 4], "translation": [7, 13, -9], "scale": [0.65, 0.65, 0.65]}}
+    shapes = {
+        "red": cap_lip(13, 4, 13, 15) + cap_layer(13, 4, 15, 18) + cap_layer(11, 4, 18, 21) + cap_layer(8, 3, 21, 24)
+               + cap_layer(4, 1, 24, 25) + [stem(1.75, -3, 15), stem(2.75, 9, 10)],
+        "brown": cap_lip(15, 4, 15, 17) + cap_layer(15, 4, 17, 19) + cap_layer(11, 4, 19, 21) + cap_layer(5, 2, 21, 22)
+                 + [stem(1.75, -3, 17), stem(2.75, 11, 12)],
+    }
+
+    # Closed: point down and stem up, like the other closed umbrellas.
+    def fold(half, y0, y1):
+        side, end = px(51 - half, 52 - y1, 51 + half, 52 - y0), px(51 - half, 56, 51 + half, 56 + 2 * half)
+        return box((8 - half, y0, 8 - half), (8 + half, y1, 8 + half),
+                   {**{s: ("#shroom", side) for s in ("north", "south", "east", "west")}, "up": ("#shroom", px(48 - half, 16 - half, 48 + half, 16 + half)),
+                    "down": ("#shroom", end)})
+
+    closed = [fold(1, 2, 4), fold(2, 4, 8), fold(2.5, 8, 17), stem(1.5, 17, 25, 34), stem(2, 25, 28, 50)]
+    for colour, parts in shapes.items():
+        name = f"{colour}_shroombrella"
+        textures = {"particle": "#shroom", "shroom": f"brollies:item/{name}_model"}
+        write(f"models/item/{name}_open", {"gui_light": "side", "textures": textures, "elements": parts + [stem(2.25, -6, -3)],
+                                           "display": {"thirdperson_righthand": hand, "firstperson_righthand": first[colour]}})
+        write(f"models/item/{name}_closed", {"gui_light": "side", "textures": textures, "elements": closed})
+        write(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"brollies:item/{name}"}, "overrides": [
+            {"predicate": {"brollies:pose": 0.5}, "model": f"brollies:item/{name}_open"},
+            {"predicate": {"brollies:pose": 1.0}, "model": f"brollies:item/{name}_closed"}]})
+
+
 # ---------------------------------------------------------------- blocks
 def parasol():
     pole, base = "#pole", "#base"
@@ -259,6 +340,7 @@ def sensor():
 
 if __name__ == "__main__":
     umbrella_templates()
+    shroombrellas()
     parasol()
     stand()
     sensor()

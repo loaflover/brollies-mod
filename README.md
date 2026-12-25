@@ -8,6 +8,8 @@ Umbrellas that really keep the rain and sun off.
 | Paper Umbrella | 3 paper, 2 bamboo | The same shelter, but it wears out fast. |
 | Copper Umbrella | umbrella + 3 copper ingots | The same shelter, but it attracts lightning to you in thunderstorms. |
 | Phantom Umbrella | umbrella + 3 phantom membranes | The same shelter, and it slows long falls. |
+| Red Shroombrella | 3 red mushrooms, 2 sticks | The same shelter, and it looks like a giant red mushroom. |
+| Brown Shroombrella | 3 brown mushrooms, 2 sticks | The same, but wide and flat like a giant brown mushroom. |
 | Patio Parasol | 3 wool, 2 wooden fences | Shelters the 3x3 area under it. Two blocks tall; right-click it with a stick to make it taller, up to four. Right-click to open or close it. Takes the colour of its middle wool, and can be dyed in place. |
 | Umbrella Stand | 7 bricks | Holds four umbrellas. Right-click with one to put it in, or with anything else to take the last one out. |
 | Rain Sensor | 3 glass, 3 copper ingots, 3 wooden slabs | Like a daylight detector, but for rain: gives a redstone signal while rain falls on it. Right-click to reverse it. |
@@ -21,7 +23,7 @@ Villagers and wandering traders put up umbrellas when it rains on them.
   and a Riptide trident does not work from rain alone.
 - Umbrellas only wear out while they are really keeping off rain or sun. In steady rain an umbrella
   lasts about 30 minutes and a paper one about 4. Repair them in an anvil with wool, paper, copper
-  ingots or phantom membranes.
+  ingots, phantom membranes or the matching mushrooms.
 - Dyes mix the same way as on leather armour, and so does wool of different colours. White wool gives the plain
   umbrella. Wash the colour out in a cauldron to start again.
 - Under an umbrella or a parasol, rain sounds muffled and drops tap on the cloth.

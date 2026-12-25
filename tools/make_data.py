@@ -19,12 +19,14 @@ RECIPES = {
                         {"item": "brollies:umbrella"}, "equipment"),
     "phantom_umbrella": ([" M ", "MUM"], {"M": {"item": "minecraft:phantom_membrane"}, "U": {"item": "brollies:umbrella"}},
                          {"item": "minecraft:phantom_membrane"}, "equipment"),
+    **{f"{c}_shroombrella": (["MMM", " S ", " S "], {"M": {"item": f"minecraft:{c}_mushroom"}, "S": STICK},
+                             {"item": f"minecraft:{c}_mushroom"}, "equipment") for c in ("red", "brown")},
     "patio_parasol": (["WWW", " F ", " F "], {"W": WOOL, "F": {"tag": "minecraft:wooden_fences"}}, WOOL, "building"),
     "umbrella_stand": (["B B", "B B", "BBB"], {"B": {"item": "minecraft:brick"}}, {"item": "brollies:umbrella"}, "building"),
     "rain_sensor": (["GGG", "CCC", "SSS"], {"G": {"item": "minecraft:glass"}, "C": {"item": "minecraft:copper_ingot"},
                                             "S": {"tag": "minecraft:wooden_slabs"}}, {"item": "minecraft:copper_ingot"}, "redstone"),
 }
-UMBRELLAS = [f"{MOD}:{n}" for n in RECIPES if n.endswith("umbrella")]
+UMBRELLAS = [f"{MOD}:{n}" for n in RECIPES if n.endswith("brella")]
 
 
 def write(base, path, data):

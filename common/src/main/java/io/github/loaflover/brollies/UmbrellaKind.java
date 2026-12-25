@@ -1,6 +1,5 @@
 package io.github.loaflover.brollies;
 
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.tags.ItemTags;
@@ -9,7 +8,9 @@ public enum UmbrellaKind {
     WOOL("umbrella", 360),
     PAPER("paper_umbrella", 48),
     COPPER("copper_umbrella", 720),
-    PHANTOM("phantom_umbrella", 360);
+    PHANTOM("phantom_umbrella", 360),
+    RED_MUSHROOM("red_shroombrella", 360),
+    BROWN_MUSHROOM("brown_shroombrella", 360);
 
     /** Item id, and the stem of its model and texture names. */
     public final String id;
@@ -22,8 +23,13 @@ public enum UmbrellaKind {
     }
 
     public boolean repairedBy(ItemStack stack) {
-        if (this == WOOL) return stack.is(ItemTags.WOOL);
-        Item material = this == PAPER ? Items.PAPER : this == COPPER ? Items.COPPER_INGOT : Items.PHANTOM_MEMBRANE;
-        return stack.is(material);
+        return switch (this) {
+            case WOOL -> stack.is(ItemTags.WOOL);
+            case PAPER -> stack.is(Items.PAPER);
+            case COPPER -> stack.is(Items.COPPER_INGOT);
+            case PHANTOM -> stack.is(Items.PHANTOM_MEMBRANE);
+            case RED_MUSHROOM -> stack.is(Items.RED_MUSHROOM);
+            case BROWN_MUSHROOM -> stack.is(Items.BROWN_MUSHROOM);
+        };
     }
 }
