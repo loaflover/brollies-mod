@@ -16,6 +16,57 @@
                 "half": "lower",
                 "middle": "false"
               }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "brollies:patio_parasol",
+              "properties": {
+                "color": "red"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "brollies:patio_parasol",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "brollies:patio_parasol",
+              "properties": [
+                "color"
+              ]
+            }
+          ],
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "brollies:patio_parasol",
+              "properties": {
+                "half": "lower",
+                "middle": "false"
+              }
+            },
+            {
+              "condition": "minecraft:inverted",
+              "term": {
+                "condition": "minecraft:block_state_property",
+                "block": "brollies:patio_parasol",
+                "properties": {
+                  "color": "red"
+                }
+              }
             }
           ]
         }

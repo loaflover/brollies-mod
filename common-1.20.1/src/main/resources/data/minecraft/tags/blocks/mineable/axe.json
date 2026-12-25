@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "brollies:patio_parasol"
+    "brollies:patio_parasol",
+    "brollies:rain_sensor"
   ]
 }

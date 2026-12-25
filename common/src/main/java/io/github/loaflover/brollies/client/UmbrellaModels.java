@@ -2,12 +2,15 @@ package io.github.loaflover.brollies.client;
 
 import io.github.loaflover.brollies.Brollies;
 import io.github.loaflover.brollies.Compat;
+import io.github.loaflover.brollies.ParasolBlockBase;
+import io.github.loaflover.brollies.ParasolColours;
 import io.github.loaflover.brollies.UmbrellaItemBase;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Each umbrella has three looks: a flat icon, an open 3D model and a closed 3D model.
@@ -45,6 +48,14 @@ public final class UmbrellaModels {
                     posed(model, stack, OPEN);
             default -> model;
         };
+    }
+
+    public static int parasolTint(ItemStack stack, int index) {
+        return index == 1 ? ParasolColours.of(Compat.parasolColour(stack)) : -1;
+    }
+
+    public static int parasolTint(BlockState state) {
+        return ParasolColours.of(state.getValue(ParasolBlockBase.COLOR));
     }
 
     /** Only the cloth (tint 0) takes the dye colour. */

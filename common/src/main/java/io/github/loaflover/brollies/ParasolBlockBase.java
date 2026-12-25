@@ -1,6 +1,7 @@
 package io.github.loaflover.brollies;
 
 import net.minecraft.core.BlockPos;
+import java.util.function.UnaryOperator;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -8,6 +9,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -34,32 +37,40 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * Two to four blocks tall. The top block carries the canopy and shelters the 3x3 area around the pole.
  * Each stick used on it puts one more "middle" block, a bare piece of pole, under the canopy.
+ * Every part has the same colour and is open or closed together.
  */
 public abstract class ParasolBlockBase extends Block {
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     /** True for the bare pieces of pole. Their half is "lower". */
     public static final BooleanProperty MIDDLE = BooleanProperty.create("middle");
+    public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
+    private static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+    public static final EnumProperty<DyeColor> COLOR = EnumProperty.create("color", DyeColor.class);
     private static final int MAX_HEIGHT = 4;
 
     private static final VoxelShape LOWER = Shapes.or(Block.box(4, 0, 4, 12, 3, 12), Block.box(7, 3, 7, 9, 16, 9));
     private static final VoxelShape POLE = Block.box(7, 0, 7, 9, 16, 9);
     private static final VoxelShape UPPER = Shapes.or(Block.box(7, 0, 7, 9, 15, 9), Block.box(0, 15, 0, 16, 20, 16));
 
+    private static final VoxelShape FOLDED = Shapes.or(Block.box(7, 0, 7, 9, 26, 9), Block.box(5, 4, 5, 11, 25, 11));
+
     protected ParasolBlockBase() {
         // forceSolidOn makes the canopy count for the height map, so rain visibly stops on it.
         super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(1.0F).sound(SoundType.WOOL)
                 .noOcclusion().forceSolidOn().pushReaction(PushReaction.DESTROY).ignitedByLava());
-        registerDefaultState(stateDefinition.any().setValue(HALF, DoubleBlockHalf.LOWER).setValue(MIDDLE, false));
+        registerDefaultState(stateDefinition.any().setValue(HALF, DoubleBlockHalf.LOWER).setValue(MIDDLE, false)
+                .setValue(OPEN, true).setValue(POWERED, false).setValue(COLOR, DyeColor.RED));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HALF, MIDDLE);
+        builder.add(HALF, MIDDLE, OPEN, POWERED, COLOR);
     }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(HALF) == DoubleBlockHalf.UPPER ? UPPER : state.getValue(MIDDLE) ? POLE : LOWER;
+        if (isTop(state)) return state.getValue(OPEN) ? UPPER : FOLDED;
+        return state.getValue(MIDDLE) ? POLE : LOWER;
     }
 
     @Override
@@ -67,7 +78,7 @@ public abstract class ParasolBlockBase extends Block {
         BlockPos above = context.getClickedPos().above();
         Level level = context.getLevel();
         if (above.getY() >= level.getMaxBuildHeight() || !level.getBlockState(above).canBeReplaced(context)) return null;
-        return defaultBlockState();
+        return defaultBlockState().setValue(POWERED, level.hasNeighborSignal(context.getClickedPos()));
     }
 
     @Override
@@ -98,20 +109,71 @@ public abstract class ParasolBlockBase extends Block {
         return state;
     }
 
-    /** Raises the canopy by one block for one stick. */
-    protected static InteractionResult extend(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand) {
+    /** The bottom or the top of the parasol this block belongs to, or null while it is being built or removed. */
+    private static BlockPos end(BlockGetter level, BlockPos pos, boolean top) {
+        BlockState state = level.getBlockState(pos);
+        for (int i = 0; i < MAX_HEIGHT && state.getBlock() instanceof ParasolBlockBase; i++) {
+            if (top ? isTop(state) : isBase(state)) return pos;
+            pos = top ? pos.above() : pos.below();
+            state = level.getBlockState(pos);
+        }
+        return null;
+    }
+
+    private static void changeAll(Level level, BlockPos base, BlockPos top, UnaryOperator<BlockState> change) {
+        for (BlockPos p = base; p.getY() <= top.getY(); p = p.above()) level.setBlock(p, change.apply(level.getBlockState(p)), Block.UPDATE_ALL);
+    }
+
+    /** A stick makes it taller, a dye paints the stripes. Passes for anything else. */
+    protected static InteractionResult useOn(Level level, BlockPos pos, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
-        if (!held.is(Items.STICK)) return InteractionResult.PASS;
-        BlockPos base = pos;
-        while (!isBase(level.getBlockState(base))) {
-            base = base.below();
-            if (!level.getBlockState(base).is(state.getBlock())) return InteractionResult.PASS;
+        BlockPos base = end(level, pos, false);
+        BlockPos top = end(level, pos, true);
+        if (base == null || top == null) return InteractionResult.PASS;
+        if (held.is(Items.STICK)) return extend(level, base, top, player, held);
+        if (!(held.getItem() instanceof DyeItem dye) || level.getBlockState(base).getValue(COLOR) == dye.getDyeColor()) return InteractionResult.PASS;
+        if (!level.isClientSide) {
+            changeAll(level, base, top, s -> s.setValue(COLOR, dye.getDyeColor()));
+            if (!player.getAbilities().instabuild) held.shrink(1);
+            level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
-        BlockPos top = base;
-        while (!isTop(level.getBlockState(top))) {
-            top = top.above();
-            if (!level.getBlockState(top).is(state.getBlock())) return InteractionResult.PASS;
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    protected static InteractionResult toggle(Level level, BlockPos pos) {
+        BlockPos base = end(level, pos, false);
+        BlockPos top = end(level, pos, true);
+        if (base == null || top == null) return InteractionResult.PASS;
+        if (!level.isClientSide) {
+            boolean open = !level.getBlockState(base).getValue(OPEN);
+            changeAll(level, base, top, s -> s.setValue(OPEN, open));
+            flap(level, top, open);
         }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    private static void flap(Level level, BlockPos top, boolean open) {
+        level.playSound(null, top, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, open ? 1.2F : 0.8F);
+    }
+
+    /** Works like a trapdoor: opens when the power comes on, closes when it goes off. */
+    @Override
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbour, BlockPos from, boolean moving) {
+        if (level.isClientSide) return;
+        BlockPos base = end(level, pos, false);
+        BlockPos top = end(level, pos, true);
+        if (base == null || top == null) return;
+        boolean powered = false;
+        for (BlockPos p = base; p.getY() <= top.getY(); p = p.above()) powered |= level.hasNeighborSignal(p);
+        BlockState old = level.getBlockState(base);
+        if (powered == old.getValue(POWERED)) return;
+        boolean on = powered;
+        changeAll(level, base, top, s -> s.setValue(POWERED, on).setValue(OPEN, on));
+        if (old.getValue(OPEN) != on) flap(level, top, on);
+    }
+
+    /** Raises the canopy by one block for one stick. */
+    private static InteractionResult extend(Level level, BlockPos base, BlockPos top, Player player, ItemStack held) {
         BlockPos above = top.above();
         if (above.getY() - base.getY() >= MAX_HEIGHT || above.getY() >= level.getMaxBuildHeight()
                 || !level.getBlockState(above).isAir()) return InteractionResult.PASS;

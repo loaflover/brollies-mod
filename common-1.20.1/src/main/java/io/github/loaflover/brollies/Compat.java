@@ -2,8 +2,10 @@ package io.github.loaflover.brollies;
 
 import java.util.List;
 import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.DyeableLeatherItem;
@@ -27,6 +29,18 @@ public final class Compat {
 
     public static ItemStack dyed(List<DyeColor> colours) {
         return DyeableLeatherItem.dyeArmor(Content.stackOf(UmbrellaKind.WOOL), colours.stream().map(DyeItem::byColor).toList());
+    }
+
+    /** Red is what a parasol item is when nothing is written on it. */
+    public static ItemStack parasol(DyeColor colour) {
+        ItemStack stack = new ItemStack(Content.parasolItem);
+        if (colour != DyeColor.RED) stack.getOrCreateTagElement(BlockItem.BLOCK_STATE_TAG).putString("color", colour.getName());
+        return stack;
+    }
+
+    public static DyeColor parasolColour(ItemStack stack) {
+        CompoundTag state = stack.getTagElement(BlockItem.BLOCK_STATE_TAG);
+        return state == null ? DyeColor.RED : DyeColor.byName(state.getString("color"), DyeColor.RED);
     }
 
     public static int colour(ItemStack stack) {

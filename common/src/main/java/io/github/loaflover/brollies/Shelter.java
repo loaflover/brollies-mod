@@ -74,7 +74,7 @@ public final class Shelter {
 
     public static boolean isCanopy(BlockState state) {
         return state.getBlock() instanceof ParasolBlockBase
-                && state.getValue(ParasolBlockBase.HALF) == DoubleBlockHalf.UPPER;
+                && state.getValue(ParasolBlockBase.HALF) == DoubleBlockHalf.UPPER && state.getValue(ParasolBlockBase.OPEN);
     }
 
     /** The game's own rule for "rain falls on this entity", before any umbrella is considered. */

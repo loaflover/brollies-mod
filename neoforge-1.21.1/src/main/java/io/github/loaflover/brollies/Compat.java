@@ -2,12 +2,14 @@ package io.github.loaflover.brollies;
 
 import java.util.List;
 import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.component.DyedItemColor;
 
 /** The few calls that differ between game versions. This is the 1.21.1 copy. */
@@ -27,6 +29,18 @@ public final class Compat {
 
     public static ItemStack dyed(List<DyeColor> colours) {
         return DyedItemColor.applyDyes(Content.stackOf(UmbrellaKind.WOOL), colours.stream().map(DyeItem::byColor).toList());
+    }
+
+    /** Red is what a parasol item is when nothing is written on it. */
+    public static ItemStack parasol(DyeColor colour) {
+        ItemStack stack = new ItemStack(Content.parasolItem);
+        if (colour != DyeColor.RED) stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(ParasolBlockBase.COLOR, colour));
+        return stack;
+    }
+
+    public static DyeColor parasolColour(ItemStack stack) {
+        DyeColor colour = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).get(ParasolBlockBase.COLOR);
+        return colour == null ? DyeColor.RED : colour;
     }
 
     public static int colour(ItemStack stack) {

@@ -19,6 +19,8 @@ public class BrolliesFabricClient implements ClientModInitializer {
             ItemProperties.register(item, UmbrellaModels.PROPERTY, (stack, level, entity, seed) -> UmbrellaModels.currentPose());
             ColorProviderRegistry.ITEM.register(UmbrellaModels::tint, item);
         }
+        ColorProviderRegistry.ITEM.register(UmbrellaModels::parasolTint, Content.parasolItem);
+        ColorProviderRegistry.BLOCK.register((state, level, pos, index) -> UmbrellaModels.parasolTint(state), Content.parasol);
         BlockRenderLayerMap.INSTANCE.putBlock(Content.parasol, RenderType.cutout());
         BlockEntityRenderers.register(Content.standEntity, StandRenderer::new);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {

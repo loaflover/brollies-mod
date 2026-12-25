@@ -171,30 +171,49 @@ def parasol():
     step = lambda r: top - r / cos * sin
     upper = [shaft(7, 9, 0, 16, pole, 0, caps=False), shaft(7, 9, 16, top - 0.5, pole, 0, v=(0, 9), caps=False),
              shaft(7, 9, top - 0.6, top + 2.4, pole, 0, v=(0, 3))]
+    # Everything made of cloth is there twice: white, and then the tinted stripes on top.
+    layers = [("", None), ("_stripes", 0)]
+    for layer, tint in layers:
+        canopy(upper, layer, tint, step, cos)
+    folded = [shaft(7, 9, 0, 16, pole, 0, caps=False), shaft(7, 9, 16, top - 0.5, pole, 0, v=(0, 9), caps=False),
+              shaft(7, 9, top - 0.6, top + 2.4, pole, 0, v=(0, 3))]
+    for layer, tint in layers:
+        for half, y0, y1, v in ((1.6, 21, 25.5, (0, 4.5)), (2.3, 13, 21, (4.5, 12.5)), (2.9, 6, 13, (5, 12)), (2.3, 3.5, 6, (12, 14.5))):
+            wall = (f"#cloth{layer}", (8 - half, v[0], 8 + half, v[1]))
+            cap = (f"#cloth{layer}", (8 - half, 8 - half, 8 + half, 8 + half))
+            folded.append(box((8 - half, y0, 8 - half), (8 + half, y1, 8 + half),
+                              {**{s: wall for s in ("north", "south", "east", "west")}, "up": cap, "down": cap}, tint))
+    textures = {"particle": "brollies:block/patio_parasol_cloth", "pole": "brollies:block/patio_parasol_pole",
+                **{t + l: f"brollies:block/patio_parasol_{t}{l}" for t in ("cloth", "corner", "fringe") for l, _ in layers}}
+    for name, parts in (("upper", upper), ("folded", folded)):
+        write(f"models/block/patio_parasol_{name}", {
+            "parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
+            "textures": textures, "elements": parts})
+    write("blockstates/patio_parasol", {"variants": {
+        "half=lower,middle=false": {"model": "brollies:block/patio_parasol_lower"},
+        "half=lower,middle=true": {"model": "brollies:block/patio_parasol_middle"},
+        "half=upper,open=true": {"model": "brollies:block/patio_parasol_upper"},
+        "half=upper,open=false": {"model": "brollies:block/patio_parasol_folded"}}})
+    write("models/item/patio_parasol", {"parent": "minecraft:item/generated", "textures": {
+        "layer0": "brollies:item/patio_parasol", "layer1": "brollies:item/patio_parasol_stripes"}})
+
+
+def canopy(out, layer, tint, step, cos):
     for side in "nsew":
         for d in (-1, 1):  # left and right of the middle, mirrored
             def sheet(r0, r1, t0, t1, u, v, texture):
                 across, uv = ((t0, t1), u) if d > 0 else ((-t1, -t0), u[::-1])
-                upper.append(slope(side, r0, step(r0), (r1 - r0) / cos, 22.5, across, uv, v, texture))
+                out.append(slope(side, r0, step(r0), (r1 - r0) / cos, 22.5, across, uv, v, texture + layer, tint))
             sheet(0, 16, 0, 16, (0, 16), (0, 16), "#corner")
             sheet(16, 24, 0, 16, (0, 16), (0, 8), "#cloth")
             sheet(16, 24, 16, 24, (0, 8), (0, 8), "#corner")
     # Fringe hanging from the rim.
+    fringe = (f"#fringe{layer}", (0, 0, 16, 3))
     for i in range(3):
         a = -16 + 16 * i
         for z in (-16, 32):
-            upper.append(box((a, 13, z), (a + 16, 16, z), {"north": ("#fringe", (0, 0, 16, 3)), "south": ("#fringe", (0, 0, 16, 3))}))
-            upper.append(box((z, 13, a), (z, 16, a + 16), {"west": ("#fringe", (0, 0, 16, 3)), "east": ("#fringe", (0, 0, 16, 3))}))
-    write("models/block/patio_parasol_upper", {
-        "parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
-        "textures": {"particle": "brollies:block/patio_parasol_cloth", "pole": "brollies:block/patio_parasol_pole",
-                     **{t: f"brollies:block/patio_parasol_{t}" for t in ("cloth", "corner", "fringe")}},
-        "elements": upper})
-    write("blockstates/patio_parasol", {"variants": {
-        "half=lower,middle=false": {"model": "brollies:block/patio_parasol_lower"},
-        "half=lower,middle=true": {"model": "brollies:block/patio_parasol_middle"},
-        "half=upper": {"model": "brollies:block/patio_parasol_upper"}}})
-    write("models/item/patio_parasol", {"parent": "minecraft:item/generated", "textures": {"layer0": "brollies:item/patio_parasol"}})
+            out.append(box((a, 13, z), (a + 16, 16, z), {"north": fringe, "south": fringe}, tint))
+            out.append(box((z, 13, a), (z, 16, a + 16), {"west": fringe, "east": fringe}, tint))
 
 
 def stand():
@@ -221,7 +240,25 @@ def stand():
     write("models/item/umbrella_stand", {"parent": "brollies:block/umbrella_stand"})
 
 
+def sensor():
+    for inverted in (False, True):
+        for wet in (False, True):
+            name = "rain_sensor" + ("_inverted" if inverted else "") + ("_wet" if wet else "")
+            side = ("#side", (0, 10, 16, 16))
+            write(f"models/block/{name}", {
+                "parent": "minecraft:block/thin_block",
+                "textures": {"particle": "#side", "side": "brollies:block/rain_sensor_side", "bottom": "minecraft:block/oak_planks",
+                             "top": f"brollies:block/{name}_top"},
+                "elements": [box((0, 0, 0), (16, 6, 16), {**{s: side for s in ("north", "south", "east", "west")},
+                                                         "up": ("#top", (0, 0, 16, 16)), "down": ("#bottom", (0, 0, 16, 16))})]})
+    write("blockstates/rain_sensor", {"variants": {
+        f"inverted={i},weather={w}": {"model": "brollies:block/rain_sensor" + ("_inverted" if i == "true" else "") + ("_wet" if w else "")}
+        for i in ("false", "true") for w in range(3)}})
+    write("models/item/rain_sensor", {"parent": "brollies:block/rain_sensor"})
+
+
 if __name__ == "__main__":
     umbrella_templates()
     parasol()
     stand()
+    sensor()

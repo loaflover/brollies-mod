@@ -21,7 +21,8 @@ Folder: `assets/brollies/textures/item/`
 
 | File | What it is | Watch out for |
 |---|---|---|
-| `patio_parasol.png` | Parasol icon | |
+| `patio_parasol.png` | Parasol icon without its stripes | |
+| `patio_parasol_stripes.png` | The stripes and outline of the icon | Draw in grey: the game colours it. Leave no pixel filled in both pictures |
 | `paper_umbrella.png` | Paper umbrella icon | |
 | `copper_umbrella.png` | Copper umbrella icon | |
 | `phantom_umbrella.png` | Phantom umbrella icon | |
@@ -38,9 +39,13 @@ Folder: `assets/brollies/textures/block/`
 | `umbrella_stand_top.png` | Rim and inside floor of the stand | The rim is the 10x10 ring in the middle |
 | `patio_parasol_pole.png` | Parasol pole | Only the left 4 columns show |
 | `patio_parasol_base.png` | Parasol foot | Only the middle 8x8 shows |
-| `patio_parasol_cloth.png` | Parasol stripes | The left and right edges must match, as it repeats |
-| `patio_parasol_corner.png` | The same stripes cut along the diagonal | Keep the see-through half exactly as it is |
+| `patio_parasol_cloth.png` | Parasol cloth | The left and right edges must match, as it repeats |
+| `patio_parasol_corner.png` | The same cloth cut along the diagonal | Keep the see-through half exactly as it is |
 | `patio_parasol_fringe.png` | Fringe around the rim | Only the top 3 rows show |
+| `patio_parasol_cloth_stripes.png`, `_corner_stripes.png`, `_fringe_stripes.png` | The coloured stripes, laid over the three pictures above | Draw in grey: the game colours them |
+| `rain_sensor_top.png`, `rain_sensor_wet_top.png` | Rain sensor from above, dry and wet | |
+| `rain_sensor_inverted_top.png`, `rain_sensor_inverted_wet_top.png` | The same when reversed | |
+| `rain_sensor_side.png` | Rain sensor from the side | Only the bottom 6 rows show |
 
 ## 3. Medium: cloth and poles for the 3D umbrellas (16x16)
 
@@ -79,7 +84,9 @@ Open these in [Blockbench](https://www.blockbench.net) (free) with *File > Open 
 | `assets/brollies/models/item/template_umbrella_closed.json` | Closed umbrella shown in the stand |
 | `assets/brollies/models/block/umbrella_stand.json` | Umbrella stand |
 | `assets/brollies/models/block/patio_parasol_lower.json` | Parasol foot and lower pole |
-| `assets/brollies/models/block/patio_parasol_upper.json` | Parasol canopy and upper pole |
+| `assets/brollies/models/block/patio_parasol_upper.json` | Open parasol canopy and upper pole |
+| `assets/brollies/models/block/patio_parasol_folded.json` | The same, closed |
+| `assets/brollies/models/block/rain_sensor*.json` | Rain sensor |
 
 - Cloth faces of the two umbrella models need *Tint* switched on, or dyes will not colour them.
 - Do not run `tools/make_models.py` after editing these. It would write over your work.

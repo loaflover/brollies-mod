@@ -32,6 +32,12 @@ public final class BrolliesNeoForgeClient {
     @SubscribeEvent
     static void colours(RegisterColorHandlersEvent.Item event) {
         for (Item item : Content.UMBRELLAS.values()) event.register(UmbrellaModels::tint, item);
+        event.register(UmbrellaModels::parasolTint, Content.parasolItem);
+    }
+
+    @SubscribeEvent
+    static void blockColours(RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, pos, index) -> UmbrellaModels.parasolTint(state), Content.parasol);
     }
 
     @SubscribeEvent

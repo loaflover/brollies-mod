@@ -17,7 +17,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 public final class Content {
     public static Block parasol;
     public static Block stand;
+    public static Block sensor;
     public static Item parasolItem;
+    public static Item sensorItem;
     public static Item standItem;
     public static final Map<UmbrellaKind, Item> UMBRELLAS = new EnumMap<>(UmbrellaKind.class);
     public static BlockEntityType<StandBlockEntity> standEntity;
@@ -27,6 +29,7 @@ public final class Content {
     public static void blocks(BiConsumer<ResourceLocation, Block> out) {
         out.accept(Brollies.id("patio_parasol"), parasol = new ParasolBlock());
         out.accept(Brollies.id("umbrella_stand"), stand = new StandBlock());
+        out.accept(Brollies.id("rain_sensor"), sensor = new RainSensorBlock());
     }
 
     public static void items(BiConsumer<ResourceLocation, Item> out) {
@@ -37,6 +40,7 @@ public final class Content {
         }
         out.accept(Brollies.id("patio_parasol"), parasolItem = new DescribedBlockItem(parasol, "tooltip.brollies.patio_parasol"));
         out.accept(Brollies.id("umbrella_stand"), standItem = new DescribedBlockItem(stand, "tooltip.brollies.umbrella_stand"));
+        out.accept(Brollies.id("rain_sensor"), sensorItem = new DescribedBlockItem(sensor, "tooltip.brollies.rain_sensor"));
     }
 
     public static void blockEntities(BiConsumer<ResourceLocation, BlockEntityType<?>> out) {
@@ -53,8 +57,9 @@ public final class Content {
                     output.accept(UMBRELLAS.get(UmbrellaKind.PAPER));
                     output.accept(UMBRELLAS.get(UmbrellaKind.COPPER));
                     output.accept(UMBRELLAS.get(UmbrellaKind.PHANTOM));
-                    output.accept(parasolItem);
+                    for (DyeColor colour : DyeColor.values()) output.accept(Compat.parasol(colour));
                     output.accept(standItem);
+                    output.accept(sensorItem);
                 }).build();
     }
 

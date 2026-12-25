@@ -7,19 +7,22 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 
-/** Crafting an umbrella from coloured wool gives a coloured umbrella. Mixed wool blends like dyes do. */
+/** Coloured wool makes coloured umbrellas and parasols. On umbrellas, mixed wool blends like dyes do. */
 public final class WoolColour {
     private static final String SUFFIX = "_wool";
 
     private WoolColour() {}
 
     public static ItemStack apply(ItemStack result, Iterable<ItemStack> grid) {
-        if (!result.is(Content.UMBRELLAS.get(UmbrellaKind.WOOL))) return result;
+        boolean parasol = result.is(Content.parasolItem);
+        if (!parasol && !result.is(Content.UMBRELLAS.get(UmbrellaKind.WOOL))) return result;
         List<DyeColor> colours = new ArrayList<>();
         for (ItemStack stack : grid) {
             DyeColor colour = of(stack);
             if (colour != null) colours.add(colour);
         }
+        // Stripes cannot blend, so the wool in the middle decides.
+        if (parasol) return colours.isEmpty() ? result : Compat.parasol(colours.get(colours.size() / 2));
         // White wool is the plain umbrella, so the first one a player makes needs no dye.
         boolean plain = colours.stream().allMatch(c -> c == DyeColor.WHITE);
         return plain ? result : Compat.dyed(colours);

@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "inverted=false,weather=0": {
+      "model": "brollies:block/rain_sensor"
+    },
+    "inverted=false,weather=1": {
+      "model": "brollies:block/rain_sensor_wet"
+    },
+    "inverted=false,weather=2": {
+      "model": "brollies:block/rain_sensor_wet"
+    },
+    "inverted=true,weather=0": {
+      "model": "brollies:block/rain_sensor_inverted"
+    },
+    "inverted=true,weather=1": {
+      "model": "brollies:block/rain_sensor_inverted_wet"
+    },
+    "inverted=true,weather=2": {
+      "model": "brollies:block/rain_sensor_inverted_wet"
+    }
+  }
+}

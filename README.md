@@ -8,8 +8,9 @@ Umbrellas that really keep the rain and sun off.
 | Paper Umbrella | 3 paper, 2 bamboo | The same shelter, but it wears out fast. |
 | Copper Umbrella | umbrella + 3 copper ingots | The same shelter, but it attracts lightning to you in thunderstorms. |
 | Phantom Umbrella | umbrella + 3 phantom membranes | The same shelter, and it slows long falls. |
-| Patio Parasol | 3 wool, 2 wooden fences | Shelters the 3x3 area under it. Two blocks tall; right-click it with a stick to make it taller, up to four. |
+| Patio Parasol | 3 wool, 2 wooden fences | Shelters the 3x3 area under it. Two blocks tall; right-click it with a stick to make it taller, up to four. Right-click to open or close it. Takes the colour of its middle wool, and can be dyed in place. |
 | Umbrella Stand | 7 bricks | Holds four umbrellas. Right-click with one to put it in, or with anything else to take the last one out. |
+| Rain Sensor | 3 glass, 3 copper ingots, 3 wooden slabs | Like a daylight detector, but for rain: gives a redstone signal while rain falls on it. Right-click to reverse it. |
 
 Villagers and wandering traders put up umbrellas when it rains on them.
 
@@ -25,6 +26,11 @@ Villagers and wandering traders put up umbrellas when it rains on them.
   umbrella. Wash the colour out in a cauldron to start again.
 - Under an umbrella or a parasol, rain sounds muffled and drops tap on the cloth.
 - A lightning rod nearby still takes the strike before a copper umbrella does.
+- The rain sensor gives 10 in rain and 15 in a thunderstorm. Reversed, it gives 15 when dry. It needs open sky,
+  and it stays dry in deserts and in snow, where no rain falls.
+- Redstone opens a parasol and closes it again when the power goes off. Next to a rain sensor, it opens itself when it rains.
+- White wool makes the classic red and white parasol. For white stripes, use white dye on it.
+- A closed parasol shelters nobody.
 - A comparator reads 0, 4, 8, 12 or 15 from a stand with none to four umbrellas.
 
 ## Settings

@@ -136,7 +136,7 @@ def icons():
     phantom[10] = "o....o.LD.o....o"
     art("item/phantom_umbrella", phantom, PHANTOM, BONE)
 
-    art("item/patio_parasol", [
+    parasol = [
         ".......LD.......",
         "......oooo......",
         "....oohRRwoo....",
@@ -153,7 +153,10 @@ def icons():
         ".......LD.......",
         ".....OMMMDO.....",
         "....OLMMMDDO....",
-    ], dict(o="5c2320", h="fffaf0", w="dfd3c0", R="d8443a", S="ab2f2b"), POLE)
+    ]
+    art("item/patio_parasol", ["".join("." if c in "oRS" else c for c in row) for row in parasol], dict(h="fffaf0", w="dfd3c0"), POLE)
+    art("item/patio_parasol_stripes", ["".join(c if c in "oRS" else "." for c in row) for row in parasol],
+        dict(o="6e6e6e", R="ffffff", S="cacaca"))
 
 
 # ---------------------------------------------------------------- cloth for the 3D umbrellas
@@ -217,7 +220,19 @@ def pole(name, p, joints=()):
 
 # ---------------------------------------------------------------- blocks
 def blocks():
-    red, red2, white, white2, hem = map(rgb, ("d8443a", "b93630", "fbf5e8", "e4dac8", "8c2622"))
+    # The stripes are grey pictures of their own, laid over the white cloth and tinted by the game.
+    red, red2, white, white2, hem = map(rgb, ("ffffff", "dadada", "fbf5e8", "e4dac8", "a6a6a6"))
+
+    def split(name, img):
+        cloth, stripes = img.copy(), Image.new("RGBA", (16, 16), CLEAR)
+        for y in range(16):
+            for x in range(16):
+                p = img.getpixel((x, y))
+                if p in (red, red2, hem):
+                    stripes.putpixel((x, y), p)
+                    cloth.putpixel((x, y), white2)
+        save(name, cloth)
+        save(name + "_stripes", stripes)
 
     def stripe(x):
         return x % 8 in (0, 1, 6, 7)
@@ -232,8 +247,8 @@ def blocks():
             full.putpixel((x, y), c)
             if x <= y:
                 corner.putpixel((x, y), hem if x == y else c)
-    save("block/patio_parasol_cloth", full)
-    save("block/patio_parasol_corner", corner)
+    split("block/patio_parasol_cloth", full)
+    split("block/patio_parasol_corner", corner)
 
     fringe = Image.new("RGBA", (16, 16), CLEAR)
     for x in range(16):
@@ -241,7 +256,7 @@ def blocks():
         for y in range(length):
             c = red if stripe(x) else white
             fringe.putpixel((x, y), hem if y == 0 else c if y < length - 1 else (red2 if stripe(x) else white2))
-    save("block/patio_parasol_fringe", fringe)
+    split("block/patio_parasol_fringe", fringe)
 
     wood = Image.new("RGBA", (16, 16))
     base = Image.new("RGBA", (16, 16))
@@ -258,6 +273,43 @@ def blocks():
             base.putpixel((x, y), rgb(stone))
     save("block/patio_parasol_pole", wood)
     save("block/patio_parasol_base", base)
+
+    # Rain sensor: a copper tray with a glass dish that fills with water.
+    side = Image.new("RGBA", (16, 16), rgb("8a5a33"))
+    for y in range(16):
+        for x in range(16):
+            tone = ("a06c40", "936039", "835430")[(x * 5 + y * 3) % 7 % 3]
+            if y == 10:
+                tone = "f0a884"
+            elif y in (11, 12):
+                tone = "c96d43" if (x + y) % 5 else "a8522f"
+            elif y == 13:
+                tone = "6b2f1c"
+            side.putpixel((x, y), rgb(tone))
+    save("block/rain_sensor_side", side)
+    for inverted in (False, True):
+        for wet in (False, True):
+            top = Image.new("RGBA", (16, 16))
+            for y in range(16):
+                for x in range(16):
+                    ring = min(x, y, 15 - x, 15 - y)
+                    if ring == 0:
+                        tone = "f0a884" if x + y < 15 else "a8522f"
+                    elif ring == 1:
+                        tone = ("5fae94" if (x * y) % 7 == 2 else "c96d43") if not inverted else ("5fae94" if (x + y) % 3 else "3f8573")
+                    elif ring == 2:
+                        tone = "6b2f1c"
+                    elif wet:
+                        tone = "2f6fd0" if (x + 2 * y) % 5 else "3f86e6"
+                    else:
+                        tone = "b9c4c4" if (x + 2 * y) % 5 else "cfd8d6"
+                    top.putpixel((x, y), rgb(tone))
+            # A drop in the middle: pale when wet, a dull outline when dry.
+            for y, row in enumerate(["...o..", "..ooo.", ".oohoo", ".oooho", ".ooooo", "..ooo."]):
+                for x, c in enumerate(row):
+                    if c != ".":
+                        top.putpixel((x + 4, y + 5), rgb(("bfe3ff" if c == "o" else "ffffff") if wet else ("7f8f90" if c == "o" else "a3b0b0")))
+            save("block/rain_sensor" + ("_inverted" if inverted else "") + ("_wet" if wet else "") + "_top", top)
 
     # Stand: a blue glazed pot with a cream band and a tiny umbrella painted on it.
     glaze = dict(O="1f3b52", D="2f5a78", M="3f7698", L="5b97b8", H="8fc0d6", c="f1e6cc", s="d3c3a0", r="d8443a")

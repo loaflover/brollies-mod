@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "brollies:item/patio_parasol"
+    "layer0": "brollies:item/patio_parasol",
+    "layer1": "brollies:item/patio_parasol_stripes"
   }
 }

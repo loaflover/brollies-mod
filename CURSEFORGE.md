@@ -2,7 +2,7 @@
 
 ## Summary (under 250 characters)
 
-Umbrellas that really keep the rain and sun off. Dye them, glide with one, or tempt the lightning. Adds a patio parasol, an umbrella stand, and villagers who put up umbrellas when it rains.
+Umbrellas that really keep the rain and sun off. Dye them, glide with one, or tempt the lightning. Adds parasols, a rain sensor, an umbrella stand, and villagers who put up umbrellas when it rains.
 
 ## Description
 
@@ -17,7 +17,8 @@ Umbrellas that really keep the rain and sun off. Dye them, glide with one, or te
 
 **Blocks**
 
-- **Patio Parasol**: shelters the 3x3 area beneath it. Right-click it with a stick to make it taller.
+- **Patio Parasol**: shelters the 3x3 area beneath it. Comes in 16 colours. Right-click to open or close it, or use redstone. Use a stick to make it taller.
+- **Rain Sensor**: like a daylight detector, but for rain. Put one next to a parasol and it opens itself when it rains.
 - **Umbrella Stand**: holds up to four umbrellas and shows them. Works with comparators.
 
 **Rain sounds different** under an umbrella or a parasol: muffled, with drops tapping on the cloth.
@@ -46,9 +47,9 @@ Main: Cosmetic. Also: Armor, Tools, and Weapons; Adventure and RPG.
 
 | File | Minecraft | Loader | Needs |
 |---|---|---|---|
-| `brollies-forge-1.20.1-1.1.0.jar` | 1.20.1 | Forge (tested on 47.4.32) | nothing else |
-| `brollies-fabric-1.20.1-1.1.0.jar` | 1.20.1 | Fabric (tested on loader 0.16.14 and 0.20.1) | Fabric API |
-| `brollies-neoforge-1.21.1-1.1.0.jar` | 1.21.1 | NeoForge (tested on 21.1.268) | nothing else |
+| `brollies-forge-1.20.1-1.2.0.jar` | 1.20.1 | Forge (tested on 47.4.32) | nothing else |
+| `brollies-fabric-1.20.1-1.2.0.jar` | 1.20.1 | Fabric (tested on loader 0.16.14 and 0.20.1) | Fabric API |
+| `brollies-neoforge-1.21.1-1.2.0.jar` | 1.21.1 | NeoForge (tested on 21.1.268) | nothing else |
 
 ## Pictures
 

@@ -21,6 +21,8 @@ RECIPES = {
                          {"item": "minecraft:phantom_membrane"}, "equipment"),
     "patio_parasol": (["WWW", " F ", " F "], {"W": WOOL, "F": {"tag": "minecraft:wooden_fences"}}, WOOL, "building"),
     "umbrella_stand": (["B B", "B B", "BBB"], {"B": {"item": "minecraft:brick"}}, {"item": "brollies:umbrella"}, "building"),
+    "rain_sensor": (["GGG", "CCC", "SSS"], {"G": {"item": "minecraft:glass"}, "C": {"item": "minecraft:copper_ingot"},
+                                            "S": {"tag": "minecraft:wooden_slabs"}}, {"item": "minecraft:copper_ingot"}, "redstone"),
 }
 UMBRELLAS = [f"{MOD}:{n}" for n in RECIPES if n.endswith("umbrella")]
 
@@ -59,21 +61,27 @@ for base, new in (("common-1.20.1", False), ("neoforge-1.21.1", True)):
             "rewards": {"recipes": [f"{MOD}:{name}"]},
         })
 
-    for block in ("patio_parasol", "umbrella_stand"):
+    for block in ("patio_parasol", "umbrella_stand", "rain_sensor"):
         entry = {"type": "minecraft:item", "name": f"{MOD}:{block}"}
         entries = [entry]
         if block == "patio_parasol":  # the bottom drops the parasol, and each extra piece drops its stick
-            entries.append({"type": "minecraft:item", "name": "minecraft:stick"})
-            for e, middle in zip(entries, ("false", "true")):
-                e["conditions"] = [{"condition": "minecraft:block_state_property", "block": f"{MOD}:{block}",
-                                    "properties": {"half": "lower", "middle": middle}}]
+            # Red is the colour an item has when nothing is written on it, so red ones stay stackable.
+            painted = {**entry, "functions": [{"function": "minecraft:copy_state", "block": f"{MOD}:{block}", "properties": ["color"]}]}
+            entries += [painted, {"type": "minecraft:item", "name": "minecraft:stick"}]
+
+            def state(**properties):
+                return {"condition": "minecraft:block_state_property", "block": f"{MOD}:{block}", "properties": properties}
+            for e, middle in zip(entries, ("false", "false", "true")):
+                e["conditions"] = [state(half="lower", middle=middle)]
+            entry["conditions"].append(state(color="red"))
+            painted["conditions"].append({"condition": "minecraft:inverted", "term": state(color="red")})
         write(base, f"{MOD}/loot_table{s}/blocks/{block}.json", {
             "type": "minecraft:block",
             "pools": [{"rolls": 1, "bonus_rolls": 0, "entries": [e],
                        "conditions": [{"condition": "minecraft:survives_explosion"}]} for e in entries],
         })
 
-    write(base, f"minecraft/tags/block{s}/mineable/axe.json", tag(f"{MOD}:patio_parasol"))
+    write(base, f"minecraft/tags/block{s}/mineable/axe.json", tag(f"{MOD}:patio_parasol", f"{MOD}:rain_sensor"))
     write(base, f"minecraft/tags/block{s}/mineable/pickaxe.json", tag(f"{MOD}:umbrella_stand"))
     if new:
         write(base, "minecraft/tags/item/dyeable.json", tag(f"{MOD}:umbrella"))
