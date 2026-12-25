@@ -50,6 +50,56 @@
           "condition": "minecraft:survives_explosion"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:lantern",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "brollies:brown_mushroom_parasol",
+              "properties": {
+                "half": "upper",
+                "lamp": "lantern"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:soul_lantern",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "brollies:brown_mushroom_parasol",
+              "properties": {
+                "half": "upper",
+                "lamp": "soul"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
     }
   ]
 }

@@ -2,6 +2,7 @@ package io.github.loaflover.brollies.client;
 
 import io.github.loaflover.brollies.Brollies;
 import io.github.loaflover.brollies.Content;
+import io.github.loaflover.brollies.UmbrellaKind;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -26,18 +27,19 @@ public final class BrolliesForgeClient {
         ItemPropertyFunction pose = (stack, level, entity, seed) -> UmbrellaModels.currentPose();
         event.enqueueWork(() -> {
             for (Item item : Content.UMBRELLAS.values()) ItemProperties.register(item, UmbrellaModels.PROPERTY, pose);
+            ItemProperties.register(Content.UMBRELLAS.get(UmbrellaKind.WOOL), UmbrellaModels.PATTERN, (stack, level, entity, seed) -> UmbrellaModels.pattern(stack));
         });
     }
 
     @SubscribeEvent
     static void colours(RegisterColorHandlersEvent.Item event) {
         for (Item item : Content.UMBRELLAS.values()) event.register(UmbrellaModels::tint, item);
-        event.register(UmbrellaModels::parasolTint, Content.parasolItem);
+        event.register(UmbrellaModels::parasolTint, Content.parasolItem, Content.awningItem);
     }
 
     @SubscribeEvent
     static void blockColours(RegisterColorHandlersEvent.Block event) {
-        event.register((state, level, pos, index) -> UmbrellaModels.parasolTint(state), Content.parasol);
+        event.register((state, level, pos, index) -> UmbrellaModels.parasolTint(state), Content.parasol, Content.awning);
     }
 
     @SubscribeEvent

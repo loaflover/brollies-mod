@@ -10,12 +10,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /** Who is sheltered, and what that costs their umbrella. */
 public final class Shelter {
-    /** How far above an entity's feet a parasol canopy still counts. */
+    /** How far above an entity's feet a canopy still counts. */
     private static final int PARASOL_REACH = 4;
     /** How far around a player their umbrella keeps blocks dry, and stops the drawn rain. */
     private static final double HELD_RADIUS = 1.3;
@@ -73,7 +72,7 @@ public final class Shelter {
         return dx * dx + dz * dz < HELD_RADIUS * HELD_RADIUS && !player.isSpectator() && handWithAny(player) != null;
     }
 
-    /** Whether a parasol or a player's umbrella keeps this block dry. */
+    /** Whether a canopy or a player's umbrella keeps this block dry. */
     public static boolean covers(Level level, BlockPos pos) {
         if (canopyHeight(level, pos) != Integer.MIN_VALUE) return true;
         for (Player player : level.players()) {
@@ -91,7 +90,7 @@ public final class Shelter {
                 // Most columns have nothing above the entity, and the height map says so cheaply.
                 int top = Math.min(level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, feet.getY() + PARASOL_REACH);
                 for (int y = feet.getY() + 1; y <= top; y++) {
-                    if (isCanopy(level.getBlockState(pos.set(x, y, z)))) return y;
+                    if (covers(level.getBlockState(pos.set(x, y, z)), feet.getX() - x, feet.getZ() - z)) return y;
                 }
             }
         }
@@ -99,8 +98,12 @@ public final class Shelter {
     }
 
     public static boolean isCanopy(BlockState state) {
-        return state.getBlock() instanceof ParasolBlockBase
-                && state.getValue(ParasolBlockBase.HALF) == DoubleBlockHalf.UPPER && state.getValue(ParasolBlockBase.OPEN);
+        return covers(state, 0, 0);
+    }
+
+    /** Whether this block shelters the column that far east and south of it. */
+    public static boolean covers(BlockState state, int dx, int dz) {
+        return state.getBlock() instanceof Canopy canopy && canopy.covers(state, dx, dz);
     }
 
     /** The game's own rule for "rain falls on this entity", before any umbrella is considered. */

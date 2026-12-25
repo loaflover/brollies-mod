@@ -4,9 +4,11 @@ import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 
 public abstract class UmbrellaItemBase extends Item {
     public final UmbrellaKind kind;
@@ -16,7 +18,9 @@ public abstract class UmbrellaItemBase extends Item {
         this.kind = kind;
     }
 
-    protected void addTooltip(Consumer<Component> lines) {
+    protected void addTooltip(ItemStack stack, Consumer<Component> lines) {
+        Component pattern = UmbrellaPattern.describe(stack);
+        if (pattern != null) lines.accept(pattern.copy().withStyle(ChatFormatting.GRAY));
         lines.accept(Component.translatable("tooltip.brollies.shelter").withStyle(ChatFormatting.GRAY));
         switch (kind) {
             case WOOL -> lines.accept(Component.translatable("tooltip.brollies.umbrella").withStyle(ChatFormatting.GRAY));
@@ -25,6 +29,11 @@ public abstract class UmbrellaItemBase extends Item {
             case COPPER -> lines.accept(Component.translatable("tooltip.brollies.copper_umbrella").withStyle(ChatFormatting.RED));
             case RED_MUSHROOM, BROWN_MUSHROOM -> { }
         }
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        return HangingUmbrellaBlock.hang(context);
     }
 
     @Override

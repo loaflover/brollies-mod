@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Properties;
 
-/** Six on/off switches in config/brollies.properties. Read once at start-up. */
+/** Seven on/off switches in config/brollies.properties. Read once at start-up. */
 public final class Config {
     public static boolean villagers = true;
     public static boolean lightning = true;
@@ -16,6 +16,7 @@ public final class Config {
     public static boolean slowFalling = true;
     public static boolean campfireLift = true;
     public static boolean monsters = true;
+    public static boolean chimes = true;
 
     private Config() {}
 
@@ -37,7 +38,8 @@ public final class Config {
         slowFalling = flag(read, "slow_falling");
         campfireLift = flag(read, "campfire_lift");
         monsters = flag(read, "monsters");
-        if (read.keySet().containsAll(List.of("villagers", "lightning", "durability", "slow_falling", "campfire_lift", "monsters"))) return;
+        chimes = flag(read, "chimes");
+        if (read.keySet().containsAll(List.of("villagers", "lightning", "durability", "slow_falling", "campfire_lift", "monsters", "chimes"))) return;
         try {
             Files.createDirectories(configDir);
             Files.writeString(file, """
@@ -61,7 +63,10 @@ public final class Config {
 
                     # Some zombies and skeletons that spawn in the rain hold an umbrella. Set on the server.
                     monsters=%s
-                    """.formatted(villagers, lightning, durability, slowFalling, campfireLift, monsters));
+
+                    # Wind chimes ring by themselves. Each player sets this in their own game.
+                    chimes=%s
+                    """.formatted(villagers, lightning, durability, slowFalling, campfireLift, monsters, chimes));
         } catch (IOException e) {
             Brollies.LOG.warn("Could not write {}", file, e);
         }

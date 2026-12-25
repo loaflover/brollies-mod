@@ -21,8 +21,8 @@ public class DescribedBlockItem extends BlockItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
         lines.add(Component.translatable(description).withStyle(ChatFormatting.GRAY));
-        if (getBlock() instanceof ParasolBlockBase) {
-            lines.add(Component.translatable(description + ".taller").withStyle(ChatFormatting.GRAY));
+        if (getBlock() instanceof ParasolBlockBase || getBlock() instanceof AwningBlock) {
+            lines.add(Component.translatable(description + ".more").withStyle(ChatFormatting.GRAY));
         }
     }
 }

@@ -27,7 +27,11 @@ Folder: `assets/brollies/textures/item/`
 | `copper_umbrella.png` | Copper umbrella icon | |
 | `phantom_umbrella.png` | Phantom umbrella icon | |
 | `red_shroombrella.png`, `brown_shroombrella.png` | Shroombrella icons | |
-| `red_mushroom_parasol.png`, `brown_mushroom_parasol.png` | Mushroom parasol icons | |
+| `red_mushroom_parasol.png`, `brown_`, `crimson_` and `warped_mushroom_parasol.png` | Mushroom parasol icons | |
+| `awning.png` | Awning icon without its stripes | |
+| `awning_stripes.png` | The stripes and outline of the icon | Draw in grey: the game colours it. Leave no pixel filled in both pictures |
+| `wind_chimes.png` | Wind chimes icon | |
+| `pattern_stripes_icon.png` and the other `pattern_..._icon.png` | Patterns on the wool umbrella icon | **Use only greys**, and stay inside the shape of `umbrella_canopy.png` |
 | `umbrella_handle.png` | Handle and tip of the wool umbrella icon | Drawn on top of the canopy below |
 | `umbrella_canopy.png` | Cloth of the wool umbrella icon | **Use only greys.** The game adds the dye colour |
 
@@ -41,10 +45,11 @@ Folder: `assets/brollies/textures/block/`
 | `umbrella_stand_top.png` | Rim and inside floor of the stand | The rim is the 10x10 ring in the middle |
 | `patio_parasol_pole.png` | Parasol pole | Only the left 4 columns show |
 | `patio_parasol_base.png` | Parasol foot | Only the middle 8x8 shows |
-| `patio_parasol_cloth.png` | Parasol cloth | The left and right edges must match, as it repeats |
+| `patio_parasol_cloth.png` | Parasol cloth, also used for the awning | The left and right edges must match, as it repeats |
 | `patio_parasol_corner.png` | The same cloth cut along the diagonal | Keep the see-through half exactly as it is |
 | `patio_parasol_fringe.png` | Fringe around the rim | Only the top 3 rows show |
 | `patio_parasol_cloth_stripes.png`, `_corner_stripes.png`, `_fringe_stripes.png` | The coloured stripes, laid over the three pictures above | Draw in grey: the game colours them |
+| `wind_chimes.png` | Wind chimes | Top left: the tubes. Top right: the string. Bottom half: the wood |
 | `rain_sensor_top.png`, `rain_sensor_wet_top.png` | Rain sensor from above, dry and wet | |
 | `rain_sensor_inverted_top.png`, `rain_sensor_inverted_wet_top.png` | The same when reversed | |
 | `rain_sensor_side.png` | Rain sensor from the side | Only the bottom 6 rows show |
@@ -58,6 +63,7 @@ These cover the open umbrella in your hand and the closed one in the stand.
 | File | What it is |
 |---|---|
 | `umbrella_open_cloth.png` | Wool canopy. **Use only greys**, the game adds the dye colour |
+| `pattern_stripes.png`, `pattern_dots.png` and so on | Patterns on the wool canopy, laid over the picture above. **Use only greys**, and stay inside its shape |
 | `paper_umbrella_open_cloth.png` | Paper canopy |
 | `copper_umbrella_open_cloth.png` | Copper canopy |
 | `phantom_umbrella_open_cloth.png` | Phantom canopy, with a ragged edge |
@@ -80,8 +86,8 @@ These cover the open umbrella in your hand and the closed one in the stand.
 | Columns 41 to 46, below the gills | The stem |
 | Columns 49 to 54, below the gills | The folded cap in the stand |
 
-**Mushroom parasols** use one 128x128 picture each, in `assets/brollies/textures/block/`: `red_mushroom_parasol.png` and
-`brown_mushroom_parasol.png`.
+**Mushroom parasols** use one 128x128 picture each, in `assets/brollies/textures/block/`: `red_mushroom_parasol.png`,
+`brown_mushroom_parasol.png`, `crimson_mushroom_parasol.png` and `warped_mushroom_parasol.png`.
 
 | Part of the picture | What it is |
 |---|---|
@@ -111,9 +117,13 @@ Open these in [Blockbench](https://www.blockbench.net) (free) with *File > Open 
 | `assets/brollies/models/block/patio_parasol_lower.json` | Parasol foot and lower pole |
 | `assets/brollies/models/block/patio_parasol_upper.json` | Open parasol canopy and upper pole |
 | `assets/brollies/models/block/patio_parasol_folded.json` | The same, closed |
-| `assets/brollies/models/block/red_mushroom_parasol_*.json`, `brown_mushroom_parasol_*.json` | Mushroom parasols, in the same four parts |
+| `assets/brollies/models/block/red_mushroom_parasol_*.json` and the other three colours | Mushroom parasols, in the same four parts |
+| `assets/brollies/models/block/parasol_lantern_*.json`, `parasol_soul_*.json` | The lantern on a parasol, close to the pole and further out |
+| `assets/brollies/models/block/awning_open.json`, `awning_closed.json` | Awning |
+| `assets/brollies/models/block/wind_chimes_*.json` | Wind chimes, held from above or from the side |
 | `assets/brollies/models/block/rain_sensor*.json` | Rain sensor |
 
+- The two `..._pattern.json` models are the same umbrellas with the pattern on top. Change both when you change the shape.
 - Cloth faces of the two umbrella models need *Tint* switched on, or dyes will not colour them.
 - Do not run `tools/make_models.py` after editing these. It would write over your work.
 - To give one umbrella its own shape, edit its small file, such as `paper_umbrella_open.json`, in place of the template.
@@ -129,7 +139,11 @@ Brollies has no sound files. It uses the game's own sounds:
 | Umbrella breaking | Tool breaking |
 | Parasol placed, broken or walked on | Wool |
 | Mushroom parasol placed, broken or walked on | Wood |
-| Bouncing on it | Slime block |
+| Nether mushroom parasol placed, broken or walked on | Nether wood |
+| Bouncing on a mushroom parasol | Slime block |
+| Awning or hanging umbrella | Wool |
+| Lantern hung up or taken down | Lantern |
+| Wind chimes ringing | The chime note of a note block |
 | Stand placed, broken or walked on | Stone |
 
 New sounds would be `.ogg` files (mono) in `assets/brollies/sounds/`. They also need a `sounds.json` and a small

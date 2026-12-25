@@ -6,6 +6,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 public class StandBlockEntity extends StandBlockEntityBase {
     public StandBlockEntity(BlockPos pos, BlockState state) {
@@ -28,6 +29,11 @@ public class StandBlockEntity extends StandBlockEntityBase {
         ListTag list = new ListTag();
         for (ItemStack umbrella : umbrellas) list.add(umbrella.save(new CompoundTag()));
         tag.put(LIST_KEY, list);
+    }
+
+    /** Forge asks this to know when it is out of view. A hanging umbrella is bigger than its block. */
+    public AABB getRenderBoundingBox() {
+        return new AABB(getBlockPos()).inflate(1);
     }
 
     @Override

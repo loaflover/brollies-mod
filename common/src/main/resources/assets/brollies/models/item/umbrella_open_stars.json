@@ -1,0 +1,8 @@
+{
+  "parent": "brollies:item/template_umbrella_open_pattern",
+  "textures": {
+    "cloth": "brollies:item/umbrella_open_cloth",
+    "pole": "brollies:item/umbrella_pole",
+    "pattern": "brollies:item/pattern_stars"
+  }
+}

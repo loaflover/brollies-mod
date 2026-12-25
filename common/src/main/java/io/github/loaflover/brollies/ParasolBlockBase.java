@@ -39,13 +39,15 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Each stick used on it puts one more "middle" block, a bare piece of pole, under the canopy.
  * Every part has the same colour and is open or closed together.
  */
-public abstract class ParasolBlockBase extends Block {
+public abstract class ParasolBlockBase extends Block implements Canopy {
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     /** True for the bare pieces of pole. Their half is "lower". */
     public static final BooleanProperty MIDDLE = BooleanProperty.create("middle");
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     private static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final EnumProperty<DyeColor> COLOR = EnumProperty.create("color", DyeColor.class);
+    /** Hangs from the top part. Always "none" on the others. */
+    public static final EnumProperty<Lamp> LAMP = EnumProperty.create("lamp", Lamp.class);
     private static final int MAX_HEIGHT = 4;
 
     private static final VoxelShape LOWER = Shapes.or(Block.box(4, 0, 4, 12, 3, 12), Block.box(7, 3, 7, 9, 16, 9));
@@ -54,13 +56,25 @@ public abstract class ParasolBlockBase extends Block {
 
     private static final VoxelShape FOLDED = Shapes.or(Block.box(7, 0, 7, 9, 26, 9), Block.box(5, 4, 5, 11, 25, 11));
 
-    protected ParasolBlockBase(MapColor onMaps, SoundType sound) {
-        // forceSolidOn makes the canopy count for the height map, so rain visibly stops on it.
-        super(BlockBehaviour.Properties.of().mapColor(onMaps).strength(1.0F).sound(sound)
-                .noOcclusion().forceSolidOn().pushReaction(PushReaction.DESTROY).ignitedByLava());
+    /** glow: the light an open canopy gives by itself. The glowing ones come from the Nether and do not burn. */
+    protected ParasolBlockBase(MapColor onMaps, SoundType sound, int glow) {
+        super(properties(onMaps, sound, glow));
         BlockState state = stateDefinition.any().setValue(HALF, DoubleBlockHalf.LOWER).setValue(MIDDLE, false)
-                .setValue(OPEN, true).setValue(POWERED, false);
+                .setValue(OPEN, true).setValue(POWERED, false).setValue(LAMP, Lamp.NONE);
         registerDefaultState(takesDye() ? state.setValue(COLOR, DyeColor.RED) : state);
+    }
+
+    private static BlockBehaviour.Properties properties(MapColor onMaps, SoundType sound, int glow) {
+        // forceSolidOn makes the canopy count for the height map, so rain visibly stops on it.
+        BlockBehaviour.Properties out = BlockBehaviour.Properties.of().mapColor(onMaps).strength(1.0F).sound(sound)
+                .noOcclusion().forceSolidOn().pushReaction(PushReaction.DESTROY)
+                .lightLevel(s -> !isTop(s) ? 0 : Math.max(s.getValue(LAMP).brightness, s.getValue(OPEN) ? glow : glow / 2));
+        return glow > 0 ? out : out.ignitedByLava();
+    }
+
+    @Override
+    public boolean covers(BlockState state, int dx, int dz) {
+        return isTop(state) && state.getValue(OPEN);
     }
 
     /** Whether it has coloured stripes. Asked while the block is still being made, so it may not depend on fields. */
@@ -75,7 +89,7 @@ public abstract class ParasolBlockBase extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HALF, MIDDLE, OPEN, POWERED);
+        builder.add(HALF, MIDDLE, OPEN, POWERED, LAMP);
         if (takesDye()) builder.add(COLOR);
     }
 
@@ -136,19 +150,49 @@ public abstract class ParasolBlockBase extends Block {
         for (BlockPos p = base; p.getY() <= top.getY(); p = p.above()) level.setBlock(p, change.apply(level.getBlockState(p)), Block.UPDATE_ALL);
     }
 
-    /** A stick makes it taller, a dye paints the stripes. Passes for anything else. */
+    /** Things that do something to a parasol. When they cannot, they should not close it by surprise either. */
+    protected static boolean isTool(ItemStack held) {
+        return held.is(Items.STICK) || held.getItem() instanceof DyeItem || Lamp.of(held) != Lamp.NONE || held.is(Content.chimesItem);
+    }
+
+    /** A stick makes it taller, a dye paints the stripes, a lantern gets hung up. Passes for anything else. */
     protected static InteractionResult useOn(Level level, BlockPos pos, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         BlockPos base = end(level, pos, false);
         BlockPos top = end(level, pos, true);
         if (base == null || top == null) return InteractionResult.PASS;
         if (held.is(Items.STICK)) return extend(level, base, top, player, held);
+        if (Lamp.of(held) != Lamp.NONE) return hang(level, top, player, held);
+        if (held.isEmpty() && player.isSecondaryUseActive()) return takeLamp(level, top, player, hand);
         if (!(held.getItem() instanceof DyeItem dye) || !((ParasolBlockBase) level.getBlockState(base).getBlock()).takesDye()
                 || level.getBlockState(base).getValue(COLOR) == dye.getDyeColor()) return InteractionResult.PASS;
         if (!level.isClientSide) {
             changeAll(level, base, top, s -> s.setValue(COLOR, dye.getDyeColor()));
             if (!player.getAbilities().instabuild) held.shrink(1);
             level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    private static InteractionResult hang(Level level, BlockPos top, Player player, ItemStack held) {
+        BlockState state = level.getBlockState(top);
+        if (state.getValue(LAMP) != Lamp.NONE) return InteractionResult.PASS;
+        if (!level.isClientSide) {
+            level.setBlock(top, state.setValue(LAMP, Lamp.of(held)), Block.UPDATE_ALL);
+            if (!player.getAbilities().instabuild) held.shrink(1);
+            level.playSound(null, top, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    private static InteractionResult takeLamp(Level level, BlockPos top, Player player, InteractionHand hand) {
+        BlockState state = level.getBlockState(top);
+        Lamp lamp = state.getValue(LAMP);
+        if (lamp == Lamp.NONE) return InteractionResult.PASS;
+        if (!level.isClientSide) {
+            level.setBlock(top, state.setValue(LAMP, Lamp.NONE), Block.UPDATE_ALL);
+            player.setItemInHand(hand, new ItemStack(lamp.item()));
+            level.playSound(null, top, SoundEvents.LANTERN_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -193,7 +237,7 @@ public abstract class ParasolBlockBase extends Block {
         if (!level.isClientSide) {
             BlockState canopy = level.getBlockState(top);
             level.setBlock(above, canopy, Block.UPDATE_ALL);
-            level.setBlock(top, canopy.setValue(HALF, DoubleBlockHalf.LOWER).setValue(MIDDLE, true), Block.UPDATE_ALL);
+            level.setBlock(top, canopy.setValue(HALF, DoubleBlockHalf.LOWER).setValue(MIDDLE, true).setValue(LAMP, Lamp.NONE), Block.UPDATE_ALL);
             if (!player.getAbilities().instabuild) held.shrink(1);
             level.playSound(null, top, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.0F, 1.1F);
         }

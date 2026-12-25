@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
@@ -11,6 +12,7 @@ import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
 
 /** The few calls that differ between game versions. This is the 1.20.1 copy. */
 public final class Compat {
@@ -31,14 +33,18 @@ public final class Compat {
         return DyeableLeatherItem.dyeArmor(Content.stackOf(UmbrellaKind.WOOL), colours.stream().map(DyeItem::byColor).toList());
     }
 
-    /** Red is what a parasol item is when nothing is written on it. */
+    /** Red is what a parasol or awning item is when nothing is written on it. */
     public static ItemStack parasol(DyeColor colour) {
-        ItemStack stack = new ItemStack(Content.parasolItem);
+        return coloured(Content.parasolItem, colour);
+    }
+
+    public static ItemStack coloured(Item striped, DyeColor colour) {
+        ItemStack stack = new ItemStack(striped);
         if (colour != DyeColor.RED) stack.getOrCreateTagElement(BlockItem.BLOCK_STATE_TAG).putString("color", colour.getName());
         return stack;
     }
 
-    public static DyeColor parasolColour(ItemStack stack) {
+    public static DyeColor stripes(ItemStack stack) {
         CompoundTag state = stack.getTagElement(BlockItem.BLOCK_STATE_TAG);
         return state == null ? DyeColor.RED : DyeColor.byName(state.getString("color"), DyeColor.RED);
     }
@@ -47,12 +53,36 @@ public final class Compat {
         return stack.getItem() instanceof DyeableLeatherItem dyeable ? dyeable.getColor(stack) : 0xFFFFFF;
     }
 
+    /** The colour of a dye. Unlike dyeing something, this also works before a world is loaded. */
+    public static int dyeColour(DyeColor colour) {
+        float[] rgb = colour.getTextureDiffuseColors();
+        return (int) (rgb[0] * 255) << 16 | (int) (rgb[1] * 255) << 8 | (int) (rgb[2] * 255);
+    }
+
     public static void damageHeld(LivingEntity holder, InteractionHand hand) {
         holder.getItemInHand(hand).hurtAndBreak(1, holder, e -> e.broadcastBreakEvent(hand));
     }
 
-    public static void washable(Item item, CauldronInteraction wash) {
-        CauldronInteraction.WATER.put(item, wash);
+    /** Data of our own on an item. For reading only. */
+    public static CompoundTag extra(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag == null ? new CompoundTag() : tag;
+    }
+
+    public static void setExtra(ItemStack stack, CompoundTag extra) {
+        stack.setTag(extra.isEmpty() ? null : extra);
+    }
+
+    /** Lets a cauldron take the pattern off an umbrella first, and its colour after that. */
+    public static void washableUmbrella(Item item) {
+        CauldronInteraction.WATER.put(item, (state, level, pos, player, hand, stack) -> {
+            if (UmbrellaPattern.of(stack) == null) return CauldronInteraction.DYED_ITEM.interact(state, level, pos, player, hand, stack);
+            if (!level.isClientSide) {
+                UmbrellaPattern.wash(stack);
+                LayeredCauldronBlock.lowerFillLevel(state, level, pos);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        });
     }
 
     private static final class Dyeable extends UmbrellaItem implements DyeableLeatherItem {

@@ -7,6 +7,7 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -14,6 +15,17 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public class StandBlock extends StandBlockBase {
     private static final MapCodec<StandBlock> CODEC = simpleCodec(properties -> new StandBlock());
+
+    public StandBlock() {}
+
+    protected StandBlock(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        return picked(level, pos);
+    }
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {

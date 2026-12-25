@@ -1,0 +1,291 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "brollies:block/patio_parasol_cloth",
+    "pole": "brollies:block/patio_parasol_pole",
+    "cloth": "brollies:block/patio_parasol_cloth",
+    "cloth_stripes": "brollies:block/patio_parasol_cloth_stripes",
+    "fringe": "brollies:block/patio_parasol_fringe",
+    "fringe_stripes": "brollies:block/patio_parasol_fringe_stripes"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        14.8,
+        0.0
+      ],
+      "to": [
+        16.0,
+        15.8,
+        1.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            1.0
+          ],
+          "texture": "#pole"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            1.0
+          ],
+          "texture": "#pole"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            1.0
+          ],
+          "texture": "#pole"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            1.0
+          ],
+          "texture": "#pole"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#pole"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#pole"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        11.0,
+        0.2
+      ],
+      "to": [
+        16.0,
+        15.0,
+        4.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            1.0,
+            16.0,
+            5.0
+          ],
+          "texture": "#cloth"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            1.0,
+            16.0,
+            5.0
+          ],
+          "texture": "#cloth"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            4.2
+          ],
+          "texture": "#cloth"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            4.2
+          ],
+          "texture": "#cloth"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#cloth"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#cloth"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        8.0,
+        3.0
+      ],
+      "to": [
+        16.0,
+        11.0,
+        3.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#fringe"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#fringe"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        11.0,
+        0.2
+      ],
+      "to": [
+        16.0,
+        15.0,
+        4.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            1.0,
+            16.0,
+            5.0
+          ],
+          "texture": "#cloth_stripes",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            0.0,
+            1.0,
+            16.0,
+            5.0
+          ],
+          "texture": "#cloth_stripes",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            4.2
+          ],
+          "texture": "#cloth_stripes",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            4.2
+          ],
+          "texture": "#cloth_stripes",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#cloth_stripes",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#cloth_stripes",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        8.0,
+        3.0
+      ],
+      "to": [
+        16.0,
+        11.0,
+        3.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#fringe_stripes",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#fringe_stripes",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

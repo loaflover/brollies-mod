@@ -34,7 +34,7 @@ public final class RainCover {
         for (int nx = x - 1; nx <= x + 1; nx++) {
             for (int nz = z - 1; nz <= z + 1; nz++) {
                 int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, nx, nz);
-                if (top >= height && Shelter.isCanopy(level.getBlockState(pos.set(nx, top - 1, nz)))) {
+                if (top >= height && Shelter.covers(level.getBlockState(pos.set(nx, top - 1, nz)), x - nx, z - nz)) {
                     height = top + 1; // the canopy slopes up into the block above
                 }
             }

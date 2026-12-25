@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "brollies:item/awning",
+    "layer1": "brollies:item/awning_stripes"
+  }
+}

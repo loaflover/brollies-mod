@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "held=up": {
+      "model": "brollies:block/wind_chimes_above"
+    },
+    "held=north": {
+      "model": "brollies:block/wind_chimes_beside"
+    },
+    "held=east": {
+      "model": "brollies:block/wind_chimes_beside",
+      "y": 90
+    },
+    "held=south": {
+      "model": "brollies:block/wind_chimes_beside",
+      "y": 180
+    },
+    "held=west": {
+      "model": "brollies:block/wind_chimes_beside",
+      "y": 270
+    }
+  }
+}

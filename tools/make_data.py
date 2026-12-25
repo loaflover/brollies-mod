@@ -25,11 +25,22 @@ RECIPES = {
                              MYCELIUM, "equipment") for c in ("red", "brown")},
     **{f"{c}_mushroom_parasol": (["BBB", " T ", " Y "], {"B": {"item": f"minecraft:{c}_mushroom_block"}, "T": {"item": "minecraft:mushroom_stem"},
                                                           "Y": MYCELIUM}, MYCELIUM, "building") for c in ("red", "brown")},
+    **{f"{c}_mushroom_parasol": (["BLB", " T ", " Y "], {"B": {"item": f"minecraft:{b}"}, "L": {"item": "minecraft:shroomlight"},
+                                                          "T": {"item": f"minecraft:{c}_stem"}, "Y": MYCELIUM}, MYCELIUM, "building")
+       for c, b in (("crimson", "nether_wart_block"), ("warped", "warped_wart_block"))},
+    "awning": (["WWW", "S S"], {"W": WOOL, "S": STICK}, WOOL, "building", 2),
+    "wind_chimes": ([" S ", "TTT", "CCC"], {"S": STICK, "T": {"item": "minecraft:string"}, "C": {"item": "minecraft:copper_ingot"}},
+                    {"item": "minecraft:copper_ingot"}, "building"),
     "patio_parasol": (["WWW", " F ", " F "], {"W": WOOL, "F": {"tag": "minecraft:wooden_fences"}}, WOOL, "building"),
     "umbrella_stand": (["B B", "B B", "BBB"], {"B": {"item": "minecraft:brick"}}, {"item": "brollies:umbrella"}, "building"),
     "rain_sensor": (["GGG", "CCC", "SSS"], {"G": {"item": "minecraft:glass"}, "C": {"item": "minecraft:copper_ingot"},
                                             "S": {"tag": "minecraft:wooden_slabs"}}, {"item": "minecraft:copper_ingot"}, "redstone"),
 }
+# What to add to an umbrella and a dye. UmbrellaPattern.java has the same list.
+PATTERNS = {"stripes": {"item": "minecraft:string"}, "dots": {"item": "minecraft:slime_ball"}, "rim": {"item": "minecraft:leather"},
+            "creeper": {"item": "minecraft:gunpowder"}, "flowers": {"tag": "minecraft:small_flowers"}, "stars": {"item": "minecraft:glowstone_dust"}}
+DYES = ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")
+PARASOLS = [n for n in RECIPES if n.endswith("parasol")]
 UMBRELLAS = [f"{MOD}:{n}" for n in RECIPES if n.endswith("brella")]
 
 
@@ -45,14 +56,24 @@ def tag(*values):
 
 for base, new in (("common-1.20.1", False), ("neoforge-1.21.1", True)):
     s = "" if new else "s"  # 1.21 dropped the plural folder names
-    for name, (pattern, key, unlock, category) in RECIPES.items():
-        write(base, f"{MOD}/recipe{s}/{name}.json", {
+    crafts = {}
+    for name, (pattern, key, unlock, category, *count) in RECIPES.items():
+        crafts[name] = (unlock, {
             "type": "minecraft:crafting_shaped",
             "category": category,
             "pattern": pattern,
             "key": key,
-            "result": {"id" if new else "item": f"{MOD}:{name}", "count": 1},
+            "result": {"id" if new else "item": f"{MOD}:{name}", "count": count[0] if count else 1},
         })
+    for pattern, material in PATTERNS.items():
+        crafts[f"umbrella_{pattern}"] = ({"item": f"{MOD}:umbrella"}, {
+            "type": "minecraft:crafting_shapeless", "category": "equipment", "group": "umbrella_pattern",
+            "ingredients": [{"item": f"{MOD}:umbrella"}, {"tag": f"{MOD}:dyes"}, material],
+            "result": {"id" if new else "item": f"{MOD}:umbrella", "count": 1},
+        })
+    write(base, f"{MOD}/tags/item{s}/dyes.json", tag(*(f"minecraft:{d}_dye" for d in DYES)))
+    for name, (unlock, craft) in crafts.items():
+        write(base, f"{MOD}/recipe{s}/{name}.json", craft)
         if new:
             predicate = {"items": "#" + unlock["tag"] if "tag" in unlock else unlock["item"]}
         else:
@@ -67,7 +88,7 @@ for base, new in (("common-1.20.1", False), ("neoforge-1.21.1", True)):
             "rewards": {"recipes": [f"{MOD}:{name}"]},
         })
 
-    for block in ("patio_parasol", "red_mushroom_parasol", "brown_mushroom_parasol", "umbrella_stand", "rain_sensor"):
+    for block in (*PARASOLS, "awning", "wind_chimes", "umbrella_stand", "rain_sensor"):
         entry = {"type": "minecraft:item", "name": f"{MOD}:{block}"}
         entries = [entry]
         stick = {"type": "minecraft:item", "name": "minecraft:stick"}
@@ -82,17 +103,24 @@ for base, new in (("common-1.20.1", False), ("neoforge-1.21.1", True)):
                 e["conditions"] = [state(half="lower", middle=middle)]
             entry["conditions"].append(state(color="red"))
             painted["conditions"].append({"condition": "minecraft:inverted", "term": state(color="red")})
+        elif block == "awning":
+            entries += [{**entry, "conditions": [{"condition": "minecraft:inverted", "term": state(color="red")}],
+                         "functions": [{"function": "minecraft:copy_state", "block": f"{MOD}:{block}", "properties": ["color"]}]}]
+            entry["conditions"] = [state(color="red")]
         elif block.endswith("parasol"):
             entries += [stick]
             for e, middle in zip(entries, ("false", "true")):
                 e["conditions"] = [state(half="lower", middle=middle)]
+        if block.endswith("parasol"):
+            entries += [{"type": "minecraft:item", "name": f"minecraft:{item}", "conditions": [state(half="upper", lamp=lamp)]}
+                        for lamp, item in (("lantern", "lantern"), ("soul", "soul_lantern"))]
         write(base, f"{MOD}/loot_table{s}/blocks/{block}.json", {
             "type": "minecraft:block",
             "pools": [{"rolls": 1, "bonus_rolls": 0, "entries": [e],
                        "conditions": [{"condition": "minecraft:survives_explosion"}]} for e in entries],
         })
 
-    write(base, f"minecraft/tags/block{s}/mineable/axe.json", tag(*(f"{MOD}:{b}" for b in ("patio_parasol", "rain_sensor", "red_mushroom_parasol", "brown_mushroom_parasol"))))
+    write(base, f"minecraft/tags/block{s}/mineable/axe.json", tag(*(f"{MOD}:{b}" for b in (*PARASOLS, "awning", "wind_chimes", "rain_sensor"))))
     write(base, f"minecraft/tags/block{s}/mineable/pickaxe.json", tag(f"{MOD}:umbrella_stand"))
     if new:
         write(base, "minecraft/tags/item/dyeable.json", tag(f"{MOD}:umbrella"))

@@ -219,13 +219,60 @@ def pole(name, p, joints=()):
     save(name, img)
 
 
-# ---------------------------------------------------------------- shroombrellas
+# ---------------------------------------------------------------- mushroom colours
 RED_CAP = dict(o="5e1414", d="9c2220", r="c4302a", h="e2564a", w="f6eee0", W="d9ccb8")
 BROWN_CAP = dict(o="4a3220", d="775538", r="977051", h="b48f6d", w="c9a986", W="b08c69")
 RED_STEM = dict(g="efe4d0", G="cdbb9c", s="e9dfcb", L="fbf5e8", D="b9a98c")
+# The Nether ones: 'w' and 'W' are glowing shroomlight, and so are the gills.
+CRIMSON_CAP = dict(o="330808", d="5e0f10", r="80191a", h="a63226", w="ffd68a", W="f08a3c")
+WARPED_CAP = dict(o="0a3336", d="0f6266", r="17817c", h="2cab9d", w="ffd68a", W="f08a3c")
+CRIMSON_STEM = dict(g="f2a052", G="8a2a22", s="7a3550", L="97486a", D="55243a")
+WARPED_STEM = dict(g="f2b45e", G="1d6f6d", s="2f7f80", L="48a39d", D="1f5558")
 BROWN_STEM = dict(g="dcc4a0", G="b39670", s="e0d2b8", L="f3e9d6", D="ab987a")
 
 
+# ---------------------------------------------------------------- patterns
+CREEPER = ["........", ".##..##.", ".##..##.", "...##...", "..####..", "..####..", "..#..#..", "........"]
+FLOWER = [".##.", "#..#", "#..#", ".##."]
+STAR = ["..#..", "#####", ".###.", ".#.#."]
+
+
+def patterns():
+    """What lies on top of the wool cloth, in the greys of the cloth below it: the game adds the colour."""
+    def stamp(shape, places):
+        return {(x0 + x, y0 + y) for x0, y0 in places for y, row in enumerate(shape) for x, c in enumerate(row) if c == "#"}
+
+    every = [(x, y) for x in range(16) for y in range(16)]
+    dot, small = ["##", "##"], ["##"]
+    open_cloth = {
+        "stripes": {(x, y) for x, y in every if y in (4, 5, 9, 10, 14, 15)},
+        "dots": stamp(dot, [(7, 3), (4, 7), (10, 7), (7, 10), (2, 11), (12, 11)]) | stamp(small, [(5, 14), (9, 14)]),
+        "rim": {(x, y) for x, y in every if y >= 12},
+        "creeper": stamp(CREEPER, [(4, 7)]),
+        "flowers": stamp(FLOWER, [(6, 4), (2, 10), (10, 10)]) | stamp(small, [(7, 14)]),
+        "stars": stamp(STAR, [(6, 5), (1, 11), (10, 11)]),
+    }
+    icon = {
+        "stripes": {(x, y) for x, y in every if y in (3, 4, 7)},
+        "dots": stamp(dot, [(7, 2), (4, 4), (10, 4), (7, 6), (1, 7), (13, 7)]),
+        "rim": {(x, y) for x, y in every if y >= 7},
+        "creeper": stamp(["##..##", "##..##", "..##..", ".####.", ".#..#."], [(5, 3)]),
+        "flowers": stamp(FLOWER, [(6, 2), (2, 5), (10, 5)]),
+        "stars": stamp(STAR, [(6, 2), (1, 5), (10, 5)]),
+    }
+    outline = rgb(CLOTH["o"])
+    for shapes, base, ending in ((open_cloth, "item/umbrella_open_cloth", ""), (icon, "item/umbrella_canopy", "_icon")):
+        cloth = Image.open(TEX / f"{base}.png").convert("RGBA")
+        for name, spots in shapes.items():
+            img = Image.new("RGBA", (16, 16), CLEAR)
+            for spot in spots:
+                p = cloth.getpixel(spot)
+                if p[3] and (p != outline or not ending):
+                    img.putpixel(spot, p)
+            save(f"item/pattern_{name}{ending}", img)
+
+
+# ---------------------------------------------------------------- shroombrellas
 def shroombrellas():
     art("item/red_shroombrella", [
         "................",
@@ -309,12 +356,55 @@ def mushroom_parasols():
         "....sLLsssD.....",
         "....DDDDDDD.....",
     ], BROWN_CAP, BROWN_STEM)
+    art("item/crimson_mushroom_parasol", [
+        "....oooooooo....",
+        "..oohhrrrrrroo..",
+        ".ohhrrrwwrrrrdo.",
+        "ohwwrrrwWrrwwrdo",
+        "ohwWrrrrrrrwWrdo",
+        "orrrrrwwrrrrrddo",
+        "orwwrrwWrrwwrddo",
+        "odwWddddddwWdddo",
+        "odGgGgGgGgGgGgdo",
+        "od.oosLssDDoo.do",
+        "oo..DsLssDDD..oo",
+        ".....sLssD......",
+        ".....sLssD......",
+        ".....sLssD......",
+        "....sLLsssD.....",
+        "....DDDDDDD.....",
+    ], CRIMSON_CAP, CRIMSON_STEM)
+    art("item/warped_mushroom_parasol", [
+        "......oooo......",
+        ".....ohrrdo.....",
+        "....ohrwrrdo....",
+        "...ohhrWrrrdo...",
+        "..ohhrrrrwrrdo..",
+        ".ohrwwrrrWrrrdo.",
+        "ohhrwWrrrrrwwrdo",
+        "oddddddddddwWddo",
+        "ooGgGgGgGgGgGgoo",
+        ".oooosLssDDoooo.",
+        "....DsLssDDD....",
+        ".....sLssD......",
+        ".....sLssD......",
+        ".....sLssD......",
+        "....sLLsssD.....",
+        "....DDDDDDD.....",
+    ], WARPED_CAP, WARPED_STEM)
+    crimson = ([(21, 21, 5, 5), (11, 14, 4, 4), (32, 10, 4, 4), (34, 31, 4, 4), (13, 34, 4, 4), (22, 3, 4, 3), (42, 21, 3, 4), (3, 26, 3, 4), (26, 42, 4, 3)],
+               [(5, 72, 4, 4), (14, 75, 4, 4), (22, 72, 4, 4), (31, 75, 4, 4), (40, 72, 4, 4), (12, 69, 3, 2), (27, 69, 3, 2)],
+               [(66, 70, 4, 4), (74, 72, 4, 4), (71, 66, 3, 3)])
+    warped = ([(16, 13, 3, 3), (30, 17, 3, 3), (18, 31, 3, 3), (33, 33, 3, 3), (7, 22, 3, 3), (23, 6, 3, 3), (38, 11, 3, 3), (10, 38, 3, 3)],
+              [(7, 73, 3, 3), (20, 73, 3, 3), (34, 73, 3, 3), (14, 70, 2, 2), (29, 70, 2, 2)],
+              [(67, 69, 3, 3), (74, 74, 3, 3)])
     red = ([(21, 21, 6, 6), (13, 16, 4, 4), (31, 12, 4, 4), (32, 30, 4, 4), (15, 32, 4, 4), (22, 5, 4, 4), (40, 21, 3, 4), (5, 28, 4, 4),
             (28, 39, 4, 4), (9, 8, 3, 3), (38, 36, 3, 3), (12, 0, 5, 3), (33, 1, 4, 2), (0, 13, 3, 5), (45, 31, 3, 5), (16, 45, 5, 3)],
            [(3, 73, 5, 4), (13, 74, 4, 4), (23, 73, 5, 4), (34, 74, 4, 4), (42, 73, 4, 4), (10, 69, 4, 2), (29, 69, 4, 3), (17, 66, 4, 3), (28, 66, 3, 2)],
            [(66, 69, 4, 4), (74, 71, 4, 4), (71, 74, 3, 2), (74, 66, 3, 3), (69, 65, 3, 2)])
     brown = ([(11, 13, 6, 3), (30, 18, 5, 3), (17, 31, 7, 3), (35, 32, 5, 3), (5, 26, 5, 3), (24, 4, 6, 2)], [], [])
-    for colour, cap, flesh, spots, last in (("red", RED_CAP, RED_STEM, red, 79), ("brown", BROWN_CAP, BROWN_STEM, brown, 76)):
+    for colour, cap, flesh, spots, last in (("red", RED_CAP, RED_STEM, red, 79), ("brown", BROWN_CAP, BROWN_STEM, brown, 76),
+                                             ("crimson", CRIMSON_CAP, CRIMSON_STEM, crimson, 81), ("warped", WARPED_CAP, WARPED_STEM, warped, 77)):
         shroom_sheet(f"block/{colour}_mushroom_parasol", cap, flesh, spots, (64, last), 128)
 
 
@@ -355,6 +445,60 @@ def shroom_sheet(name, cap, flesh, spots, side_rows, size=64):
                         continue  # round off the big ones
                     img.putpixel((x, y), rgb(cap["W" if y == y0 + h - 1 or x == x0 + w - 1 else "w"]))
     save(name, img)
+
+
+# ---------------------------------------------------------------- awning and wind chimes
+def awning_and_chimes():
+    awning = [
+        "OMMMMMMMMMMMMMMO",
+        ".oRRRhhRRRhhRRo.",
+        ".oRRRhhRRRhhRRo.",
+        ".oRRRhhRRRhhRRo.",
+        "oRRRhhhRRRhhhRRo",
+        "oRRRhhhRRRhhhRRo",
+        "oRRRhhhRRRhhhRRo",
+        "oRRRhhhRRRhhhRRo",
+        "oSSSwwwSSSwwwSSo",
+        "oSSSwwwSSSwwwSSo",
+        "oooooooooooooooo",
+        "oRRohhhoRRohhoRo",
+        ".oo.ooo.oo.oo.o.",
+        "................",
+        "................",
+        "................",
+    ]
+    art("item/awning", ["".join("." if c in "oRS" else c for c in row) for row in awning], dict(h="fffaf0", w="dfd3c0"), POLE)
+    art("item/awning_stripes", ["".join(c if c in "oRS" else "." for c in row) for row in awning], dict(o="6e6e6e", R="ffffff", S="cacaca"))
+    tube = dict(A="6b2f1c", B="a8522f", C="e38c5f", E="fbc29b")
+    line = dict(t="d9d2c0", u="b5ad98")
+    art("item/wind_chimes", [
+        ".......tu.......",
+        "......t..u......",
+        "...OMMMMMMMMO...",
+        "...ODDDDDDDDO...",
+        "....t..t..t.t...",
+        "...EB..t.EB.EB..",
+        "...CB.LMMCB.CB..",
+        "...CB.DDDCB.CB..",
+        "...CB..t.CB.CB..",
+        "...CB..t.CB.CB..",
+        "...CB..t.CB.AA..",
+        "...AA..t.CB.....",
+        "......LM.CB.....",
+        "......MD.AA.....",
+        "......DO........",
+        "................",
+    ], tube, line, WOOD)
+    # Tubes on the left, string on the right, and wood for the disc, the clapper and the arm below them.
+    img = Image.new("RGBA", (16, 16), rgb(WOOD["M"]))
+    for y in range(16):
+        for x in range(16):
+            if y < 8:
+                key = "ECB"[min(x, 2)] if x < 8 else "tu"[y % 2]
+                img.putpixel((x, y), rgb({**tube, **line}[key]))
+            elif (x * 3 + y * 5) % 7 < 2 or y == 15:
+                img.putpixel((x, y), rgb(WOOD["L" if y % 2 else "D"]))
+    save("block/wind_chimes", img)
 
 
 # ---------------------------------------------------------------- blocks
@@ -520,7 +664,9 @@ if __name__ == "__main__":
     pole("item/paper_umbrella_pole", BAMBOO, joints=(3, 9, 14))
     pole("item/copper_umbrella_pole", METAL)
     pole("item/phantom_umbrella_pole", BONE)
+    patterns()
     shroombrellas()
     mushroom_parasols()
+    awning_and_chimes()
     blocks()
     mod_icon()

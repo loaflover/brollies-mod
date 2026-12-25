@@ -13,6 +13,6 @@ public class UmbrellaItem extends UmbrellaItemBase {
 
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> lines, TooltipFlag flag) {
-        addTooltip(lines::add);
+        addTooltip(stack, lines::add);
     }
 }

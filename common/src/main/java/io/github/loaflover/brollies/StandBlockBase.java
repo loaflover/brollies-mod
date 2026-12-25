@@ -27,8 +27,17 @@ public abstract class StandBlockBase extends BaseEntityBlock {
     private static final VoxelShape SHAPE = Shapes.join(Block.box(3, 0, 3, 13, 11, 13), Block.box(5, 2, 5, 11, 11, 11), BooleanOp.ONLY_FIRST);
 
     protected StandBlockBase() {
-        super(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_LIGHT_BLUE).strength(1.25F, 4.2F)
+        this(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_LIGHT_BLUE).strength(1.25F, 4.2F)
                 .sound(SoundType.STONE).noOcclusion());
+    }
+
+    protected StandBlockBase(Properties properties) {
+        super(properties);
+    }
+
+    /** What the pick block key gives. */
+    protected ItemStack picked(BlockGetter level, BlockPos pos) {
+        return new ItemStack(this);
     }
 
     @Override
@@ -42,7 +51,7 @@ public abstract class StandBlockBase extends BaseEntityBlock {
     }
 
     /** Puts the held umbrella in, or takes one out when holding anything else. */
-    protected static InteractionResult interact(Level level, BlockPos pos, Player player, InteractionHand hand) {
+    protected InteractionResult interact(Level level, BlockPos pos, Player player, InteractionHand hand) {
         if (!(level.getBlockEntity(pos) instanceof StandBlockEntityBase stand)) return InteractionResult.PASS;
         ItemStack held = player.getItemInHand(hand);
         boolean puttingIn = held.getItem() instanceof UmbrellaItemBase;

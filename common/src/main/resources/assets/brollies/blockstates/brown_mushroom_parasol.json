@@ -1,16 +1,80 @@
 {
-  "variants": {
-    "half=lower,middle=false": {
-      "model": "brollies:block/brown_mushroom_parasol_lower"
+  "multipart": [
+    {
+      "when": {
+        "half": "lower",
+        "middle": "false"
+      },
+      "apply": {
+        "model": "brollies:block/brown_mushroom_parasol_lower"
+      }
     },
-    "half=lower,middle=true": {
-      "model": "brollies:block/brown_mushroom_parasol_middle"
+    {
+      "when": {
+        "half": "lower",
+        "middle": "true"
+      },
+      "apply": {
+        "model": "brollies:block/brown_mushroom_parasol_middle"
+      }
     },
-    "half=upper,open=true": {
-      "model": "brollies:block/brown_mushroom_parasol_upper"
+    {
+      "when": {
+        "half": "upper",
+        "open": "true"
+      },
+      "apply": {
+        "model": "brollies:block/brown_mushroom_parasol_upper"
+      }
     },
-    "half=upper,open=false": {
-      "model": "brollies:block/brown_mushroom_parasol_folded"
+    {
+      "when": {
+        "half": "upper",
+        "open": "false"
+      },
+      "apply": {
+        "model": "brollies:block/brown_mushroom_parasol_folded"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "open": "true",
+        "lamp": "lantern"
+      },
+      "apply": {
+        "model": "brollies:block/parasol_lantern_near"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "open": "false",
+        "lamp": "lantern"
+      },
+      "apply": {
+        "model": "brollies:block/parasol_lantern_far"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "open": "true",
+        "lamp": "soul"
+      },
+      "apply": {
+        "model": "brollies:block/parasol_soul_near"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "open": "false",
+        "lamp": "soul"
+      },
+      "apply": {
+        "model": "brollies:block/parasol_soul_far"
+      }
     }
-  }
+  ]
 }

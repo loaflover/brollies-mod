@@ -4,7 +4,6 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
-import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
@@ -19,9 +18,14 @@ import net.minecraft.world.level.material.MapColor;
 public final class Content {
     public static Block parasol;
     public static final Map<String, Block> MUSHROOM_PARASOLS = new LinkedHashMap<>();
+    public static Block awning;
+    public static Block chimes;
+    public static Block hanging;
     public static Block stand;
     public static Block sensor;
     public static Item parasolItem;
+    public static Item awningItem;
+    public static Item chimesItem;
     public static Item sensorItem;
     public static Item standItem;
     public static final Map<UmbrellaKind, Item> UMBRELLAS = new EnumMap<>(UmbrellaKind.class);
@@ -31,9 +35,14 @@ public final class Content {
 
     public static void blocks(BiConsumer<ResourceLocation, Block> out) {
         out.accept(Brollies.id("patio_parasol"), parasol = new ParasolBlock());
-        MUSHROOM_PARASOLS.put("red_mushroom_parasol", new MushroomParasolBlock(MapColor.COLOR_RED, 20, 19));
-        MUSHROOM_PARASOLS.put("brown_mushroom_parasol", new MushroomParasolBlock(MapColor.DIRT, 16, 18));
+        MUSHROOM_PARASOLS.put("red_mushroom_parasol", MushroomParasolBlock.bouncy(MapColor.COLOR_RED, 20, 19));
+        MUSHROOM_PARASOLS.put("brown_mushroom_parasol", MushroomParasolBlock.bouncy(MapColor.DIRT, 16, 18));
+        MUSHROOM_PARASOLS.put("crimson_mushroom_parasol", MushroomParasolBlock.glowing(MapColor.NETHER, 20, 19));
+        MUSHROOM_PARASOLS.put("warped_mushroom_parasol", MushroomParasolBlock.glowing(MapColor.WARPED_WART_BLOCK, 17, 18));
         MUSHROOM_PARASOLS.forEach((id, block) -> out.accept(Brollies.id(id), block));
+        out.accept(Brollies.id("awning"), awning = new AwningBlock());
+        out.accept(Brollies.id("hanging_umbrella"), hanging = new HangingUmbrellaBlock());
+        out.accept(Brollies.id("wind_chimes"), chimes = new WindChimesBlock());
         out.accept(Brollies.id("umbrella_stand"), stand = new StandBlock());
         out.accept(Brollies.id("rain_sensor"), sensor = new RainSensorBlock());
     }
@@ -45,14 +54,16 @@ public final class Content {
             out.accept(Brollies.id(kind.id), item);
         }
         out.accept(Brollies.id("patio_parasol"), parasolItem = new DescribedBlockItem(parasol, "tooltip.brollies.patio_parasol"));
-        MUSHROOM_PARASOLS.forEach((id, block) -> out.accept(Brollies.id(id), new DescribedBlockItem(block, "tooltip.brollies.mushroom_parasol")));
+        MUSHROOM_PARASOLS.forEach((id, block) -> out.accept(Brollies.id(id), new DescribedBlockItem(block, isBouncy(block) ? "tooltip.brollies.mushroom_parasol" : "tooltip.brollies.nether_parasol")));
+        out.accept(Brollies.id("awning"), awningItem = new DescribedBlockItem(awning, "tooltip.brollies.awning"));
+        out.accept(Brollies.id("wind_chimes"), chimesItem = new DescribedBlockItem(chimes, "tooltip.brollies.wind_chimes"));
         out.accept(Brollies.id("umbrella_stand"), standItem = new DescribedBlockItem(stand, "tooltip.brollies.umbrella_stand"));
         out.accept(Brollies.id("rain_sensor"), sensorItem = new DescribedBlockItem(sensor, "tooltip.brollies.rain_sensor"));
     }
 
     public static void blockEntities(BiConsumer<ResourceLocation, BlockEntityType<?>> out) {
         out.accept(Brollies.id("umbrella_stand"),
-                standEntity = BlockEntityType.Builder.of(StandBlockEntity::new, stand).build(null));
+                standEntity = BlockEntityType.Builder.of(StandBlockEntity::new, stand, hanging).build(null));
     }
 
     public static CreativeModeTab tab(CreativeModeTab.Builder builder) {
@@ -61,6 +72,12 @@ public final class Content {
                 .displayItems((parameters, output) -> {
                     output.accept(UMBRELLAS.get(UmbrellaKind.WOOL));
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.dyed(colour));
+                    output.accept(UmbrellaPattern.STRIPES.on(Compat.dyed(DyeColor.WHITE), DyeColor.LIGHT_BLUE));
+                    output.accept(UmbrellaPattern.DOTS.on(Compat.dyed(DyeColor.RED), DyeColor.WHITE));
+                    output.accept(UmbrellaPattern.RIM.on(Compat.dyed(DyeColor.BLUE), DyeColor.YELLOW));
+                    output.accept(UmbrellaPattern.CREEPER.on(Compat.dyed(DyeColor.LIME), DyeColor.BLACK));
+                    output.accept(UmbrellaPattern.FLOWERS.on(Compat.dyed(DyeColor.GREEN), DyeColor.PINK));
+                    output.accept(UmbrellaPattern.STARS.on(Compat.dyed(DyeColor.PURPLE), DyeColor.YELLOW));
                     output.accept(UMBRELLAS.get(UmbrellaKind.PAPER));
                     output.accept(UMBRELLAS.get(UmbrellaKind.COPPER));
                     output.accept(UMBRELLAS.get(UmbrellaKind.PHANTOM));
@@ -68,14 +85,20 @@ public final class Content {
                     output.accept(UMBRELLAS.get(UmbrellaKind.BROWN_MUSHROOM));
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.parasol(colour));
                     MUSHROOM_PARASOLS.values().forEach(output::accept);
+                    for (DyeColor colour : DyeColor.values()) output.accept(Compat.coloured(awningItem, colour));
+                    output.accept(chimesItem);
                     output.accept(standItem);
                     output.accept(sensorItem);
                 }).build();
     }
 
-    /** Lets a cauldron wash the dye out, the same as leather armour. Call once everything is registered. */
+    private static boolean isBouncy(Block block) {
+        return block instanceof MushroomParasolBlock mushroom && mushroom.isBouncy();
+    }
+
+    /** Call once everything is registered. */
     public static void afterRegistration() {
-        Compat.washable(UMBRELLAS.get(UmbrellaKind.WOOL), CauldronInteraction.DYED_ITEM);
+        Compat.washableUmbrella(UMBRELLAS.get(UmbrellaKind.WOOL));
     }
 
     public static ItemStack stackOf(UmbrellaKind kind) {

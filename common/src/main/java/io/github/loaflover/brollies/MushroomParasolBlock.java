@@ -16,7 +16,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * A parasol that is a giant mushroom. The whole 3x3 cap is solid, and whoever lands on it bounces.
+ * A parasol that is a giant mushroom. The whole 3x3 cap is solid, and whoever lands on an overworld one bounces.
  * The game normally ignores the parts of a block that stick out diagonally; BlockCollisionsMixin lets these count.
  */
 public class MushroomParasolBlock extends ParasolBlock {
@@ -33,9 +33,21 @@ public class MushroomParasolBlock extends ParasolBlock {
     private final VoxelShape outline;
     private final VoxelShape cap;
 
-    /** dome: how wide and how high the part above the rim is. */
-    public MushroomParasolBlock(MapColor onMaps, int domeRadius, int domeTop) {
-        super(onMaps, SoundType.WOOD);
+    private final boolean bouncy;
+
+    /** The overworld ones bounce. dome: how wide and how high the part above the rim is. */
+    public static MushroomParasolBlock bouncy(MapColor onMaps, int domeRadius, int domeTop) {
+        return new MushroomParasolBlock(onMaps, SoundType.WOOD, 0, domeRadius, domeTop);
+    }
+
+    /** The Nether ones glow, but nobody bounces on them. */
+    public static MushroomParasolBlock glowing(MapColor onMaps, int domeRadius, int domeTop) {
+        return new MushroomParasolBlock(onMaps, SoundType.NETHER_WOOD, 12, domeRadius, domeTop);
+    }
+
+    private MushroomParasolBlock(MapColor onMaps, SoundType sound, int glow, int domeRadius, int domeTop) {
+        super(onMaps, sound, glow);
+        bouncy = glow == 0;
         cap = Shapes.or(RIM, slab(domeRadius, domeRadius - 6, 15, domeTop));
         outline = Shapes.or(STEM, Block.box(0, 13, 0, 16, domeTop, 16));
     }
@@ -44,6 +56,10 @@ public class MushroomParasolBlock extends ParasolBlock {
     private static VoxelShape slab(int radius, int side, double bottom, double top) {
         return Shapes.or(Block.box(8 - radius, bottom, 8 - side, 8 + radius, top, 8 + side),
                 Block.box(8 - side, bottom, 8 - radius, 8 + side, top, 8 + radius));
+    }
+
+    public boolean isBouncy() {
+        return bouncy;
     }
 
     @Override
@@ -64,7 +80,7 @@ public class MushroomParasolBlock extends ParasolBlock {
 
     @Override
     public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float distance) {
-        if (entity.isSuppressingBounce()) super.fallOn(level, state, pos, entity, distance);
+        if (!bouncy || entity.isSuppressingBounce()) super.fallOn(level, state, pos, entity, distance);
         else entity.causeFallDamage(distance, 0.0F, level.damageSources().fall());
     }
 
@@ -72,7 +88,7 @@ public class MushroomParasolBlock extends ParasolBlock {
     @Override
     public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
         Vec3 speed = entity.getDeltaMovement();
-        if (entity.isSuppressingBounce() || speed.y > -SOFTEST_BOUNCE) {
+        if (!bouncy || entity.isSuppressingBounce() || speed.y > -SOFTEST_BOUNCE) {
             super.updateEntityAfterFallOn(level, entity);
             return;
         }

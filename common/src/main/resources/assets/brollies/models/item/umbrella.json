@@ -7,15 +7,135 @@
   "overrides": [
     {
       "predicate": {
+        "brollies:pattern": 0.1
+      },
+      "model": "brollies:item/umbrella_stripes"
+    },
+    {
+      "predicate": {
+        "brollies:pattern": 0.2
+      },
+      "model": "brollies:item/umbrella_dots"
+    },
+    {
+      "predicate": {
+        "brollies:pattern": 0.3
+      },
+      "model": "brollies:item/umbrella_rim"
+    },
+    {
+      "predicate": {
+        "brollies:pattern": 0.4
+      },
+      "model": "brollies:item/umbrella_creeper"
+    },
+    {
+      "predicate": {
+        "brollies:pattern": 0.5
+      },
+      "model": "brollies:item/umbrella_flowers"
+    },
+    {
+      "predicate": {
+        "brollies:pattern": 0.6
+      },
+      "model": "brollies:item/umbrella_stars"
+    },
+    {
+      "predicate": {
         "brollies:pose": 0.5
       },
       "model": "brollies:item/umbrella_open"
     },
     {
       "predicate": {
+        "brollies:pose": 0.5,
+        "brollies:pattern": 0.1
+      },
+      "model": "brollies:item/umbrella_open_stripes"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.5,
+        "brollies:pattern": 0.2
+      },
+      "model": "brollies:item/umbrella_open_dots"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.5,
+        "brollies:pattern": 0.3
+      },
+      "model": "brollies:item/umbrella_open_rim"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.5,
+        "brollies:pattern": 0.4
+      },
+      "model": "brollies:item/umbrella_open_creeper"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.5,
+        "brollies:pattern": 0.5
+      },
+      "model": "brollies:item/umbrella_open_flowers"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.5,
+        "brollies:pattern": 0.6
+      },
+      "model": "brollies:item/umbrella_open_stars"
+    },
+    {
+      "predicate": {
         "brollies:pose": 1.0
       },
       "model": "brollies:item/umbrella_closed"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 1.0,
+        "brollies:pattern": 0.1
+      },
+      "model": "brollies:item/umbrella_closed_stripes"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 1.0,
+        "brollies:pattern": 0.2
+      },
+      "model": "brollies:item/umbrella_closed_dots"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 1.0,
+        "brollies:pattern": 0.3
+      },
+      "model": "brollies:item/umbrella_closed_rim"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 1.0,
+        "brollies:pattern": 0.4
+      },
+      "model": "brollies:item/umbrella_closed_creeper"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 1.0,
+        "brollies:pattern": 0.5
+      },
+      "model": "brollies:item/umbrella_closed_flowers"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 1.0,
+        "brollies:pattern": 0.6
+      },
+      "model": "brollies:item/umbrella_closed_stars"
     }
   ]
 }
