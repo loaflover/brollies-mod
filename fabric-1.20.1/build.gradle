@@ -1,13 +1,13 @@
-plugins { id 'fabric-loom' }
+plugins { id 'net.fabricmc.fabric-loom-remap' }
 apply from: rootProject.file('gradle/common.gradle')
 sourceSets.main {
     java.srcDir '../common-1.20.1/src/main/java'
     resources.srcDir '../common-1.20.1/src/main/resources'
 }
-loom { mixin { defaultRefmapName = 'brollies.refmap.json' } }
+loom { mixin { useLegacyMixinAp = true; defaultRefmapName = 'brollies.refmap.json' } }
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_120}"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_120}"
 }

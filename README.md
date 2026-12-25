@@ -103,17 +103,18 @@ The Fabric version also needs Fabric API.
 |---|---|
 | 1.20.1 | Forge 47.2 or newer |
 | 1.20.1 | Fabric, with Fabric API |
-| 1.21.1 | NeoForge 21.1 |
+| 1.21, 1.21.1 | NeoForge 21.0 or newer |
+| 1.21, 1.21.1 | Fabric, with Fabric API |
 
 ## For developers
 
-- `common/` is shared by all versions, `common-1.20.1/` by the two 1.20.1 ones.
+- `common/` is shared by all versions, `common-1.20.1/` by the two 1.20.1 ones, `common-1.21.1/` by the two 1.21.1 ones.
 - `tools/make_data.py`, `make_models.py` and `draw_textures.py` write the recipes, models and pictures.
 - To change the art, see [ASSETS.md](ASSETS.md).
 
 ## Building
 
-Needs Java 21; Java 17 is downloaded automatically for Forge.
+Needs Java 25.
 
 - Everything: `./gradlew build` (on Windows: `gradlew.bat build`)
 - One version: `./gradlew :fabric-1.20.1:build`

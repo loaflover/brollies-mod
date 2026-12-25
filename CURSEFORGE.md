@@ -68,7 +68,8 @@ Main: Cosmetic. Also: Armor, Tools, and Weapons; Adventure and RPG.
 |---|---|---|---|
 | `brollies-forge-1.20.1-1.6.0.jar` | 1.20.1 | Forge (tested on 47.4.32) | nothing else |
 | `brollies-fabric-1.20.1-1.6.0.jar` | 1.20.1 | Fabric (tested on loader 0.16.14 and 0.20.1) | Fabric API |
-| `brollies-neoforge-1.21.1-1.6.0.jar` | 1.21.1 | NeoForge (tested on 21.1.268) | nothing else |
+| `brollies-neoforge-1.21.1-1.6.0.jar` | 1.21, 1.21.1 | NeoForge (tested on 21.0.167 and 21.1.268) | nothing else |
+| `brollies-fabric-1.21.1-1.6.0.jar` | 1.21, 1.21.1 | Fabric (tested on loader 0.16.14) | Fabric API |
 
 ## Pictures
 

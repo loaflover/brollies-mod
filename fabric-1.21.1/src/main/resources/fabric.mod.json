@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "${id}",
+  "version": "${version}",
+  "name": "${name}",
+  "description": "${description}",
+  "authors": ["${authors}"],
+  "license": "All rights reserved; free to use in modpacks (see LICENSE)",
+  "icon": "brollies_icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.loaflover.brollies.BrolliesFabric"],
+    "client": ["io.github.loaflover.brollies.client.BrolliesFabricClient"]
+  },
+  "mixins": ["brollies.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": ">=1.21 <1.21.2",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

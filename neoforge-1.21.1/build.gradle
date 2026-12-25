@@ -1,5 +1,9 @@
 plugins { id 'net.neoforged.moddev' }
 apply from: rootProject.file('gradle/common.gradle')
+sourceSets.main {
+    java.srcDir '../common-1.21.1/src/main/java'
+    resources.srcDir '../common-1.21.1/src/main/resources'
+}
 neoForge {
     version = neoforge_121
     runs {

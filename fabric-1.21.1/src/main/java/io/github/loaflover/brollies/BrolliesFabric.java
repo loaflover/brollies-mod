@@ -1,0 +1,19 @@
+package io.github.loaflover.brollies;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+
+public class BrolliesFabric implements ModInitializer {
+    @Override
+    public void onInitialize() {
+        Config.load(FabricLoader.getInstance().getConfigDir());
+        Content.blocks((id, block) -> Registry.register(BuiltInRegistries.BLOCK, id, block));
+        Content.items((id, item) -> Registry.register(BuiltInRegistries.ITEM, id, item));
+        Content.blockEntities((id, type) -> Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, type));
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Brollies.id("umbrellas"), Content.tab(FabricItemGroup.builder()));
+        Content.afterRegistration();
+    }
+}

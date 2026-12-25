@@ -21,7 +21,7 @@ sourceSets.main {
 }
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = project.name.endsWith('1.21.1') ? 21 : 17
+    options.release = project.name.contains('-26.') ? 25 : project.name.contains('-1.21') ? 21 : 17
 }
 def meta = props.collectEntries { k, v -> [(k): v] }
 processResources {

@@ -57,7 +57,7 @@ def tag(*values):
     return {"replace": False, "values": list(values)}
 
 
-for base, new in (("common-1.20.1", False), ("neoforge-1.21.1", True)):
+for base, new in (("common-1.20.1", False), ("common-1.21.1", True)):
     s = "" if new else "s"  # 1.21 dropped the plural folder names
     crafts = {}
     for name, (pattern, key, unlock, category, *count) in RECIPES.items():
