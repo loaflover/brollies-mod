@@ -15,5 +15,5 @@
   "tooltip.brollies.patio_parasol.taller": "Use a stick to make it taller, or a dye to change its colour",
   "tooltip.brollies.umbrella_stand": "Holds up to four umbrellas",
   "block.brollies.rain_sensor": "Rain Sensor",
-  "tooltip.brollies.rain_sensor": "Gives a redstone signal in rain. Right-click to reverse it"
+  "tooltip.brollies.rain_sensor": "Gives a redstone signal when rain falls on it. Right-click to reverse it"
 }

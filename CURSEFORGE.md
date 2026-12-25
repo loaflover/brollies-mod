@@ -18,7 +18,7 @@ Umbrellas that really keep the rain and sun off. Dye them, glide with one, or te
 **Blocks**
 
 - **Patio Parasol**: shelters the 3x3 area beneath it. Comes in 16 colours. Right-click to open or close it, or use redstone. Use a stick to make it taller.
-- **Rain Sensor**: like a daylight detector, but for rain. Put one next to a parasol and it opens itself when it rains.
+- **Rain Sensor**: like a daylight detector, but for rain. Connect one to a parasol with redstone and it opens itself when it rains. Keep the sensor out from under the parasol, or it stays dry.
 - **Umbrella Stand**: holds up to four umbrellas and shows them. Works with comparators.
 
 **Rain sounds different** under an umbrella or a parasol: muffled, with drops tapping on the cloth.

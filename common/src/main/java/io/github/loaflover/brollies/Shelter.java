@@ -16,6 +16,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public final class Shelter {
     /** How far above an entity's feet a parasol canopy still counts. */
     private static final int PARASOL_REACH = 4;
+    /** How far around a player their umbrella keeps blocks dry, and stops the drawn rain. */
+    private static final double HELD_RADIUS = 1.3;
     /** Chance per tick (one in this many) of losing a point of durability in the rain. */
     private static final int RAIN_WEAR = 100;
     /** The sunburn check already passes only about once a second, so this gives a similar rate to rain. */
@@ -55,6 +57,23 @@ public final class Shelter {
 
     public static boolean isUnderParasol(Entity entity) {
         return canopyHeight(entity.level(), entity.blockPosition()) != Integer.MIN_VALUE;
+    }
+
+    /** True when the umbrella this player holds is above the middle of this column. */
+    public static boolean holdsUmbrellaOver(Player player, int x, int z) {
+        double dx = x + 0.5 - player.getX();
+        double dz = z + 0.5 - player.getZ();
+        return dx * dx + dz * dz < HELD_RADIUS * HELD_RADIUS && !player.isSpectator() && handWithAny(player) != null;
+    }
+
+    /** Whether a parasol or a player's umbrella keeps this block dry. */
+    public static boolean covers(Level level, BlockPos pos) {
+        if (canopyHeight(level, pos) != Integer.MIN_VALUE) return true;
+        for (Player player : level.players()) {
+            double above = player.getY() - pos.getY();
+            if (above > -2 && above < PARASOL_REACH && holdsUmbrellaOver(player, pos.getX(), pos.getZ())) return true;
+        }
+        return false;
     }
 
     /** Y of the block holding the canopy that covers this position, or MIN_VALUE when none does. */

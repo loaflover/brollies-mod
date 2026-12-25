@@ -23,7 +23,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** A daylight detector for rain. It has to stand under open sky to get wet. */
+/** A daylight detector for rain. It has to stand under open sky to get wet, and an open parasol or an umbrella keeps it dry. */
 public abstract class RainSensorBlockBase extends Block {
     /** 0 dry, 1 rain, 2 thunderstorm. */
     public static final IntegerProperty WEATHER = IntegerProperty.create("weather", 0, 2);
@@ -59,7 +59,7 @@ public abstract class RainSensorBlockBase extends Block {
     }
 
     private static int weather(Level level, BlockPos pos) {
-        return !level.isRainingAt(pos.above()) ? 0 : level.isThundering() ? 2 : 1;
+        return !level.isRainingAt(pos.above()) || Shelter.covers(level, pos) ? 0 : level.isThundering() ? 2 : 1;
     }
 
     @Override

@@ -26,9 +26,12 @@ Villagers and wandering traders put up umbrellas when it rains on them.
   umbrella. Wash the colour out in a cauldron to start again.
 - Under an umbrella or a parasol, rain sounds muffled and drops tap on the cloth.
 - A lightning rod nearby still takes the strike before a copper umbrella does.
-- The rain sensor gives 10 in rain and 15 in a thunderstorm. Reversed, it gives 15 when dry. It needs open sky,
-  and it stays dry in deserts and in snow, where no rain falls.
-- Redstone opens a parasol and closes it again when the power goes off. Next to a rain sensor, it opens itself when it rains.
+- The rain sensor gives 10 in rain and 15 in a thunderstorm. Reversed, it gives 15 when dry. Blocks, an open parasol
+  or the umbrella of someone standing next to it keep it dry,
+  and so do deserts and snow, where no rain falls.
+- Redstone opens a parasol and closes it again when the power goes off. With a rain sensor it opens itself when it
+  rains: put the sensor two blocks away and redstone dust in between. An open parasol keeps a sensor under it dry, so one
+  right next to the parasol makes it open and close over and over.
 - White wool makes the classic red and white parasol. For white stripes, use white dye on it.
 - A closed parasol shelters nobody.
 - A comparator reads 0, 4, 8, 12 or 15 from a stand with none to four umbrellas.

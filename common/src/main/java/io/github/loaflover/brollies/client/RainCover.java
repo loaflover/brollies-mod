@@ -3,14 +3,12 @@ package io.github.loaflover.brollies.client;
 import io.github.loaflover.brollies.Shelter;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /** Works out how low the drawn rain may fall in each column. Remembered for one tick. */
 public final class RainCover {
-    private static final double HELD_RADIUS = 1.3;
     private static final Long2IntOpenHashMap CACHE = new Long2IntOpenHashMap();
     private static Level cachedLevel;
     private static long cachedTime;
@@ -42,12 +40,7 @@ public final class RainCover {
             }
         }
         for (Player player : level.players()) {
-            double dx = x + 0.5 - player.getX();
-            double dz = z + 0.5 - player.getZ();
-            if (dx * dx + dz * dz < HELD_RADIUS * HELD_RADIUS
-                    && (Shelter.isUmbrella(player, InteractionHand.MAIN_HAND) || Shelter.isUmbrella(player, InteractionHand.OFF_HAND))) {
-                height = Math.max(height, (int) Math.floor(player.getY() + 3.3));
-            }
+            if (Shelter.holdsUmbrellaOver(player, x, z)) height = Math.max(height, (int) Math.floor(player.getY() + 3.3));
         }
         return height;
     }
