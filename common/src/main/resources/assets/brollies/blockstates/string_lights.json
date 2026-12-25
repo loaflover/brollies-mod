@@ -1,0 +1,59 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "brollies:block/string_lights"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "start": "true"
+      },
+      "apply": {
+        "model": "brollies:block/string_lights_start"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "end": "true"
+      },
+      "apply": {
+        "model": "brollies:block/string_lights_end"
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "brollies:block/string_lights",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "start": "true"
+      },
+      "apply": {
+        "model": "brollies:block/string_lights_start",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "end": "true"
+      },
+      "apply": {
+        "model": "brollies:block/string_lights_end",
+        "y": 90
+      }
+    }
+  ]
+}

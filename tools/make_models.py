@@ -95,7 +95,7 @@ def shaft(x0, x1, y0, y1, texture, u, z0=None, z1=None, v=(0, 16), caps=True):
 
 
 # ---------------------------------------------------------------- umbrellas
-PATTERNS = ("stripes", "dots", "rim", "creeper", "flowers", "stars")  # in the order of UmbrellaPattern
+PATTERNS = ("stripes", "dots", "rim", "creeper", "flowers", "stars", "hearts", "moon", "fish", "lightning")  # in the order of UmbrellaPattern
 
 
 def patterned(parts):
@@ -439,14 +439,39 @@ def awning():
         roll = lambda y0, y1, z1: box((0, y0, 0.2), (16, y1, z1), {
             **{s: (cloth, (0, 16 - y1, 16, 16 - y0)) for s in ("north", "south")}, "up": (cloth, (0, 0, 16, z1)), "down": (cloth, (0, 0, 16, z1)), "east": end, "west": end}, tint)
         closed += [roll(11, 15, 4.2), box((0, 8, 3), (16, 11, 3), {"north": fringe, "south": fringe}, tint)]
+    # The corner, as if the building's corner is to the north-east: it slopes down to the south and to the west.
+    # The cloth of a side is as wide as it is deep here, or the two sides would not meet on the diagonal.
+    c = 16 * cos
+    around, tucked = [], [box((15, 14.8, 0), (16, 15.8, 1), {s: (bar, (0, 0, 1, 1)) for s in ("south", "west", "up", "down")})]
+    ledge = (edge - 1.1, edge - 0.1)
+    face = (bar, (0, 0, 16, 1))
+    for x0, x1 in ((16 - 2 * c + 0.1, 16 - c), (16 - c, 16)):
+        around.append(box((x0, ledge[0], 2 * c - 1.1), (x1, ledge[1], 2 * c - 0.1), {s: face for s in ("north", "south", "up", "down", "west")}))
+        z0, z1 = 16 - x1, 16 - x0
+        around.append(box((16 - 2 * c + 0.1, ledge[0], z0), (16 - 2 * c + 1.1, ledge[1], min(z1, 2 * c - 1.1)), {s: face for s in ("west", "east", "up", "down")}))
+    for layer, tint in layers:
+        cloth, cut, fringe = f"#cloth{layer}", f"#corner{layer}", (f"#fringe{layer}", (0, 0, 16, 3))
+        near, far = (8 - c, 8), (8 - 2 * c, 8 - c)  # across the south side, from the middle of the block
+        away = lambda pair: (-pair[1], -pair[0])  # the same strip across the west side
+        for side, a, b, uv in (("s", near, far, (16, 0)), ("w", away(near), away(far), (0, 16))):
+            around += [slope(side, -8, top, 16, 22.5, a, uv, (0, 16), cut, tint),
+                       slope(side, -8 + c, mid, 16, 22.5, a, uv, (0, 16), cloth, tint),
+                       slope(side, -8 + c, mid, 16, 22.5, b, uv, (0, 16), cut, tint)]
+        for i in (0, 1):
+            around += [box((16 - (i + 1) * c, edge - 3, 2 * c), (16 - i * c, edge, 2 * c), {"north": fringe, "south": fringe}, tint),
+                       box((16 - 2 * c, edge - 3, i * c), (16 - 2 * c, edge, (i + 1) * c), {"west": fringe, "east": fringe}, tint)]
+        side = (cloth, (0, 0, 4.2, 4))
+        tucked += [box((11.8, 11, 0), (15.8, 15, 4.2), {**{s: side for s in ("south", "west")}, "up": (cloth, (0, 0, 4, 4)), "down": (cloth, (0, 0, 4, 4))}, tint),
+                   box((13, 8, 3), (16, 11, 3), {s: (f"#fringe{layer}", (0, 0, 3, 3)) for s in ("north", "south")}, tint),
+                   box((13, 8, 0), (13, 11, 3), {s: (f"#fringe{layer}", (0, 0, 3, 3)) for s in ("west", "east")}, tint)]
     textures = {"particle": "brollies:block/patio_parasol_cloth", "pole": "brollies:block/patio_parasol_pole",
-                **{t + l: f"brollies:block/patio_parasol_{t}{l}" for t in ("cloth", "fringe") for l, _ in layers}}
-    for name, parts in (("open", opened), ("closed", closed)):
+                **{t + l: f"brollies:block/patio_parasol_{t}{l}" for t in ("cloth", "corner", "fringe") for l, _ in layers}}
+    for name, parts in (("open", opened), ("closed", closed), ("corner_open", around), ("corner_closed", tucked)):
         write(f"models/block/awning_{name}", {"parent": "minecraft:block/block", "ambientocclusion": False,
                                               "render_type": "minecraft:cutout", "textures": textures, "elements": parts})
     write("blockstates/awning", {"variants": {
-        f"facing={f},open={o}": {"model": "brollies:block/awning_" + ("open" if o == "true" else "closed"), **({"y": y} if y else {})}
-        for f, y in (("south", 0), ("west", 90), ("north", 180), ("east", 270)) for o in ("true", "false")}})
+        f"corner={k},facing={f},open={o}": {"model": "brollies:block/awning_" + ("corner_" if k == "true" else "") + ("open" if o == "true" else "closed"), **({"y": y} if y else {})}
+        for f, y in (("south", 0), ("west", 90), ("north", 180), ("east", 270)) for o in ("true", "false") for k in ("false", "true")}})
     write("models/item/awning", {"parent": "minecraft:item/generated", "textures": {
         "layer0": "brollies:item/awning", "layer1": "brollies:item/awning_stripes"}})
 
@@ -484,6 +509,64 @@ def chimes():
     write("models/item/wind_chimes", {"parent": "minecraft:item/generated", "textures": {"layer0": "brollies:item/wind_chimes"}})
 
 
+def line_state(name, extra=()):
+    """A line is drawn from west to east, and turned when it runs from north to south. Its ends reach into what holds them."""
+    parts = []
+    for axis, turn in (("x", {}), ("z", {"y": 90})):
+        for when, model in (({}, name), ({"start": "true"}, f"{name}_start"), ({"end": "true"}, f"{name}_end"), *extra):
+            parts.append({"when": {"axis": axis, **when}, "apply": {"model": f"brollies:block/{model}", **turn}})
+    write(f"blockstates/{name}", {"multipart": parts})
+
+
+def lines():
+    def model(name, texture, parts):
+        write(f"models/block/{name}", {"parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
+                                       "textures": {"particle": texture, "t": texture}, "elements": parts})
+
+    def rope(x0, x1, y, half, v, turn=None):
+        face, tip = ("#t", (0, v, min(16, x1 - x0), v + 1)), ("#t", (0, v, 1, v + 1))
+        out = box((x0, y - half, 8 - half), (x1, y + half, 8 + half), {**{s: face for s in ("north", "south", "up", "down")}, "west": tip, "east": tip})
+        if turn:
+            out["rotation"] = {"origin": [turn[0], y, 8], "axis": "z", "angle": turn[1]}
+        return out
+
+    # String lights: the wire dips once in every block, with a bulb at the lowest point and one on each slope.
+    texture, long = "brollies:block/string_lights", 8 / math.cos(math.radians(22.5))
+    parts = [rope(0, long, 12, 0.3, 12, (0, -22.5)), rope(16 - long, 16, 12, 0.3, 12, (16, 22.5))]
+    for x in (16 / 6, 8, 16 - 16 / 6):
+        y = 12 - min(x, 16 - x) * math.tan(math.radians(22.5))
+        socket = {s: ("#t", (8, 0, 10, 2)) for s in ("north", "south", "east", "west", "up", "down")}
+        glass = {**{s: ("#t", (0, 0, 3, 4)) for s in ("north", "south", "east", "west")}, "down": ("#t", (0, 4, 3, 7)), "up": ("#t", (0, 4, 3, 7))}
+        bulb = box((x - 1.2, y - 4.4, 6.8), (x + 1.2, y - 1.2, 9.2), glass, 0)
+        bulb["shade"] = False
+        parts += [box((x - 0.8, y - 1.2, 7.2), (x + 0.8, y + 0.2, 8.8), socket), bulb]
+    model("string_lights", texture, parts)
+    model("string_lights_start", texture, [rope(-7, 0, 12, 0.3, 12)])
+    model("string_lights_end", texture, [rope(16, 23, 12, 0.3, 12)])
+    line_state("string_lights")
+
+    texture = "brollies:block/clothesline"
+    model("clothesline", texture, [rope(0, 16, 13, 0.35, 0)])
+    model("clothesline_start", texture, [rope(-7, 0, 13, 0.35, 0)])
+    model("clothesline_end", texture, [rope(16, 23, 13, 0.35, 0)])
+    wood = {**{s: ("#t", (0, 8, 1.2, 11)) for s in ("north", "south", "east", "west")}, "up": ("#t", (0, 8, 1.2, 9)), "down": ("#t", (0, 8, 1.2, 9))}
+    model("clothesline_pegs", texture, [box((x - 0.6, 11.4, 7.2), (x + 0.6, 14.4, 8.8), wood) for x in (4.5, 11.5)])
+    line_state("clothesline", (({"used": "true"}, "clothesline_pegs"),))
+    for name in ("string_lights", "clothesline"):
+        write(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"brollies:item/{name}"}})
+
+
+def parasol_banner():
+    """Only the arm, as if the pole is to the north. The banner itself is drawn by StandRenderer."""
+    face, end = ("#pole", (0, 0, 14, 1)), ("#pole", (0, 0, 1, 1))
+    bar = box((1, 11.5, 0), (15, 12.5, 1), {**{s: face for s in ("north", "south", "up", "down")}, "east": end, "west": end})
+    arm = box((7.5, 11.5, -7), (8.5, 12.5, 0), {s: ("#pole", (0, 0, 1, 7)) for s in ("east", "west", "up", "down")})
+    write("models/block/parasol_banner", {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": {
+        "particle": "brollies:block/patio_parasol_pole", "pole": "brollies:block/patio_parasol_pole"}, "elements": [bar, arm]})
+    write("blockstates/parasol_banner", {"variants": {f"facing={f}": {"model": "brollies:block/parasol_banner", **({"y": y} if y else {})}
+                                                      for f, y in (("south", 0), ("west", 90), ("north", 180), ("east", 270))}})
+
+
 def hanging():
     # The umbrella itself is drawn by StandRenderer. This is only for the bits that fly off when it breaks.
     write("models/block/hanging_umbrella", {"textures": {"particle": "brollies:block/patio_parasol_cloth"}})
@@ -515,6 +598,8 @@ if __name__ == "__main__":
     lamps()
     awning()
     chimes()
+    lines()
+    parasol_banner()
     hanging()
     stand()
     sensor()

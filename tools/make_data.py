@@ -29,6 +29,9 @@ RECIPES = {
                                                           "T": {"item": f"minecraft:{c}_stem"}, "Y": MYCELIUM}, MYCELIUM, "building")
        for c, b in (("crimson", "nether_wart_block"), ("warped", "warped_wart_block"))},
     "awning": (["WWW", "S S"], {"W": WOOL, "S": STICK}, WOOL, "building", 2),
+    "string_lights": (["SSS", "GDG"], {"S": {"item": "minecraft:string"}, "G": {"item": "minecraft:glass"}, "D": {"item": "minecraft:glowstone_dust"}},
+                      {"item": "minecraft:glowstone_dust"}, "building", 8),
+    "clothesline": (["SSS", "K K"], {"S": {"item": "minecraft:string"}, "K": STICK}, {"item": "minecraft:string"}, "building", 8),
     "wind_chimes": ([" S ", "TTT", "CCC"], {"S": STICK, "T": {"item": "minecraft:string"}, "C": {"item": "minecraft:copper_ingot"}},
                     {"item": "minecraft:copper_ingot"}, "building"),
     "patio_parasol": (["WWW", " F ", " F "], {"W": WOOL, "F": {"tag": "minecraft:wooden_fences"}}, WOOL, "building"),
@@ -71,6 +74,12 @@ for base, new in (("common-1.20.1", False), ("neoforge-1.21.1", True)):
             "ingredients": [{"item": f"{MOD}:umbrella"}, {"tag": f"{MOD}:dyes"}, material],
             "result": {"id" if new else "item": f"{MOD}:umbrella", "count": 1},
         })
+    crafts["umbrella_glow"] = ({"item": "minecraft:glow_ink_sac"}, {
+        "type": "minecraft:crafting_shapeless", "category": "equipment", "group": "umbrella_pattern",
+        "ingredients": [{"item": f"{MOD}:umbrella"}, {"item": "minecraft:glow_ink_sac"}],
+        "result": {"id" if new else "item": f"{MOD}:umbrella", "count": 1},
+    })
+    write(base, f"{MOD}/tags/item{s}/clothes.json", tag(*(f"minecraft:leather_{p}" for p in ("helmet", "chestplate", "leggings", "boots"))))
     write(base, f"{MOD}/tags/item{s}/dyes.json", tag(*(f"minecraft:{d}_dye" for d in DYES)))
     for name, (unlock, craft) in crafts.items():
         write(base, f"{MOD}/recipe{s}/{name}.json", craft)
@@ -88,7 +97,7 @@ for base, new in (("common-1.20.1", False), ("neoforge-1.21.1", True)):
             "rewards": {"recipes": [f"{MOD}:{name}"]},
         })
 
-    for block in (*PARASOLS, "awning", "wind_chimes", "umbrella_stand", "rain_sensor"):
+    for block in (*PARASOLS, "awning", "wind_chimes", "string_lights", "clothesline", "umbrella_stand", "rain_sensor"):
         entry = {"type": "minecraft:item", "name": f"{MOD}:{block}"}
         entries = [entry]
         stick = {"type": "minecraft:item", "name": "minecraft:stick"}

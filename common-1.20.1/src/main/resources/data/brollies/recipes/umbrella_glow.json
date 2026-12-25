@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "group": "umbrella_pattern",
+  "ingredients": [
+    {
+      "item": "brollies:umbrella"
+    },
+    {
+      "item": "minecraft:glow_ink_sac"
+    }
+  ],
+  "result": {
+    "item": "brollies:umbrella",
+    "count": 1
+  }
+}

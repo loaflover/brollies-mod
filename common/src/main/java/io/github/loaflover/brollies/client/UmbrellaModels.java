@@ -2,9 +2,12 @@ package io.github.loaflover.brollies.client;
 
 import io.github.loaflover.brollies.Brollies;
 import io.github.loaflover.brollies.Compat;
+import io.github.loaflover.brollies.Content;
 import io.github.loaflover.brollies.ParasolBlockBase;
 import io.github.loaflover.brollies.ParasolColours;
+import io.github.loaflover.brollies.StringLightsBlock;
 import io.github.loaflover.brollies.UmbrellaItemBase;
+import io.github.loaflover.brollies.UmbrellaKind;
 import io.github.loaflover.brollies.UmbrellaPattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -33,6 +36,9 @@ public final class UmbrellaModels {
         for (DyeColor colour : DyeColor.values()) PATTERN_COLOURS[colour.getId()] = 0xFF000000 | Compat.dyeColour(colour);
     }
 
+    /** The tint index of everything that belongs to a pattern. */
+    public static final int PATTERN_TINT = 2;
+
     private static float pose;
 
     private UmbrellaModels() {}
@@ -40,6 +46,27 @@ public final class UmbrellaModels {
     /** The value of the "brollies:pose" item property. */
     public static float currentPose() {
         return pose;
+    }
+
+    public static boolean glows(ItemStack stack) {
+        return stack.is(Content.UMBRELLAS.get(UmbrellaKind.WOOL)) && UmbrellaPattern.glows(stack);
+    }
+
+    /** The bulbs of string lights: warm unless dyed, and dark when they are off. */
+    public static int bulbTint(BlockState state) {
+        DyeColor colour = state.getValue(StringLightsBlock.COLOR);
+        int rgb = colour == DyeColor.WHITE ? 0xFFDF9A : Compat.dyeColour(colour);
+        return state.getValue(StringLightsBlock.LIT) ? paler(rgb) : 0xFF000000 | (rgb >> 2 & 0x3F3F3F) + 0x101010;
+    }
+
+    /** Part of the way to white, because light looks paler than paint. */
+    private static int paler(int rgb) {
+        int out = 0xFF000000;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            int part = rgb >> shift & 0xFF;
+            out |= part + (255 - part) * 2 / 5 << shift;
+        }
+        return out;
     }
 
     /** The value of the "brollies:pattern" item property. */
@@ -78,7 +105,10 @@ public final class UmbrellaModels {
 
     /** The cloth (tint 0) takes the dye colour, and the pattern on it (tint 2) its own. */
     public static int tint(ItemStack stack, int index) {
-        if (index == 2) return PATTERN_COLOURS[UmbrellaPattern.colourOf(stack).getId()];
+        if (index == PATTERN_TINT) {
+            int colour = PATTERN_COLOURS[UmbrellaPattern.colourOf(stack).getId()];
+            return UmbrellaPattern.glows(stack) ? paler(colour) : colour;
+        }
         return index == 0 ? 0xFF000000 | Compat.colour(stack) : -1;
     }
 }

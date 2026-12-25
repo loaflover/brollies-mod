@@ -37,5 +37,21 @@
   "pattern.brollies.rim": "%s rim",
   "pattern.brollies.creeper": "%s creeper face",
   "pattern.brollies.flowers": "%s flowers",
-  "pattern.brollies.stars": "%s stars"
+  "pattern.brollies.stars": "%s stars",
+  "block.brollies.string_lights": "String Lights",
+  "block.brollies.clothesline": "Clothesline",
+  "block.brollies.parasol_banner": "Parasol Banner",
+  "tooltip.brollies.string_lights": "Right-click a wall, fence or parasol to hang them straight across to the other side, up to 16 blocks",
+  "tooltip.brollies.string_lights.more": "Click for on and off, use redstone, or use a dye to change the bulbs",
+  "tooltip.brollies.clothesline": "Right-click a wall, fence or parasol to hang it straight across to the other side, up to 16 blocks",
+  "tooltip.brollies.clothesline.more": "Then right-click it with leather armor",
+  "message.brollies.no_end": "Nothing to tie the other end to within 16 blocks",
+  "message.brollies.too_few": "You need %s of these to reach the other side",
+  "message.brollies.blocked": "There is no room for that here",
+  "message.brollies.only_leather": "Only leather armor can hang here",
+  "pattern.brollies.hearts": "%s hearts",
+  "pattern.brollies.moon": "%s moon",
+  "pattern.brollies.fish": "%s fish",
+  "pattern.brollies.lightning": "%s lightning",
+  "pattern.brollies.glows": "Glows in the dark"
 }

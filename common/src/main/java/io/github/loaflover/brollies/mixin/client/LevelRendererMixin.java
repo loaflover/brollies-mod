@@ -1,7 +1,9 @@
 package io.github.loaflover.brollies.mixin.client;
 
 import io.github.loaflover.brollies.Shelter;
+import io.github.loaflover.brollies.client.Drips;
 import io.github.loaflover.brollies.client.RainCover;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -14,8 +16,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Stops drawn rain at canopies. This is only for looks, so it steps aside (low priority,
@@ -23,6 +28,13 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(value = LevelRenderer.class, priority = 900)
 abstract class LevelRendererMixin {
+    @Shadow private ClientLevel level;
+
+    @Inject(method = "tickRain", at = @At("HEAD"), require = 0)
+    private void brollies$drip(Camera camera, CallbackInfo info) {
+        if (level != null) Drips.tick(level, camera.getPosition());
+    }
+
     @Redirect(method = "renderSnowAndRain", require = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/Level;getHeight(Lnet/minecraft/world/level/levelgen/Heightmap$Types;II)I"))
     private int brollies$rainStopsAtCanopy(Level level, Heightmap.Types type, int x, int z) {

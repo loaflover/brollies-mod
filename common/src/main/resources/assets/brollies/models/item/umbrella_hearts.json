@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "brollies:item/umbrella_canopy",
+    "layer1": "brollies:item/umbrella_handle",
+    "layer2": "brollies:item/pattern_hearts_icon"
+  }
+}

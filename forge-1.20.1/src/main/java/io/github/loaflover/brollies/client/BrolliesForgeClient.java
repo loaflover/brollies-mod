@@ -40,6 +40,7 @@ public final class BrolliesForgeClient {
     @SubscribeEvent
     static void blockColours(RegisterColorHandlersEvent.Block event) {
         event.register((state, level, pos, index) -> UmbrellaModels.parasolTint(state), Content.parasol, Content.awning);
+        event.register((state, level, pos, index) -> index == 0 ? UmbrellaModels.bulbTint(state) : -1, Content.lights);
     }
 
     @SubscribeEvent

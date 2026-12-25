@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "brollies:block/parasol_banner"
+    },
+    "facing=west": {
+      "model": "brollies:block/parasol_banner",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "brollies:block/parasol_banner",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "brollies:block/parasol_banner",
+      "y": 270
+    }
+  }
+}

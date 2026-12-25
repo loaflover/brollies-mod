@@ -13,7 +13,9 @@ Umbrellas that really keep the rain and sun off.
 | Patio Parasol | 3 wool, 2 wooden fences | Shelters the 3x3 area under it. Two blocks tall; right-click it with a stick to make it taller, up to four. Right-click to open or close it. Takes the colour of its middle wool, and can be dyed in place. |
 | Red or Brown Mushroom Parasol | 3 red or brown mushroom blocks, mushroom stem, mycelium | A giant mushroom that works like the parasol. Land on top and you bounce, with no fall damage. Cannot be dyed. |
 | Crimson or Warped Mushroom Parasol | 2 nether wart or warped wart blocks, shroomlight, crimson or warped stem, mycelium | The same giant mushroom from the Nether. It glows and does not burn, but you do not bounce on it. |
-| Awning (makes 2) | 3 wool, 2 sticks | A striped cloth roof for a wall. Shelters its own space and the one in front. Put several side by side and they open and close as one, by hand or with redstone. Takes the colour of its middle wool, and each piece can be dyed. |
+| Awning (makes 2) | 3 wool, 2 sticks | A striped cloth roof for a wall. Shelters its own space and the one in front. Put several side by side, also around the corners of a building, and they open and close as one, by hand or with redstone. Takes the colour of its middle wool, and each piece can be dyed. |
+| String Lights (makes 8) | 3 string, 2 glass, glowstone dust | Right-click a wall, fence or parasol, and they hang straight across to the other side, up to 16 blocks. One item per block. Right-click for on and off, or use redstone. A dye changes the three bulbs of one block. |
+| Clothesline (makes 8) | 3 string, 2 sticks | Hung up the same way. Right-click it with leather armor to hang that on it, one piece per block, and with an empty hand to take it off. |
 | Wind Chimes | 3 copper ingots, 3 string, stick | Hang them from a ceiling, a wall or a parasol pole. They ring now and then, more in rain and wildly in a thunderstorm. |
 | Umbrella Stand | 7 bricks | Holds four umbrellas. Right-click with one to put it in, or with anything else to take the last one out. |
 | Rain Sensor | 3 glass, 3 copper ingots, 3 wooden slabs | Like a daylight detector, but for rain: gives a redstone signal while rain falls on it. Right-click to reverse it. |
@@ -22,6 +24,8 @@ Umbrellas that really keep the rain and sun off.
 keeps the space below it dry, and a little on each side. Take it down again with an empty hand.
 
 **Light up any parasol:** right-click it with a lantern or a soul lantern. Sneak and right-click with an empty hand to take it back.
+
+**Hang a banner on any parasol:** right-click it with a banner, once for each side you want one on. Take it off with an empty hand.
 
 **Put a pattern on the wool umbrella:** craft it together with any dye and one of these. The dye is the colour of the pattern.
 
@@ -33,6 +37,9 @@ keeps the space below it dry, and a little on each side. Take it down again with
 | Creeper face | gunpowder |
 | Flowers | any small flower |
 | Stars | glowstone dust |
+
+Add a glow ink sac to an umbrella with a pattern, and the pattern glows in the dark.
+Hearts, a moon, a fish and lightning cannot be made. About one in four wandering traders sells an umbrella with one of these, for 8 to 14 emeralds.
 
 Villagers and wandering traders put up umbrellas when it rains on them.
 
@@ -53,7 +60,7 @@ Kill one yourself and there is about a one in four chance that it drops.
   ingots, phantom membranes or the matching mushrooms.
 - Dyes mix the same way as on leather armour, and so does wool of different colours. White wool gives the plain
   umbrella. Wash the colour out in a cauldron to start again.
-- An umbrella has one pattern at a time, and a new one replaces it. A cauldron washes off the pattern first, then the colour.
+- An umbrella has one pattern at a time, and a new one replaces it. A cauldron washes off the pattern and its glow first, then the colour.
 - Hanging umbrellas do not wear out. If the block or string above goes, the umbrella drops.
 - Under an umbrella, a parasol or an awning, rain sounds muffled and drops tap on the cloth.
 - A lightning rod nearby still takes the strike before a copper umbrella does.
@@ -64,6 +71,9 @@ Kill one yourself and there is about a one in four chance that it drops.
   right next to the parasol makes it open and close over and over.
 - White wool makes the classic red and white parasol. For white stripes, use white dye on it.
 - The same works for awnings: power any piece and the whole row opens.
+- To take awnings around a corner, put them on both walls first. Then put one more in the gap, by clicking the side of the last one.
+  This works for corners that stick out, not for ones that go in.
+- String lights with redstone are on while there is power. Take one piece out of a line and all of it comes down, with everything on it.
 - A closed parasol or awning shelters nobody.
 - A comparator reads 0, 4, 8, 12 or 15 from a stand with none to four umbrellas.
 
@@ -80,6 +90,9 @@ Kill one yourself and there is about a one in four chance that it drops.
 | `campfire_lift` | the server | rising on campfire smoke with a phantom umbrella |
 | `monsters` | the server | zombies and skeletons that spawn with umbrellas |
 | `chimes` | each player | wind chimes ringing by themselves |
+| `drips` | each player | drops falling from the edges of umbrellas, parasols and awnings |
+
+One more setting is off until you set it to `true`: `any_armor`, on the server, lets clotheslines hold all armor and not just leather.
 
 ## Install
 

@@ -1,14 +1,16 @@
 package io.github.loaflover.brollies;
 
-import net.minecraft.core.BlockPos;
 import java.util.function.UnaryOperator;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +32,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -75,6 +78,11 @@ public abstract class ParasolBlockBase extends Block implements Canopy {
     @Override
     public boolean covers(BlockState state, int dx, int dz) {
         return isTop(state) && state.getValue(OPEN);
+    }
+
+    @Override
+    public Vec3 edge(BlockState state, RandomSource random) {
+        return covers(state, 0, 0) ? Canopy.around(random, 1.51, takesDye() ? 0.8 : 0.45) : null;
     }
 
     /** Whether it has coloured stripes. Asked while the block is still being made, so it may not depend on fields. */
@@ -136,7 +144,7 @@ public abstract class ParasolBlockBase extends Block implements Canopy {
     }
 
     /** The bottom or the top of the parasol this block belongs to, or null while it is being built or removed. */
-    private static BlockPos end(BlockGetter level, BlockPos pos, boolean top) {
+    static BlockPos end(BlockGetter level, BlockPos pos, boolean top) {
         BlockState state = level.getBlockState(pos);
         for (int i = 0; i < MAX_HEIGHT && state.getBlock() instanceof ParasolBlockBase; i++) {
             if (top ? isTop(state) : isBase(state)) return pos;
@@ -152,7 +160,7 @@ public abstract class ParasolBlockBase extends Block implements Canopy {
 
     /** Things that do something to a parasol. When they cannot, they should not close it by surprise either. */
     protected static boolean isTool(ItemStack held) {
-        return held.is(Items.STICK) || held.getItem() instanceof DyeItem || Lamp.of(held) != Lamp.NONE || held.is(Content.chimesItem);
+        return held.is(Items.STICK) || held.getItem() instanceof DyeItem || Lamp.of(held) != Lamp.NONE || held.is(Content.chimesItem) || held.getItem() instanceof LineItem;
     }
 
     /** A stick makes it taller, a dye paints the stripes, a lantern gets hung up. Passes for anything else. */
@@ -162,6 +170,11 @@ public abstract class ParasolBlockBase extends Block implements Canopy {
         BlockPos top = end(level, pos, true);
         if (base == null || top == null) return InteractionResult.PASS;
         if (held.is(Items.STICK)) return extend(level, base, top, player, held);
+        if (held.getItem() instanceof BannerItem) {
+            ParasolBannerBlock.hang(level, top, player, held);
+            // Also when there is no room, or the game would try to stick the banner to the canopy in its own way.
+            return InteractionResult.CONSUME;
+        }
         if (Lamp.of(held) != Lamp.NONE) return hang(level, top, player, held);
         if (held.isEmpty() && player.isSecondaryUseActive()) return takeLamp(level, top, player, hand);
         if (!(held.getItem() instanceof DyeItem dye) || !((ParasolBlockBase) level.getBlockState(base).getBlock()).takesDye()

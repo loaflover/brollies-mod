@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -79,9 +81,13 @@ public class HangingUmbrellaBlock extends StandBlock implements Canopy {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** An empty hand takes it down. */
     @Override
     protected InteractionResult interact(Level level, BlockPos pos, Player player, InteractionHand hand) {
+        return takeDown(level, pos, player, hand);
+    }
+
+    /** An empty hand takes down what hangs here, and the block that held it goes too. */
+    static InteractionResult takeDown(Level level, BlockPos pos, Player player, InteractionHand hand) {
         if (!player.getItemInHand(hand).isEmpty() || !player.mayBuild()) return InteractionResult.PASS;
         if (!(level.getBlockEntity(pos) instanceof StandBlockEntityBase stored) || stored.umbrellas().isEmpty()) return InteractionResult.PASS;
         if (!level.isClientSide) {
@@ -94,8 +100,17 @@ public class HangingUmbrellaBlock extends StandBlock implements Canopy {
 
     @Override
     protected ItemStack picked(BlockGetter level, BlockPos pos) {
+        return stored(level, pos);
+    }
+
+    static ItemStack stored(BlockGetter level, BlockPos pos) {
         return level.getBlockEntity(pos) instanceof StandBlockEntityBase stored && !stored.umbrellas().isEmpty()
                 ? stored.umbrellas().get(0).copy() : ItemStack.EMPTY;
+    }
+
+    @Override
+    public Vec3 edge(BlockState state, RandomSource random) {
+        return Canopy.around(random, 0.85, 0.3);
     }
 
     @Override

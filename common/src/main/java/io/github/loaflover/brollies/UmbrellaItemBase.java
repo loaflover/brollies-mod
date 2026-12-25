@@ -21,6 +21,7 @@ public abstract class UmbrellaItemBase extends Item {
     protected void addTooltip(ItemStack stack, Consumer<Component> lines) {
         Component pattern = UmbrellaPattern.describe(stack);
         if (pattern != null) lines.accept(pattern.copy().withStyle(ChatFormatting.GRAY));
+        if (UmbrellaPattern.glows(stack)) lines.accept(Component.translatable("pattern.brollies.glows").withStyle(ChatFormatting.AQUA));
         lines.accept(Component.translatable("tooltip.brollies.shelter").withStyle(ChatFormatting.GRAY));
         switch (kind) {
             case WOOL -> lines.accept(Component.translatable("tooltip.brollies.umbrella").withStyle(ChatFormatting.GRAY));

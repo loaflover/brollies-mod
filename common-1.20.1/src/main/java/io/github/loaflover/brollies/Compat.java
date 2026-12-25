@@ -12,6 +12,8 @@ import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 
 /** The few calls that differ between game versions. This is the 1.20.1 copy. */
@@ -61,6 +63,11 @@ public final class Compat {
 
     public static void damageHeld(LivingEntity holder, InteractionHand hand) {
         holder.getItemInHand(hand).hurtAndBreak(1, holder, e -> e.broadcastBreakEvent(hand));
+    }
+
+    /** Something the wandering trader sells once. */
+    public static MerchantOffer sold(ItemStack goods, int emeralds) {
+        return new MerchantOffer(new ItemStack(Items.EMERALD, emeralds), goods, 1, 5, 0.05F);
     }
 
     /** Data of our own on an item. For reading only. */

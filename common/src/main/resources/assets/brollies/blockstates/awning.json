@@ -1,33 +1,63 @@
 {
   "variants": {
-    "facing=south,open=true": {
+    "corner=false,facing=south,open=true": {
       "model": "brollies:block/awning_open"
     },
-    "facing=south,open=false": {
+    "corner=true,facing=south,open=true": {
+      "model": "brollies:block/awning_corner_open"
+    },
+    "corner=false,facing=south,open=false": {
       "model": "brollies:block/awning_closed"
     },
-    "facing=west,open=true": {
+    "corner=true,facing=south,open=false": {
+      "model": "brollies:block/awning_corner_closed"
+    },
+    "corner=false,facing=west,open=true": {
       "model": "brollies:block/awning_open",
       "y": 90
     },
-    "facing=west,open=false": {
+    "corner=true,facing=west,open=true": {
+      "model": "brollies:block/awning_corner_open",
+      "y": 90
+    },
+    "corner=false,facing=west,open=false": {
       "model": "brollies:block/awning_closed",
       "y": 90
     },
-    "facing=north,open=true": {
+    "corner=true,facing=west,open=false": {
+      "model": "brollies:block/awning_corner_closed",
+      "y": 90
+    },
+    "corner=false,facing=north,open=true": {
       "model": "brollies:block/awning_open",
       "y": 180
     },
-    "facing=north,open=false": {
+    "corner=true,facing=north,open=true": {
+      "model": "brollies:block/awning_corner_open",
+      "y": 180
+    },
+    "corner=false,facing=north,open=false": {
       "model": "brollies:block/awning_closed",
       "y": 180
     },
-    "facing=east,open=true": {
+    "corner=true,facing=north,open=false": {
+      "model": "brollies:block/awning_corner_closed",
+      "y": 180
+    },
+    "corner=false,facing=east,open=true": {
       "model": "brollies:block/awning_open",
       "y": 270
     },
-    "facing=east,open=false": {
+    "corner=true,facing=east,open=true": {
+      "model": "brollies:block/awning_corner_open",
+      "y": 270
+    },
+    "corner=false,facing=east,open=false": {
       "model": "brollies:block/awning_closed",
+      "y": 270
+    },
+    "corner=true,facing=east,open=false": {
+      "model": "brollies:block/awning_corner_closed",
       "y": 270
     }
   }

@@ -1,12 +1,15 @@
 package io.github.loaflover.brollies;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -31,22 +34,26 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Striped cloth on a wall, sloping down over its own block and the one in front.
- * Awnings side by side on the same wall open and close as one.
+ * Awnings side by side on the same wall open and close as one. Past the end of a row, one becomes a corner
+ * that leads to the next wall of the building.
  */
 public class AwningBlock extends UsableBlock implements Canopy {
     /** Away from the wall. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
+    /** A corner slopes down in two directions: the one it faces, and the next one clockwise. It holds on to its neighbours. */
+    public static final BooleanProperty CORNER = BooleanProperty.create("corner");
     private static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     private static final EnumProperty<DyeColor> COLOR = ParasolBlockBase.COLOR;
-    /** How far a row is followed in each direction. */
-    private static final int ROW = 32;
+    /** The most pieces that work together. Enough to go all the way round a house. */
+    private static final int ROW = 128;
 
     // Steps from the wall outwards: near, far, bottom and top. The first two are inside the block itself.
     private static final double[][] STEPS = {{0, 8, 11, 15.5}, {8, 16, 8, 12.5}, {16, 24, 4.5, 9}, {24, 30, 1.5, 6}};
@@ -54,36 +61,69 @@ public class AwningBlock extends UsableBlock implements Canopy {
     public AwningBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.8F).sound(SoundType.WOOL)
                 .noOcclusion().pushReaction(PushReaction.DESTROY).ignitedByLava());
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.SOUTH).setValue(OPEN, true)
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.SOUTH).setValue(OPEN, true).setValue(CORNER, false)
                 .setValue(POWERED, false).setValue(COLOR, DyeColor.RED));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, OPEN, POWERED, COLOR);
+        builder.add(FACING, OPEN, CORNER, POWERED, COLOR);
+    }
+
+    private static Direction second(BlockState state) {
+        return state.getValue(FACING).getClockWise();
     }
 
     @Override
     public boolean covers(BlockState state, int dx, int dz) {
+        if (!state.getValue(OPEN)) return false;
         Direction out = state.getValue(FACING);
-        return state.getValue(OPEN) && (dx == 0 && dz == 0 || dx == out.getStepX() && dz == out.getStepZ());
+        if (!state.getValue(CORNER)) return dx == 0 && dz == 0 || dx == out.getStepX() && dz == out.getStepZ();
+        Direction other = second(state);
+        int east = out.getStepX() + other.getStepX();
+        int south = out.getStepZ() + other.getStepZ();
+        return (dx == 0 || dx == east) && (dz == 0 || dz == south);
     }
 
-    /** A box as wide as the block, measured from the wall it hangs on. */
-    private static VoxelShape strip(Direction out, double near, double far, double bottom, double top) {
-        return switch (out) {
-            case NORTH -> Block.box(0, bottom, 16 - far, 16, top, 16 - near);
-            case WEST -> Block.box(16 - far, bottom, 0, 16 - near, top, 16);
-            case EAST -> Block.box(near, bottom, 0, far, top, 16);
-            default -> Block.box(0, bottom, near, 16, top, far);
-        };
+    @Override
+    public Vec3 edge(BlockState state, RandomSource random) {
+        if (!state.getValue(OPEN)) return null;
+        Direction out = state.getValue(FACING);
+        double far = 1.86;
+        double along = random.nextDouble();
+        Direction side = second(state);
+        if (state.getValue(CORNER)) {
+            along *= far;
+            if (random.nextBoolean()) {
+                side = out;
+                out = second(state);
+            }
+        }
+        return new Vec3(0.5, 0.12, 0.5).add(Vec3.atLowerCornerOf(out.getNormal()).scale(far - 0.5)).add(Vec3.atLowerCornerOf(side.getNormal()).scale(along - 0.5));
+    }
+
+    /** A box measured from the wall outwards (near to far) and sideways, in the direction of the second facing. */
+    private static VoxelShape part(Direction out, double near, double far, double from, double to, double bottom, double top) {
+        Direction side = out.getClockWise();
+        boolean alongX = out.getAxis() == Direction.Axis.X;
+        double o0 = flip(out, near, far), o1 = o0 + far - near, s0 = flip(side, from, to), s1 = s0 + to - from;
+        return alongX ? Block.box(o0, bottom, s0, o1, top, s1) : Block.box(s0, bottom, o0, s1, top, o1);
+    }
+
+    private static double flip(Direction way, double low, double high) {
+        return way.getAxisDirection() == Direction.AxisDirection.POSITIVE ? low : 16 - high;
     }
 
     private static VoxelShape shape(BlockState state, int steps) {
         Direction out = state.getValue(FACING);
-        if (!state.getValue(OPEN)) return strip(out, 0, 5, 10.5, 15.5);
+        boolean corner = state.getValue(CORNER);
+        if (!state.getValue(OPEN)) return part(out, 0, 5, 0, corner ? 5 : 16, 10.5, 15.5);
         VoxelShape all = Shapes.empty();
-        for (int i = 0; i < steps; i++) all = Shapes.or(all, strip(out, STEPS[i][0], STEPS[i][1], STEPS[i][2], STEPS[i][3]));
+        for (int i = 0; i < steps; i++) {
+            double near = STEPS[i][0], far = STEPS[i][1], bottom = STEPS[i][2], top = STEPS[i][3];
+            all = Shapes.or(all, part(out, near, far, 0, corner ? far : 16, bottom, top));
+            if (corner && near > 0) all = Shapes.or(all, part(out, 0, near, near, far, bottom, top));
+        }
         return all;
     }
 
@@ -107,17 +147,30 @@ public class AwningBlock extends UsableBlock implements Canopy {
             if (out.getAxis().isVertical()) continue;
             BlockState state = defaultBlockState().setValue(FACING, out);
             if (!canSurvive(state, level, pos)) continue;
-            for (Direction side : new Direction[]{out.getClockWise(), out.getCounterClockWise()}) {
-                BlockState next = level.getBlockState(pos.relative(side));
-                if (joins(state, next)) return state.setValue(OPEN, next.getValue(OPEN)).setValue(POWERED, next.getValue(POWERED));
-            }
+            BlockState next = neighbour(state, level, pos);
+            if (next != null) return state.setValue(OPEN, next.getValue(OPEN)).setValue(POWERED, next.getValue(POWERED));
             return state.setValue(POWERED, level.hasNeighborSignal(pos));
+        }
+        for (Direction out : Direction.Plane.HORIZONTAL) { // no wall here, but maybe the end of a row
+            BlockState corner = defaultBlockState().setValue(FACING, out).setValue(CORNER, true);
+            BlockState next = neighbour(corner, level, pos);
+            if (next != null) return corner.setValue(OPEN, next.getValue(OPEN)).setValue(POWERED, next.getValue(POWERED));
+        }
+        return null;
+    }
+
+    /** One of the awnings that this one continues, or null. */
+    private static BlockState neighbour(BlockState state, LevelReader level, BlockPos pos) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockState next = level.getBlockState(pos.relative(side));
+            if (joins(state, side, next)) return next;
         }
         return null;
     }
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        if (state.getValue(CORNER)) return neighbour(state, level, pos) != null;
         Direction out = state.getValue(FACING);
         BlockPos wall = pos.relative(out.getOpposite());
         return level.getBlockState(wall).isFaceSturdy(level, wall, out);
@@ -125,20 +178,33 @@ public class AwningBlock extends UsableBlock implements Canopy {
 
     @Override
     public BlockState updateShape(BlockState state, Direction side, BlockState neighbour, LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
-        return side == state.getValue(FACING).getOpposite() && !canSurvive(state, level, pos) ? Blocks.AIR.defaultBlockState() : state;
+        return (state.getValue(CORNER) || side == state.getValue(FACING).getOpposite()) && !canSurvive(state, level, pos) ? Blocks.AIR.defaultBlockState() : state;
     }
 
-    private static boolean joins(BlockState one, BlockState other) {
-        return other.is(one.getBlock()) && other.getValue(FACING) == one.getValue(FACING);
+    /** Which way the cloth slopes at this side of the piece, or null when it does not go on there. */
+    private static Direction slopeAt(BlockState state, Direction side) {
+        Direction out = state.getValue(FACING);
+        if (!state.getValue(CORNER)) return side.getAxis() == out.getClockWise().getAxis() ? out : null;
+        return side == out.getOpposite() ? second(state) : side == second(state).getOpposite() ? out : null;
     }
 
-    /** This awning and all that hang beside it on the same wall without a gap. */
+    private static boolean joins(BlockState one, Direction side, BlockState other) {
+        if (!other.is(one.getBlock())) return false;
+        Direction slope = slopeAt(one, side);
+        return slope != null && slope == slopeAt(other, side.getOpposite());
+    }
+
+    /** This awning and all that hang beside it without a gap, also round corners. */
     private static List<BlockPos> row(Level level, BlockPos pos, BlockState state) {
         List<BlockPos> out = new ArrayList<>(List.of(pos));
-        Direction facing = state.getValue(FACING);
-        for (Direction side : new Direction[]{facing.getClockWise(), facing.getCounterClockWise()}) {
-            BlockPos p = pos.relative(side);
-            for (int i = 0; i < ROW && joins(state, level.getBlockState(p)); i++, p = p.relative(side)) out.add(p);
+        Set<BlockPos> seen = new HashSet<>(out);
+        for (int i = 0; i < out.size() && out.size() < ROW; i++) {
+            BlockPos here = out.get(i);
+            BlockState piece = level.getBlockState(here);
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos next = here.relative(side);
+                if (joins(piece, side, level.getBlockState(next)) && seen.add(next)) out.add(next);
+            }
         }
         return out;
     }
@@ -166,7 +232,7 @@ public class AwningBlock extends UsableBlock implements Canopy {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         // Someone is building a row, or hanging something below it.
-        if (held.is(asItem()) || held.is(Content.chimesItem) || held.getItem() instanceof UmbrellaItemBase) return InteractionResult.PASS;
+        if (held.is(asItem()) || held.is(Content.chimesItem) || held.getItem() instanceof LineItem || held.getItem() instanceof UmbrellaItemBase) return InteractionResult.PASS;
         if (!level.isClientSide) {
             boolean open = !state.getValue(OPEN);
             changeRow(level, row(level, pos, state), s -> s.setValue(OPEN, open));
@@ -200,6 +266,7 @@ public class AwningBlock extends UsableBlock implements Canopy {
 
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
-        return rotate(state, mirror.getRotation(state.getValue(FACING)));
+        // Seen in a mirror, a corner's two directions change places.
+        return state.setValue(FACING, mirror.mirror(state.getValue(CORNER) ? second(state) : state.getValue(FACING)));
     }
 }

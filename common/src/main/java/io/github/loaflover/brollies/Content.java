@@ -1,11 +1,13 @@
 package io.github.loaflover.brollies;
 
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -21,11 +23,16 @@ public final class Content {
     public static Block awning;
     public static Block chimes;
     public static Block hanging;
+    public static Block lights;
+    public static Block clothesline;
+    public static Block parasolBanner;
     public static Block stand;
     public static Block sensor;
     public static Item parasolItem;
     public static Item awningItem;
     public static Item chimesItem;
+    public static Item lightsItem;
+    public static Item clotheslineItem;
     public static Item sensorItem;
     public static Item standItem;
     public static final Map<UmbrellaKind, Item> UMBRELLAS = new EnumMap<>(UmbrellaKind.class);
@@ -43,6 +50,9 @@ public final class Content {
         out.accept(Brollies.id("awning"), awning = new AwningBlock());
         out.accept(Brollies.id("hanging_umbrella"), hanging = new HangingUmbrellaBlock());
         out.accept(Brollies.id("wind_chimes"), chimes = new WindChimesBlock());
+        out.accept(Brollies.id("string_lights"), lights = new StringLightsBlock());
+        out.accept(Brollies.id("clothesline"), clothesline = new ClotheslineBlock());
+        out.accept(Brollies.id("parasol_banner"), parasolBanner = new ParasolBannerBlock());
         out.accept(Brollies.id("umbrella_stand"), stand = new StandBlock());
         out.accept(Brollies.id("rain_sensor"), sensor = new RainSensorBlock());
     }
@@ -57,13 +67,15 @@ public final class Content {
         MUSHROOM_PARASOLS.forEach((id, block) -> out.accept(Brollies.id(id), new DescribedBlockItem(block, isBouncy(block) ? "tooltip.brollies.mushroom_parasol" : "tooltip.brollies.nether_parasol")));
         out.accept(Brollies.id("awning"), awningItem = new DescribedBlockItem(awning, "tooltip.brollies.awning"));
         out.accept(Brollies.id("wind_chimes"), chimesItem = new DescribedBlockItem(chimes, "tooltip.brollies.wind_chimes"));
+        out.accept(Brollies.id("string_lights"), lightsItem = new LineItem(lights, "tooltip.brollies.string_lights"));
+        out.accept(Brollies.id("clothesline"), clotheslineItem = new LineItem(clothesline, "tooltip.brollies.clothesline"));
         out.accept(Brollies.id("umbrella_stand"), standItem = new DescribedBlockItem(stand, "tooltip.brollies.umbrella_stand"));
         out.accept(Brollies.id("rain_sensor"), sensorItem = new DescribedBlockItem(sensor, "tooltip.brollies.rain_sensor"));
     }
 
     public static void blockEntities(BiConsumer<ResourceLocation, BlockEntityType<?>> out) {
         out.accept(Brollies.id("umbrella_stand"),
-                standEntity = BlockEntityType.Builder.of(StandBlockEntity::new, stand, hanging).build(null));
+                standEntity = BlockEntityType.Builder.of(StandBlockEntity::new, stand, hanging, clothesline, parasolBanner).build(null));
     }
 
     public static CreativeModeTab tab(CreativeModeTab.Builder builder) {
@@ -78,6 +90,10 @@ public final class Content {
                     output.accept(UmbrellaPattern.CREEPER.on(Compat.dyed(DyeColor.LIME), DyeColor.BLACK));
                     output.accept(UmbrellaPattern.FLOWERS.on(Compat.dyed(DyeColor.GREEN), DyeColor.PINK));
                     output.accept(UmbrellaPattern.STARS.on(Compat.dyed(DyeColor.PURPLE), DyeColor.YELLOW));
+                    output.accept(UmbrellaPattern.HEARTS.on(Compat.dyed(DyeColor.PINK), DyeColor.RED));
+                    output.accept(UmbrellaPattern.MOON.on(Compat.dyed(DyeColor.BLACK), DyeColor.WHITE));
+                    output.accept(UmbrellaPattern.FISH.on(Compat.dyed(DyeColor.CYAN), DyeColor.ORANGE));
+                    output.accept(UmbrellaPattern.glowing(UmbrellaPattern.LIGHTNING.on(Compat.dyed(DyeColor.GRAY), DyeColor.YELLOW)));
                     output.accept(UMBRELLAS.get(UmbrellaKind.PAPER));
                     output.accept(UMBRELLAS.get(UmbrellaKind.COPPER));
                     output.accept(UMBRELLAS.get(UmbrellaKind.PHANTOM));
@@ -87,6 +103,8 @@ public final class Content {
                     MUSHROOM_PARASOLS.values().forEach(output::accept);
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.coloured(awningItem, colour));
                     output.accept(chimesItem);
+                    output.accept(lightsItem);
+                    output.accept(clotheslineItem);
                     output.accept(standItem);
                     output.accept(sensorItem);
                 }).build();
@@ -99,6 +117,13 @@ public final class Content {
     /** Call once everything is registered. */
     public static void afterRegistration() {
         Compat.washableUmbrella(UMBRELLAS.get(UmbrellaKind.WOOL));
+        // The wandering trader takes one thing from this list of eight, and two of them are ours.
+        VillagerTrades.ItemListing rare = (trader, random) -> Compat.sold(UmbrellaPattern.rare(random), 8 + random.nextInt(7));
+        VillagerTrades.WANDERING_TRADER_TRADES.computeIfPresent(2, (level, listings) -> {
+            VillagerTrades.ItemListing[] more = Arrays.copyOf(listings, listings.length + 2);
+            more[listings.length] = more[listings.length + 1] = rare;
+            return more;
+        });
     }
 
     public static ItemStack stackOf(UmbrellaKind kind) {

@@ -43,6 +43,30 @@
     },
     {
       "predicate": {
+        "brollies:pattern": 0.7
+      },
+      "model": "brollies:item/umbrella_hearts"
+    },
+    {
+      "predicate": {
+        "brollies:pattern": 0.8
+      },
+      "model": "brollies:item/umbrella_moon"
+    },
+    {
+      "predicate": {
+        "brollies:pattern": 0.9
+      },
+      "model": "brollies:item/umbrella_fish"
+    },
+    {
+      "predicate": {
+        "brollies:pattern": 1.0
+      },
+      "model": "brollies:item/umbrella_lightning"
+    },
+    {
+      "predicate": {
         "brollies:pose": 0.5
       },
       "model": "brollies:item/umbrella_open"
@@ -91,6 +115,34 @@
     },
     {
       "predicate": {
+        "brollies:pose": 0.5,
+        "brollies:pattern": 0.7
+      },
+      "model": "brollies:item/umbrella_open_hearts"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.5,
+        "brollies:pattern": 0.8
+      },
+      "model": "brollies:item/umbrella_open_moon"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.5,
+        "brollies:pattern": 0.9
+      },
+      "model": "brollies:item/umbrella_open_fish"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.5,
+        "brollies:pattern": 1.0
+      },
+      "model": "brollies:item/umbrella_open_lightning"
+    },
+    {
+      "predicate": {
         "brollies:pose": 1.0
       },
       "model": "brollies:item/umbrella_closed"
@@ -136,6 +188,34 @@
         "brollies:pattern": 0.6
       },
       "model": "brollies:item/umbrella_closed_stars"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 1.0,
+        "brollies:pattern": 0.7
+      },
+      "model": "brollies:item/umbrella_closed_hearts"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 1.0,
+        "brollies:pattern": 0.8
+      },
+      "model": "brollies:item/umbrella_closed_moon"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 1.0,
+        "brollies:pattern": 0.9
+      },
+      "model": "brollies:item/umbrella_closed_fish"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 1.0,
+        "brollies:pattern": 1.0
+      },
+      "model": "brollies:item/umbrella_closed_lightning"
     }
   ]
 }

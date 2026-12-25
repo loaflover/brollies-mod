@@ -235,6 +235,11 @@ BROWN_STEM = dict(g="dcc4a0", G="b39670", s="e0d2b8", L="f3e9d6", D="ab987a")
 CREEPER = ["........", ".##..##.", ".##..##.", "...##...", "..####..", "..####..", "..#..#..", "........"]
 FLOWER = [".##.", "#..#", "#..#", ".##."]
 STAR = ["..#..", "#####", ".###.", ".#.#."]
+# These stay in the upper part of the cloth, above the bend, so that they keep their shape.
+HEART = ["##.##", "#####", "#####", ".###.", "..#.."]
+MOON = ["..###.", ".##...", "##....", "##....", ".##...", "..###."]
+FISH = [".###..#", "##.####", "#######", ".###..#"]
+BOLT = ["..##", ".##.", "####", ".##.", "##..", "#..."]
 
 
 def patterns():
@@ -251,6 +256,10 @@ def patterns():
         "creeper": stamp(CREEPER, [(4, 7)]),
         "flowers": stamp(FLOWER, [(6, 4), (2, 10), (10, 10)]) | stamp(small, [(7, 14)]),
         "stars": stamp(STAR, [(6, 5), (1, 11), (10, 11)]),
+        "hearts": stamp(HEART, [(5, 5)]) | stamp(["#.#", "###", ".#."], [(2, 12), (11, 12)]),
+        "moon": stamp(MOON, [(5, 4)]) | stamp(["#"], [(9, 7), (12, 13), (3, 13), (7, 13)]),
+        "fish": stamp(FISH, [(4, 6)]) | stamp(["#"], [(5, 5), (3, 12), (12, 13)]),
+        "lightning": stamp(BOLT, [(6, 4)]) | stamp([".#", "##", "#."], [(2, 12), (12, 12)]),
     }
     icon = {
         "stripes": {(x, y) for x, y in every if y in (3, 4, 7)},
@@ -259,6 +268,10 @@ def patterns():
         "creeper": stamp(["##..##", "##..##", "..##..", ".####.", ".#..#."], [(5, 3)]),
         "flowers": stamp(FLOWER, [(6, 2), (2, 5), (10, 5)]),
         "stars": stamp(STAR, [(6, 2), (1, 5), (10, 5)]),
+        "hearts": stamp(["##.##", "#####", "#####", ".###.", "..#.."], [(5, 3)]),
+        "moon": stamp([".###", "##..", "##..", "##..", ".###"], [(6, 3)]) | stamp(["#"], [(11, 4), (3, 6), (12, 7)]),
+        "fish": stamp([".###..#", "##.####", "#######", ".###..#"], [(4, 4)]),
+        "lightning": stamp(["...##", "..##.", ".####", "..##.", ".##.."], [(5, 3)]),
     }
     outline = rgb(CLOTH["o"])
     for shapes, base, ending in ((open_cloth, "item/umbrella_open_cloth", ""), (icon, "item/umbrella_canopy", "_icon")):
@@ -501,6 +514,68 @@ def awning_and_chimes():
     save("block/wind_chimes", img)
 
 
+# ---------------------------------------------------------------- string lights and clothesline
+def lines():
+    wire = dict(k="24302a", K="3a4a40")
+    bulbs = dict(R="ff6b5e", r="c93a32", Y="ffe08a", y="e0a63c", B="7cc4ff", b="3b7fd0", G="9be36a", g="5fa53f")
+    art("item/string_lights", [
+        "k..............k",
+        "kk............kk",
+        ".kk..........kk.",
+        "..kk........kk..",
+        ".KKkk......kkKK.",
+        ".RR.kkk..kkk.GG.",
+        "RRRr.KkkkkK.GGGg",
+        "RRRr.YYKKBB.GGGg",
+        ".Rr.YYYyBBBb.Gg.",
+        "....YYYyBBBb....",
+        ".....Yy..Bb.....",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ], wire, bulbs)
+    rope = dict(t="d9cba6", u="a8976c")
+    tunic = dict(o="4a2a16", d="7a4a2a", m="98603a", l="b67a4e")
+    art("item/clothesline", [
+        "................",
+        "................",
+        "...M........M...",
+        "tutMtututututMtu",
+        "...DooooooooD...",
+        "..ommlo..olmmo..",
+        ".ommmmloolmmmdo.",
+        ".ommmmmmmmmmmdo.",
+        ".oddommmmmmoddo.",
+        "..oo.ommmmdo.oo.",
+        ".....ommmmdo....",
+        ".....ommmmdo....",
+        ".....ommmmdo....",
+        ".....oddddddo...".replace("ddddddo", "dddddo."),
+        "......ooooo.....",
+        "................",
+    ], rope, tunic, WOOD)
+    # Bulb glass in grey at the top left, its socket to the right of that, and the wire in the last rows.
+    img = Image.new("RGBA", (16, 16), rgb(wire["k"]))
+    for y in range(7):
+        for x in range(3):
+            img.putpixel((x, y), rgb(["ffffff", "f4f4f4", "dcdcdc"][x] if 0 < y < 6 else "cfcfcf"))
+    for y in range(2):
+        for x in range(8, 10):
+            img.putpixel((x, y), rgb(wire["K" if x == 8 else "k"]))
+    save("block/string_lights", img)
+    # Rope in the top half and pegs in the bottom half.
+    img = Image.new("RGBA", (16, 16), rgb(WOOD["L"]))
+    for y in range(8):
+        for x in range(16):
+            img.putpixel((x, y), rgb(rope["t" if (x + y) % 3 else "u"]))
+    for y in range(8, 16):
+        for x in range(16):
+            img.putpixel((x, y), rgb(WOOD["M" if y in (9, 13) else "L"]))
+    save("block/clothesline", img)
+
+
 # ---------------------------------------------------------------- blocks
 def blocks():
     # The stripes are grey pictures of their own, laid over the white cloth and tinted by the game.
@@ -668,5 +743,6 @@ if __name__ == "__main__":
     shroombrellas()
     mushroom_parasols()
     awning_and_chimes()
+    lines()
     blocks()
     mod_icon()

@@ -1,0 +1,78 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "brollies:block/clothesline"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "start": "true"
+      },
+      "apply": {
+        "model": "brollies:block/clothesline_start"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "end": "true"
+      },
+      "apply": {
+        "model": "brollies:block/clothesline_end"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "used": "true"
+      },
+      "apply": {
+        "model": "brollies:block/clothesline_pegs"
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "brollies:block/clothesline",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "start": "true"
+      },
+      "apply": {
+        "model": "brollies:block/clothesline_start",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "end": "true"
+      },
+      "apply": {
+        "model": "brollies:block/clothesline_end",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "used": "true"
+      },
+      "apply": {
+        "model": "brollies:block/clothesline_pegs",
+        "y": 90
+      }
+    }
+  ]
+}

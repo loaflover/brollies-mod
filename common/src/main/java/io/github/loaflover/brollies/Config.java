@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Properties;
 
-/** Seven on/off switches in config/brollies.properties. Read once at start-up. */
+/** Nine on/off switches in config/brollies.properties. Read once at start-up. */
 public final class Config {
     public static boolean villagers = true;
     public static boolean lightning = true;
@@ -17,6 +17,8 @@ public final class Config {
     public static boolean campfireLift = true;
     public static boolean monsters = true;
     public static boolean chimes = true;
+    public static boolean drips = true;
+    public static boolean anyArmor = false;
 
     private Config() {}
 
@@ -39,7 +41,9 @@ public final class Config {
         campfireLift = flag(read, "campfire_lift");
         monsters = flag(read, "monsters");
         chimes = flag(read, "chimes");
-        if (read.keySet().containsAll(List.of("villagers", "lightning", "durability", "slow_falling", "campfire_lift", "monsters", "chimes"))) return;
+        drips = flag(read, "drips");
+        anyArmor = flag(read, "any_armor", false);
+        if (read.keySet().containsAll(List.of("villagers", "lightning", "durability", "slow_falling", "campfire_lift", "monsters", "chimes", "drips", "any_armor"))) return;
         try {
             Files.createDirectories(configDir);
             Files.writeString(file, """
@@ -66,17 +70,27 @@ public final class Config {
 
                     # Wind chimes ring by themselves. Each player sets this in their own game.
                     chimes=%s
-                    """.formatted(villagers, lightning, durability, slowFalling, campfireLift, monsters, chimes));
+
+                    # Rain drips from the edges of umbrellas, parasols and awnings. Each player sets this in their own game.
+                    drips=%s
+
+                    # Clotheslines take any armour, not just leather. Off unless you turn it on. Set on the server.
+                    any_armor=%s
+                    """.formatted(villagers, lightning, durability, slowFalling, campfireLift, monsters, chimes, drips, anyArmor));
         } catch (IOException e) {
             Brollies.LOG.warn("Could not write {}", file, e);
         }
     }
 
     private static boolean flag(Properties read, String key) {
-        String value = read.getProperty(key, "true").trim();
+        return flag(read, key, true);
+    }
+
+    private static boolean flag(Properties read, String key, boolean normal) {
+        String value = read.getProperty(key, String.valueOf(normal)).trim();
         if (value.equalsIgnoreCase("true")) return true;
         if (value.equalsIgnoreCase("false")) return false;
-        Brollies.LOG.warn("Setting '{}' should be true or false, not '{}'. Using true.", key, value);
-        return true;
+        Brollies.LOG.warn("Setting '{}' should be true or false, not '{}'. Using {}.", key, value, normal);
+        return normal;
     }
 }

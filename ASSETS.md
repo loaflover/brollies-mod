@@ -31,6 +31,7 @@ Folder: `assets/brollies/textures/item/`
 | `awning.png` | Awning icon without its stripes | |
 | `awning_stripes.png` | The stripes and outline of the icon | Draw in grey: the game colours it. Leave no pixel filled in both pictures |
 | `wind_chimes.png` | Wind chimes icon | |
+| `string_lights.png`, `clothesline.png` | String lights and clothesline icons | |
 | `pattern_stripes_icon.png` and the other `pattern_..._icon.png` | Patterns on the wool umbrella icon | **Use only greys**, and stay inside the shape of `umbrella_canopy.png` |
 | `umbrella_handle.png` | Handle and tip of the wool umbrella icon | Drawn on top of the canopy below |
 | `umbrella_canopy.png` | Cloth of the wool umbrella icon | **Use only greys.** The game adds the dye colour |
@@ -50,6 +51,8 @@ Folder: `assets/brollies/textures/block/`
 | `patio_parasol_fringe.png` | Fringe around the rim | Only the top 3 rows show |
 | `patio_parasol_cloth_stripes.png`, `_corner_stripes.png`, `_fringe_stripes.png` | The coloured stripes, laid over the three pictures above | Draw in grey: the game colours them |
 | `wind_chimes.png` | Wind chimes | Top left: the tubes. Top right: the string. Bottom half: the wood |
+| `string_lights.png` | String lights | Top left: the glass of a bulb, **only greys**. The 2x2 to its right: the socket. The bottom rows: the wire |
+| `clothesline.png` | Clothesline | Top half: the rope. Bottom half: the pegs |
 | `rain_sensor_top.png`, `rain_sensor_wet_top.png` | Rain sensor from above, dry and wet | |
 | `rain_sensor_inverted_top.png`, `rain_sensor_inverted_wet_top.png` | The same when reversed | |
 | `rain_sensor_side.png` | Rain sensor from the side | Only the bottom 6 rows show |
@@ -120,6 +123,9 @@ Open these in [Blockbench](https://www.blockbench.net) (free) with *File > Open 
 | `assets/brollies/models/block/red_mushroom_parasol_*.json` and the other three colours | Mushroom parasols, in the same four parts |
 | `assets/brollies/models/block/parasol_lantern_*.json`, `parasol_soul_*.json` | The lantern on a parasol, close to the pole and further out |
 | `assets/brollies/models/block/awning_open.json`, `awning_closed.json` | Awning |
+| `assets/brollies/models/block/awning_corner_open.json`, `awning_corner_closed.json` | Awning corner |
+| `assets/brollies/models/block/string_lights*.json`, `clothesline*.json` | String lights and clothesline. The `_start` and `_end` pieces reach into the wall |
+| `assets/brollies/models/block/parasol_banner.json` | The arm that holds a banner on a parasol |
 | `assets/brollies/models/block/wind_chimes_*.json` | Wind chimes, held from above or from the side |
 | `assets/brollies/models/block/rain_sensor*.json` | Rain sensor |
 
@@ -142,6 +148,9 @@ Brollies has no sound files. It uses the game's own sounds:
 | Nether mushroom parasol placed, broken or walked on | Nether wood |
 | Bouncing on a mushroom parasol | Slime block |
 | Awning or hanging umbrella | Wool |
+| Armor hung on a clothesline or taken off, banner hung on a parasol | Wool |
+| String lights or clothesline hung up | Lead tied to a fence |
+| String lights switched | Lever |
 | Lantern hung up or taken down | Lantern |
 | Wind chimes ringing | The chime note of a note block |
 | Stand placed, broken or walked on | Stone |

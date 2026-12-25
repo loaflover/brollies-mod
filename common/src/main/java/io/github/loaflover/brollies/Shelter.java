@@ -51,6 +51,10 @@ public final class Shelter {
         return null;
     }
 
+    public static boolean holdsAny(LivingEntity entity) {
+        return handWithAny(entity) != null;
+    }
+
     private static InteractionHand handWithAny(LivingEntity entity) {
         if (isUmbrella(entity, InteractionHand.MAIN_HAND)) return InteractionHand.MAIN_HAND;
         if (isUmbrella(entity, InteractionHand.OFF_HAND)) return InteractionHand.OFF_HAND;
