@@ -14,7 +14,11 @@ public abstract class UmbrellaItemBase extends Item {
     public final UmbrellaKind kind;
 
     protected UmbrellaItemBase(UmbrellaKind kind) {
+        //#if old
         super(new Item.Properties().durability(kind.durability));
+        //#else
+        //$ super(kind.repairable(Ids.item(kind.id)).durability(kind.durability));
+        //#endif
         this.kind = kind;
     }
 
@@ -37,10 +41,12 @@ public abstract class UmbrellaItemBase extends Item {
         return HangingUmbrellaBlock.hang(context);
     }
 
+    //#if old
     @Override
     public boolean isValidRepairItem(ItemStack umbrella, ItemStack material) {
         return kind.repairedBy(material) || super.isValidRepairItem(umbrella, material);
     }
+    //#endif
 
     // The next two are loader hooks (Forge/NeoForge and Fabric). They stop the hand
     // from dipping each time the umbrella loses a point of durability in the rain.

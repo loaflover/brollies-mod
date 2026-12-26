@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    " Y ",
+    " S "
+  ],
+  "key": {
+    "M": "minecraft:red_mushroom",
+    "Y": "minecraft:mycelium",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "brollies:red_shroombrella",
+    "count": 1
+  }
+}

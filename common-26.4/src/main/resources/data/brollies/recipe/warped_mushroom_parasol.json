@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BLB",
+    " T ",
+    " Y "
+  ],
+  "key": {
+    "B": "minecraft:warped_wart_block",
+    "L": "minecraft:shroomlight",
+    "T": "minecraft:warped_stem",
+    "Y": "minecraft:mycelium"
+  },
+  "result": {
+    "id": "brollies:warped_mushroom_parasol",
+    "count": 1
+  }
+}

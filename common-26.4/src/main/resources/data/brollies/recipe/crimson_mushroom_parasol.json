@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BLB",
+    " T ",
+    " Y "
+  ],
+  "key": {
+    "B": "minecraft:nether_wart_block",
+    "L": "minecraft:shroomlight",
+    "T": "minecraft:crimson_stem",
+    "Y": "minecraft:mycelium"
+  },
+  "result": {
+    "id": "brollies:crimson_mushroom_parasol",
+    "count": 1
+  }
+}

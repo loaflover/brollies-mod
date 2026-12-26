@@ -1,0 +1,427 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "thirdperson_lefthand",
+          "thirdperson_righthand",
+          "firstperson_lefthand",
+          "firstperson_righthand",
+          "head"
+        ],
+        "model": {
+          "type": "minecraft:select",
+          "property": "brollies:pattern",
+          "cases": [
+            {
+              "when": "stripes",
+              "model": {
+                "type": "brollies:glow_model",
+                "model": "brollies:item/umbrella_open_stripes",
+                "tints": [
+                  {
+                    "type": "brollies:cloth"
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "brollies:pattern"
+                  }
+                ]
+              }
+            },
+            {
+              "when": "dots",
+              "model": {
+                "type": "brollies:glow_model",
+                "model": "brollies:item/umbrella_open_dots",
+                "tints": [
+                  {
+                    "type": "brollies:cloth"
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "brollies:pattern"
+                  }
+                ]
+              }
+            },
+            {
+              "when": "rim",
+              "model": {
+                "type": "brollies:glow_model",
+                "model": "brollies:item/umbrella_open_rim",
+                "tints": [
+                  {
+                    "type": "brollies:cloth"
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "brollies:pattern"
+                  }
+                ]
+              }
+            },
+            {
+              "when": "creeper",
+              "model": {
+                "type": "brollies:glow_model",
+                "model": "brollies:item/umbrella_open_creeper",
+                "tints": [
+                  {
+                    "type": "brollies:cloth"
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "brollies:pattern"
+                  }
+                ]
+              }
+            },
+            {
+              "when": "flowers",
+              "model": {
+                "type": "brollies:glow_model",
+                "model": "brollies:item/umbrella_open_flowers",
+                "tints": [
+                  {
+                    "type": "brollies:cloth"
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "brollies:pattern"
+                  }
+                ]
+              }
+            },
+            {
+              "when": "stars",
+              "model": {
+                "type": "brollies:glow_model",
+                "model": "brollies:item/umbrella_open_stars",
+                "tints": [
+                  {
+                    "type": "brollies:cloth"
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "brollies:pattern"
+                  }
+                ]
+              }
+            },
+            {
+              "when": "hearts",
+              "model": {
+                "type": "brollies:glow_model",
+                "model": "brollies:item/umbrella_open_hearts",
+                "tints": [
+                  {
+                    "type": "brollies:cloth"
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "brollies:pattern"
+                  }
+                ]
+              }
+            },
+            {
+              "when": "moon",
+              "model": {
+                "type": "brollies:glow_model",
+                "model": "brollies:item/umbrella_open_moon",
+                "tints": [
+                  {
+                    "type": "brollies:cloth"
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "brollies:pattern"
+                  }
+                ]
+              }
+            },
+            {
+              "when": "fish",
+              "model": {
+                "type": "brollies:glow_model",
+                "model": "brollies:item/umbrella_open_fish",
+                "tints": [
+                  {
+                    "type": "brollies:cloth"
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "brollies:pattern"
+                  }
+                ]
+              }
+            },
+            {
+              "when": "lightning",
+              "model": {
+                "type": "brollies:glow_model",
+                "model": "brollies:item/umbrella_open_lightning",
+                "tints": [
+                  {
+                    "type": "brollies:cloth"
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "brollies:pattern"
+                  }
+                ]
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "brollies:item/umbrella_open",
+            "tints": [
+              {
+                "type": "brollies:cloth"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:select",
+      "property": "brollies:pattern",
+      "cases": [
+        {
+          "when": "stripes",
+          "model": {
+            "type": "brollies:glow_model",
+            "model": "brollies:item/umbrella_stripes",
+            "tints": [
+              {
+                "type": "brollies:cloth"
+              },
+              {
+                "type": "minecraft:constant",
+                "value": 16777215
+              },
+              {
+                "type": "brollies:pattern"
+              }
+            ]
+          }
+        },
+        {
+          "when": "dots",
+          "model": {
+            "type": "brollies:glow_model",
+            "model": "brollies:item/umbrella_dots",
+            "tints": [
+              {
+                "type": "brollies:cloth"
+              },
+              {
+                "type": "minecraft:constant",
+                "value": 16777215
+              },
+              {
+                "type": "brollies:pattern"
+              }
+            ]
+          }
+        },
+        {
+          "when": "rim",
+          "model": {
+            "type": "brollies:glow_model",
+            "model": "brollies:item/umbrella_rim",
+            "tints": [
+              {
+                "type": "brollies:cloth"
+              },
+              {
+                "type": "minecraft:constant",
+                "value": 16777215
+              },
+              {
+                "type": "brollies:pattern"
+              }
+            ]
+          }
+        },
+        {
+          "when": "creeper",
+          "model": {
+            "type": "brollies:glow_model",
+            "model": "brollies:item/umbrella_creeper",
+            "tints": [
+              {
+                "type": "brollies:cloth"
+              },
+              {
+                "type": "minecraft:constant",
+                "value": 16777215
+              },
+              {
+                "type": "brollies:pattern"
+              }
+            ]
+          }
+        },
+        {
+          "when": "flowers",
+          "model": {
+            "type": "brollies:glow_model",
+            "model": "brollies:item/umbrella_flowers",
+            "tints": [
+              {
+                "type": "brollies:cloth"
+              },
+              {
+                "type": "minecraft:constant",
+                "value": 16777215
+              },
+              {
+                "type": "brollies:pattern"
+              }
+            ]
+          }
+        },
+        {
+          "when": "stars",
+          "model": {
+            "type": "brollies:glow_model",
+            "model": "brollies:item/umbrella_stars",
+            "tints": [
+              {
+                "type": "brollies:cloth"
+              },
+              {
+                "type": "minecraft:constant",
+                "value": 16777215
+              },
+              {
+                "type": "brollies:pattern"
+              }
+            ]
+          }
+        },
+        {
+          "when": "hearts",
+          "model": {
+            "type": "brollies:glow_model",
+            "model": "brollies:item/umbrella_hearts",
+            "tints": [
+              {
+                "type": "brollies:cloth"
+              },
+              {
+                "type": "minecraft:constant",
+                "value": 16777215
+              },
+              {
+                "type": "brollies:pattern"
+              }
+            ]
+          }
+        },
+        {
+          "when": "moon",
+          "model": {
+            "type": "brollies:glow_model",
+            "model": "brollies:item/umbrella_moon",
+            "tints": [
+              {
+                "type": "brollies:cloth"
+              },
+              {
+                "type": "minecraft:constant",
+                "value": 16777215
+              },
+              {
+                "type": "brollies:pattern"
+              }
+            ]
+          }
+        },
+        {
+          "when": "fish",
+          "model": {
+            "type": "brollies:glow_model",
+            "model": "brollies:item/umbrella_fish",
+            "tints": [
+              {
+                "type": "brollies:cloth"
+              },
+              {
+                "type": "minecraft:constant",
+                "value": 16777215
+              },
+              {
+                "type": "brollies:pattern"
+              }
+            ]
+          }
+        },
+        {
+          "when": "lightning",
+          "model": {
+            "type": "brollies:glow_model",
+            "model": "brollies:item/umbrella_lightning",
+            "tints": [
+              {
+                "type": "brollies:cloth"
+              },
+              {
+                "type": "minecraft:constant",
+                "value": 16777215
+              },
+              {
+                "type": "brollies:pattern"
+              }
+            ]
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "brollies:item/umbrella",
+        "tints": [
+          {
+            "type": "brollies:cloth"
+          }
+        ]
+      }
+    }
+  }
+}

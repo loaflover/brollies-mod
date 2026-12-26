@@ -1,0 +1,57 @@
+# What the code in common/ is called in this version. See gradle/modern.gradle.
+# regular expression => replacement      [File.java] in front limits a line to one file
+
+# Names that only moved
+\bResourceLocation\b => Identifier
+net\.minecraft\.world\.entity\.monster\.Zombie\b => net.minecraft.world.entity.monster.zombie.Zombie
+net\.minecraft\.world\.entity\.monster\.AbstractSkeleton\b => net.minecraft.world.entity.monster.skeleton.AbstractSkeleton
+import net\.minecraft\.world\.level\.block\.SoundType; => import net.minecraft.resources.ResourceKey;\nimport net.minecraft.world.level.block.sounds.BlockSoundSet;\nimport net.minecraft.world.level.block.sounds.BlockSoundSets;
+\bSoundType sound\b => ResourceKey<BlockSoundSet> sound
+\bSoundType\. => BlockSoundSets.
+\.noCollission\(\) => .noCollision()
+PushReaction\.DESTROY => PushReaction.POPPED
+\bgetNormal\(\) => getUnitVec3i()
+
+# Fields that became methods
+InteractionResult\.sidedSuccess\(level\.isClientSide\) => InteractionResult.SUCCESS
+\bisClientSide\b(?!\() => isClientSide()
+\blevel\.random\b => level.getRandom()
+level\.getMaxBuildHeight\(\) => (level.getMaxY() + 1)
+getMinBuildHeight\(\) => getMinY()
+displayClientMessage\((.*), true\) => sendOverlayMessage($1)
+
+ItemTags\.SMALL_FLOWERS => net.minecraft.tags.BlockItemTags.SMALL_FLOWERS.item()
+player\.drop\(out, false\) => player.drop(out, false, net.minecraft.util.Prediction.SERVER_ONLY)
+
+# Methods of blocks that are given other things
+import net\.minecraft\.world\.level\.LevelAccessor; => import net.minecraft.util.RandomSource;\nimport net.minecraft.world.level.LevelReader;\nimport net.minecraft.world.level.ScheduledTickAccess;
+updateShape\(BlockState state, Direction side, BlockState neighbour, LevelAccessor level, BlockPos pos, BlockPos neighbourPos\) => updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction side,\n                                  BlockPos neighbourPos, BlockState neighbour, RandomSource random)
+neighborChanged\(BlockState state, Level level, BlockPos pos, Block neighbour, BlockPos from, boolean moving\) => neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbour, net.minecraft.world.level.redstone.Orientation from, boolean moving)
+getAnalogOutputSignal\(BlockState state, Level level, BlockPos pos\) => getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, net.minecraft.core.Direction side)
+Entity entity, float distance\) => Entity entity, double distance)
+
+# Dyes, armour and bouncing are data on an item or block now, not classes
+import net\.minecraft\.world\.item\.DyeItem; => import net.minecraft.core.component.DataComponents;
+(\w+)\.getItem\(\) instanceof DyeItem dye\b => $1.get(DataComponents.DYE) instanceof DyeColor dye
+(\w+)\.getItem\(\) instanceof DyeItem\b => $1.has(DataComponents.DYE)
+\bdye\.getDyeColor\(\) => dye
+import net\.minecraft\.world\.item\.ArmorItem;\n => 
+(\w+)\.getItem\(\) instanceof ArmorItem\b => Compat.isArmour($1)
+is\(Blocks\.LIGHTNING_ROD\) => is(net.minecraft.tags.BlockTags.LIGHTNING_RODS)
+
+# Every block and item has to know its own name before it is made
+BlockBehaviour\.Properties\.of\(\) => Ids.block()
+[Content.java] Brollies\.id\( => Ids.next(
+[Content.java] MUSHROOM_PARASOLS\.put\(("\w+"), => MUSHROOM_PARASOLS.put(Ids.named($1),
+
+# Sounds of blocks come from data, and have no constants
+SoundEvents\.WOOL_PLACE\b => Compat.sound("block.wool.place")
+SoundEvents\.WOOD_PLACE\b => Compat.sound("block.wood.place")
+SoundEvents\.LANTERN_PLACE\b => Compat.sound("block.lantern.place")
+SoundEvents\.LANTERN_BREAK\b => Compat.sound("block.lantern.break")
+SoundEvents\.LEASH_KNOT_PLACE\b => SoundEvents.LEAD_TIED
+SoundEvents\.SLIME_BLOCK_FALL\b => Compat.sound("block.slime_block.fall")
+
+# Data that may be missing asks for a default
+\.getString\((\w+)\) => .getStringOr($1, "")
+\.getBoolean\((\w+)\) => .getBooleanOr($1, false)

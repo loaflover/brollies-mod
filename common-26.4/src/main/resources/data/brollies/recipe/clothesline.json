@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "K K"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "K": "minecraft:stick"
+  },
+  "result": {
+    "id": "brollies:clothesline",
+    "count": 8
+  }
+}

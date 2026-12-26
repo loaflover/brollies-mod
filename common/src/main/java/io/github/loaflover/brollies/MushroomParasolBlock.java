@@ -84,6 +84,7 @@ public class MushroomParasolBlock extends ParasolBlock {
         else entity.causeFallDamage(distance, 0.0F, level.damageSources().fall());
     }
 
+    //#if old
     /** The same bounce as a slime block. Sneaking lands normally there, and here. */
     @Override
     public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
@@ -95,4 +96,16 @@ public class MushroomParasolBlock extends ParasolBlock {
         entity.setDeltaMovement(speed.x, -speed.y * (entity instanceof LivingEntity ? 1.0 : 0.8), speed.z);
         entity.playSound(SoundEvents.SLIME_BLOCK_FALL, 0.5F, 1.3F);
     }
+    //#else
+    //$ /** The same bounce as a slime block. The game does it by itself. Sneaking lands normally there, and here. */
+    //$ @Override
+    //$ public float getBounceRestitution() {
+    //$     return bouncy ? 1 : 0;
+    //$ }
+    //$
+    //$ @Override
+    //$ public void bounceOn(Level level, BlockState state, BlockPos pos, Entity entity, double distance) {
+    //$     entity.playSound(SoundEvents.SLIME_BLOCK_FALL, 0.5F, 1.3F);
+    //$ }
+    //#endif
 }

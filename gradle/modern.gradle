@@ -1,0 +1,68 @@
+// For the versions from 26.1 on. The game renamed many things there, so the shared code is copied and adapted first:
+//  - a file that also exists in one of the "modern" folders is left out, because that one replaces it;
+//  - "//#if old", "//#else", "//#endif" pick lines, and a file with nothing left is left out. Lines for the new versions start with "//$ ";
+//  - names.txt of each folder lists the names to replace.
+// The result is in build/adapted. Never edit it there.
+ext.modern = { String... folders ->
+    def shared = rootProject.file('common/src/main')
+    def own = folders.collect { rootProject.file("$it/src/main") }
+    def javaOut = layout.buildDirectory.dir('adapted/java')
+    def resourcesOut = layout.buildDirectory.dir('adapted/resources')
+
+    def adapt = tasks.register('adaptSources') {
+        def names = own.collect { new File(it.parentFile.parentFile, 'names.txt') }.findAll { it.exists() }
+        inputs.dir shared
+        own.each { inputs.dir it }
+        inputs.files names
+        outputs.dir javaOut
+        outputs.dir resourcesOut
+        doLast {
+            def rules = names.collectMany { file ->
+                file.readLines().findAll { it.contains(' => ') && !it.startsWith('#') }.collect { line ->
+                    def only = null
+                    def m = line =~ /^\[(\S+)\] (.*)$/
+                    if (m.matches()) { only = m.group(1); line = m.group(2) }
+                    def parts = line.split(' => ', 2)
+                    [only: only, from: java.util.regex.Pattern.compile(parts[0]), to: parts[1].replace('\\n', '\n'), line: line, used: false]
+                }
+            }
+            [javaOut, resourcesOut].each { delete it.get().asFile }
+            // The later folders win.
+            (([shared] + own).collectEntries { root -> [(root): root == shared] }).each { root, adapted ->
+                root.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+                    def path = root.toPath().relativize(file.toPath()).toString()
+                    def later = own.drop(own.indexOf(root) + 1).any { new File(it, path).exists() }
+                    if (later) return
+                    def out = layout.buildDirectory.file("adapted/$path").get().asFile
+                    if (!adapted || !path.endsWith('.java')) { out.parentFile.mkdirs(); out.bytes = file.bytes; return }
+                    def lines = []
+                    def mode = 'both'
+                    file.readLines().each { l ->
+                        def t = l.trim()
+                        if (t.startsWith('//#if old')) mode = 'old'
+                        else if (t.startsWith('//#else')) mode = 'new'
+                        else if (t.startsWith('//#endif')) mode = 'both'
+                        else if (mode == 'new') lines << l.replaceFirst(/\/\/\$ ?/, '')
+                        else if (mode == 'both') lines << l
+                    }
+                    def text = lines.join('\n').trim() + '\n'
+                    if (text.isBlank()) return // nothing of it is for the new versions
+                    rules.each { r ->
+                        if (r.only && r.only != file.name) return
+                        def changed = r.from.matcher(text).replaceAll(r.to)
+                        if (changed != text) { r.used = true; text = changed }
+                    }
+                    out.parentFile.mkdirs()
+                    out.text = text
+                }
+            }
+            rules.findAll { !it.used }.each { logger.warn("names.txt: nothing matches ${it.line}") }
+        }
+    }
+    sourceSets.main {
+        java.srcDirs = [javaOut, 'src/main/java']
+        resources.srcDirs = [resourcesOut, 'src/main/resources']
+    }
+    tasks.named('compileJava') { dependsOn adapt }
+    tasks.named('processResources') { dependsOn adapt }
+}

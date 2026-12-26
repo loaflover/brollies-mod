@@ -1,3 +1,4 @@
+//#if old: the new versions have no such class, and this file is left out there
 package io.github.loaflover.brollies.mixin.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;

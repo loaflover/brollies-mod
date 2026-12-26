@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "GGG",
+    "CCC",
+    "SSS"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "C": "minecraft:copper_ingot",
+    "S": "#minecraft:wooden_slabs"
+  },
+  "result": {
+    "id": "brollies:rain_sensor",
+    "count": 1
+  }
+}

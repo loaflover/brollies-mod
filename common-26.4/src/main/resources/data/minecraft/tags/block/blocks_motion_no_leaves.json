@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "brollies:red_mushroom_parasol",
+    "brollies:brown_mushroom_parasol",
+    "brollies:crimson_mushroom_parasol",
+    "brollies:warped_mushroom_parasol",
+    "brollies:patio_parasol",
+    "brollies:awning",
+    "brollies:hanging_umbrella",
+    "brollies:rain_sensor"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "GDG"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "G": "minecraft:glass",
+    "D": "minecraft:glowstone_dust"
+  },
+  "result": {
+    "id": "brollies:string_lights",
+    "count": 8
+  }
+}

@@ -72,6 +72,7 @@ public abstract class StandBlockBase extends BaseEntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    //#if old
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof StandBlockEntityBase stand) {
@@ -82,6 +83,12 @@ public abstract class StandBlockBase extends BaseEntityBlock {
         }
         super.onRemove(state, level, pos, newState, moved);
     }
+    //#else
+    //$ @Override
+    //$ protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean moved) {
+    //$     Containers.updateNeighboursAfterDestroy(state, level, pos);
+    //$ }
+    //#endif
 
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {

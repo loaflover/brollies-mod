@@ -7,7 +7,9 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+//#if old
 import net.minecraft.world.entity.npc.VillagerTrades;
+//#endif
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -75,7 +77,11 @@ public final class Content {
 
     public static void blockEntities(BiConsumer<ResourceLocation, BlockEntityType<?>> out) {
         out.accept(Brollies.id("umbrella_stand"),
+                //#if old
                 standEntity = BlockEntityType.Builder.of(StandBlockEntity::new, stand, hanging, clothesline, parasolBanner).build(null));
+                //#else
+                //$ standEntity = new BlockEntityType<>(StandBlockEntity::new, java.util.Set.of(stand, hanging, clothesline, parasolBanner)));
+                //#endif
     }
 
     public static CreativeModeTab tab(CreativeModeTab.Builder builder) {
@@ -117,6 +123,7 @@ public final class Content {
     /** Call once everything is registered. */
     public static void afterRegistration() {
         Compat.washableUmbrella(UMBRELLAS.get(UmbrellaKind.WOOL));
+        //#if old
         // The wandering trader takes one thing from this list of eight, and two of them are ours.
         VillagerTrades.ItemListing rare = (trader, random) -> Compat.sold(UmbrellaPattern.rare(random), 8 + random.nextInt(7));
         VillagerTrades.WANDERING_TRADER_TRADES.computeIfPresent(2, (level, listings) -> {
@@ -124,6 +131,7 @@ public final class Content {
             more[listings.length] = more[listings.length + 1] = rare;
             return more;
         });
+        //#endif
     }
 
     public static ItemStack stackOf(UmbrellaKind kind) {

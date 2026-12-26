@@ -1,0 +1,19 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": {
+      "type": "minecraft:uniform",
+      "min": 8,
+      "max": 14
+    }
+  },
+  "gives": {
+    "id": "brollies:umbrella"
+  },
+  "given_item_modifier": {
+    "type": "brollies:rare_pattern"
+  },
+  "max_uses": 1,
+  "xp": 5,
+  "reputation_discount": 0.05
+}

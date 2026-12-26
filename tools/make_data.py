@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Writes the recipes, loot tables, tags and recipe-book unlocks for both game versions.
+"""Writes the recipes, loot tables, tags and recipe-book unlocks for every game version.
 
 Run from anywhere:  python3 make_data.py
 1.20.1 and 1.21.1 use different folder names and a different recipe result format.
+26.4 writes ingredients, conditions and changes to an item in shorter ways. What is made for 1.21.1 is turned into that.
 """
 import json
 from pathlib import Path
@@ -53,11 +54,40 @@ def write(base, path, data):
     file.write_text(json.dumps(data, indent=2) + "\n")
 
 
+def shorter(data):
+    """The same data, the way 26.4 writes it."""
+    if isinstance(data, list):
+        return [shorter(d) for d in data]
+    if not isinstance(data, dict):
+        return data
+    if data.keys() == {"item"}:
+        return data["item"]
+    if data.keys() == {"tag"}:
+        return "#" + data["tag"]
+    if data.get("condition") == "minecraft:block_state_property":
+        return {"type": "minecraft:match_block", "blocks": data["block"], "state": data["properties"]}
+    out = {}
+    for key, value in data.items():
+        if key == "conditions" and isinstance(value, list):
+            value = shorter(value)
+            out["condition"] = value[0] if len(value) == 1 else {"type": "minecraft:all_of", "terms": value}
+        elif key == "functions":
+            out["modifier"] = shorter(value)
+        elif key in ("condition", "function"):
+            out["type"] = value
+        else:
+            out[key] = shorter(value)
+    return out
+
+
 def tag(*values):
     return {"replace": False, "values": list(values)}
 
 
-for base, new in (("common-1.20.1", False), ("common-1.21.1", True)):
+for base in ("common-1.20.1", "common-1.21.1", "common-26.4"):
+    new = base != "common-1.20.1"
+    newest = base == "common-26.4"
+    adapt = shorter if newest else lambda data: data
     s = "" if new else "s"  # 1.21 dropped the plural folder names
     crafts = {}
     for name, (pattern, key, unlock, category, *count) in RECIPES.items():
@@ -82,7 +112,7 @@ for base, new in (("common-1.20.1", False), ("common-1.21.1", True)):
     write(base, f"{MOD}/tags/item{s}/clothes.json", tag(*(f"minecraft:leather_{p}" for p in ("helmet", "chestplate", "leggings", "boots"))))
     write(base, f"{MOD}/tags/item{s}/dyes.json", tag(*(f"minecraft:{d}_dye" for d in DYES)))
     for name, (unlock, craft) in crafts.items():
-        write(base, f"{MOD}/recipe{s}/{name}.json", craft)
+        write(base, f"{MOD}/recipe{s}/{name}.json", adapt(craft))
         if new:
             predicate = {"items": "#" + unlock["tag"] if "tag" in unlock else unlock["item"]}
         else:
@@ -91,7 +121,7 @@ for base, new in (("common-1.20.1", False), ("common-1.21.1", True)):
             "parent": "minecraft:recipes/root",
             "criteria": {
                 "has_material": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [predicate]}},
-                "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": f"{MOD}:{name}"}},
+                "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes" if newest else "recipe": f"{MOD}:{name}"}},
             },
             "requirements": [["has_material", "has_the_recipe"]],
             "rewards": {"recipes": [f"{MOD}:{name}"]},
@@ -123,15 +153,30 @@ for base, new in (("common-1.20.1", False), ("common-1.21.1", True)):
         if block.endswith("parasol"):
             entries += [{"type": "minecraft:item", "name": f"minecraft:{item}", "conditions": [state(half="upper", lamp=lamp)]}
                         for lamp, item in (("lantern", "lantern"), ("soul", "soul_lantern"))]
-        write(base, f"{MOD}/loot_table{s}/blocks/{block}.json", {
+        write(base, f"{MOD}/loot_table{s}/blocks/{block}.json", adapt({
             "type": "minecraft:block",
             "pools": [{"rolls": 1, "bonus_rolls": 0, "entries": [e],
                        "conditions": [{"condition": "minecraft:survives_explosion"}]} for e in entries],
-        })
+        }))
 
     write(base, f"minecraft/tags/block{s}/mineable/axe.json", tag(*(f"{MOD}:{b}" for b in (*PARASOLS, "awning", "wind_chimes", "rain_sensor"))))
     write(base, f"minecraft/tags/block{s}/mineable/pickaxe.json", tag(f"{MOD}:umbrella_stand"))
-    if new:
+    if newest:
+        # Dyeing is a recipe like others now, and what the wandering trader sells is data too.
+        write(base, f"{MOD}/recipe/umbrella_dyed.json", {"type": "minecraft:crafting_dye", "group": "dyed_umbrella", "target": f"{MOD}:umbrella",
+                                                         "dye": "#minecraft:dyes", "result": {"id": f"{MOD}:umbrella"}})
+        # What rain, snow and lightning stop on. Older versions work that out from the shape of a block.
+        write(base, "minecraft/tags/block/blocks_motion_no_leaves.json", tag(*(f"{MOD}:{b}" for b in (*PARASOLS, "awning", "hanging_umbrella", "rain_sensor"))))
+        # Twice in a list of which two are taken, so about one trader in five has one.
+        trades = [f"wandering_trader/rare_umbrella{n}" for n in ("", "_2")]
+        for trade in trades:
+            write(base, f"{MOD}/villager_trade/{trade}.json", {
+                "wants": {"id": "minecraft:emerald", "count": {"type": "minecraft:uniform", "min": 8, "max": 14}},
+                "gives": {"id": f"{MOD}:umbrella"}, "given_item_modifier": {"type": f"{MOD}:rare_pattern"},
+                "max_uses": 1, "xp": 5, "reputation_discount": 0.05})
+        write(base, "minecraft/tags/villager_trade/wandering_trader/uncommon.json", tag(*(f"{MOD}:{t}" for t in trades)))
+    elif new:
         write(base, "minecraft/tags/item/dyeable.json", tag(f"{MOD}:umbrella"))
+    if new:
         # Unbreaking and Mending. 1.20.1 allows these on anything with durability already.
         write(base, "minecraft/tags/item/enchantable/durability.json", tag(*UMBRELLAS))

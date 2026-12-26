@@ -9,12 +9,14 @@ import json
 import math
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "common/src/main/resources/assets/brollies"
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "common/src/main/resources/assets/brollies"
+NEW = ROOT / "common-26.4/src/main/resources/assets/brollies"
 R = lambda n: round(n, 4) + 0.0
 
 
-def write(path, data):
-    file = OUT / f"{path}.json"
+def write(path, data, out=OUT):
+    file = out / f"{path}.json"
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text(json.dumps(data, indent=2) + "\n")
 
@@ -544,6 +546,11 @@ def lines():
     model("string_lights_start", texture, [rope(-7, 0, 12, 0.3, 12)])
     model("string_lights_end", texture, [rope(16, 23, 12, 0.3, 12)])
     line_state("string_lights")
+    # From 26.1 on, a bulb that takes no shade says so in another way.
+    for part in parts:
+        if part.pop("shade", True) is False:
+            part["shade_direction_override"] = "up"
+    write("models/block/string_lights", {**json.loads((OUT / "models/block/string_lights.json").read_text()), "elements": parts}, NEW)
 
     texture = "brollies:block/clothesline"
     model("clothesline", texture, [rope(0, 16, 13, 0.35, 0)])
@@ -590,6 +597,40 @@ def sensor():
     write("models/item/rain_sensor", {"parent": "brollies:block/rain_sensor"})
 
 
+def item_files():
+    """Newer versions read these to find the model of an item. The old ones read "overrides" in the model, and ItemColors."""
+    white = {"type": "minecraft:constant", "value": 0xFFFFFF}
+    umbrella = [{"type": "brollies:cloth"}, white, {"type": "brollies:pattern"}]
+
+    def model(name, tints=(), kind="minecraft:model"):
+        return {"type": kind, "model": f"brollies:item/{name}", **({"tints": list(tints)} if tints else {})}
+
+    def choose(what, cases, other):
+        return {"type": "minecraft:select", "property": what, "cases": [{"when": w, "model": m} for w, m in cases], "fallback": other}
+
+    def item(name, file):
+        write(f"items/{name}", {"model": file}, NEW)
+
+    for name in ("umbrella", "paper_umbrella", "copper_umbrella", "phantom_umbrella", "red_shroombrella", "brown_shroombrella"):
+        wool = name == "umbrella"
+
+        def look(pose):
+            if not wool:
+                return model(name + pose)
+            kind = "brollies:glow_model"
+            return choose("brollies:pattern", [(p, model(f"{name}{pose}_{p}", umbrella, kind)) for p in PATTERNS], model(name + pose, umbrella[:1]))
+        # Held or worn it is open. Everywhere else it is an icon.
+        item(name, choose("minecraft:display_context", [(["thirdperson_lefthand", "thirdperson_righthand", "firstperson_lefthand",
+                                                         "firstperson_righthand", "head"], look("_open"))], look("")))
+        for pose in ("_open", "_closed"):
+            item(name + pose, look(pose))
+    for name in ("patio_parasol", "awning"):
+        item(name, model(name, (white, {"type": "brollies:stripes"})))
+    for name in ("wind_chimes", "string_lights", "clothesline", "umbrella_stand", "rain_sensor",
+                 *(f"{c}_mushroom_parasol" for c in ("red", "brown", "crimson", "warped"))):
+        item(name, model(name))
+
+
 if __name__ == "__main__":
     umbrella_templates()
     shroombrellas()
@@ -603,3 +644,4 @@ if __name__ == "__main__":
     hanging()
     stand()
     sensor()
+    item_files()

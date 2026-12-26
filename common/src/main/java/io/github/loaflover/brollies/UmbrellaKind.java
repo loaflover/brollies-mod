@@ -22,6 +22,7 @@ public enum UmbrellaKind {
         this.durability = durability;
     }
 
+    //#if old
     public boolean repairedBy(ItemStack stack) {
         return switch (this) {
             case WOOL -> stack.is(ItemTags.WOOL);
@@ -32,4 +33,16 @@ public enum UmbrellaKind {
             case BROWN_MUSHROOM -> stack.is(Items.BROWN_MUSHROOM);
         };
     }
+    //#else
+    //$ net.minecraft.world.item.Item.Properties repairable(net.minecraft.world.item.Item.Properties item) {
+    //$     return switch (this) {
+    //$         case WOOL -> item.repairable(ItemTags.WOOL);
+    //$         case PAPER -> item.repairable(Items.PAPER);
+    //$         case COPPER -> item.repairable(Items.COPPER_INGOT);
+    //$         case PHANTOM -> item.repairable(Items.PHANTOM_MEMBRANE);
+    //$         case RED_MUSHROOM -> item.repairable(Items.RED_MUSHROOM);
+    //$         case BROWN_MUSHROOM -> item.repairable(Items.BROWN_MUSHROOM);
+    //$     };
+    //$ }
+    //#endif
 }

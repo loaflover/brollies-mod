@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "group": "dyed_umbrella",
+  "target": "brollies:umbrella",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "brollies:umbrella"
+  }
+}

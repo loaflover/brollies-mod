@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "group": "umbrella_pattern",
+  "ingredients": [
+    "brollies:umbrella",
+    "#brollies:dyes",
+    "minecraft:glowstone_dust"
+  ],
+  "result": {
+    "id": "brollies:umbrella",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " S ",
+    "TTT",
+    "CCC"
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "T": "minecraft:string",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "brollies:wind_chimes",
+    "count": 1
+  }
+}
