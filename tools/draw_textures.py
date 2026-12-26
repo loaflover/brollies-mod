@@ -641,27 +641,27 @@ def brellasmith():
 
 
 def rain_drum():
-    """A steel drum seen from above, with eight tongues around the middle, and its side."""
-    steel = dict(O="22333a", D="3a5560", M="557a86", L="7aa3ad", H="a9cbd0", B="c98a4a", b="8f5a2c")
+    """A steel drum seen from above, with eight bronze tongues around the middle, and its side."""
+    steel = dict(O="1f3a40", D="2c545b", M="3f7f86", L="62a9ab", H="ffe0a0", B="d9984f", b="8f5a2c")
     art("block/rain_drum_top", [
         "OOOOOOOOOOOOOOOO",
-        "OOODDDDDDDDDDOOO",
-        "OODMMMMOOMMMMDOO",
-        "ODMLLMOMMOMLLMDO",
-        "ODMLLMOLLOMLLMDO",
-        "ODMMMLOLLOLMMMDO",
-        "ODMOOOMLLMOOOMDO",
-        "ODOMLLMHHMLLMODO",
-        "ODOMLLMHLMLLMODO",
-        "ODMOOOMLLMOOOMDO",
-        "ODMMMLOLLOLMMMDO",
-        "ODMLLMOLLOMLLMDO",
-        "ODMLLMOMMOMLLMDO",
-        "OODMMMMOOMMMMDOO",
-        "OOODDDDDDDDDDOOO",
+        "OOODLLLLLLLLDOOO",
+        "OODLMMMMMMMMLDOO",
+        "ODLMMMMBBMMMMLDO",
+        "OLMMBBDBBDBBMMLO",
+        "OLMMBBDBBDBBMMLO",
+        "OLMMDDDBBDDDMMLO",
+        "OLMBBBBHHBBBBMLO",
+        "OLMBBBBHHBBBBMLO",
+        "OLMMDDDBBDDDMMLO",
+        "OLMMBBDBBDBBMMLO",
+        "OLMMBBDBBDBBMMLO",
+        "ODLMMMMBBMMMMLDO",
+        "OODLMMMMMMMMLDOO",
+        "OOODLLLLLLLLDOOO",
         "OOOOOOOOOOOOOOOO",
     ], steel)
-    art("block/rain_drum_side", ["L" * 16, "M" * 16] + ["HLMMMDMMLMMDMMMD", "MMMMMDMMMMMDMMMD", "MMDMMDMMMDMDMMMD", "DMMMDDDMMMMDDMMD", "D" * 16, "O" * 16] + ["O" * 16] * 8, steel)
+    art("block/rain_drum_side", ["L" * 16, "M" * 16, "L" * 16, "M" * 16, "M" * 16, "M" * 16, "D" * 16, "O" * 16] + ["O" * 16] * 8, steel)
 
 
 # ---------------------------------------------------------------- string lights and clothesline

@@ -38,8 +38,6 @@ public class WindChimesBlock extends UsableBlock implements EntityBlock {
     /** Where it is held: from above, or by an arm towards one side. */
     public static final EnumProperty<Direction> HELD = EnumProperty.create("held", Direction.class, d -> d != Direction.DOWN);
     private static final VoxelShape SHAPE = Block.box(4, 0, 4, 12, 16, 12);
-    /** In pixels. On a closed parasol they hang closer to the pole, just past the folded cap of a mushroom. */
-    private static final double TUCKED = 4.5;
     /** Under a rolled up awning they hang from the roll, which is close to the wall. */
     private static final double AT_WALL = 4.6;
     /** Under an awning they hang partly in the space of the awning itself, or the string would be very long. */
@@ -110,8 +108,14 @@ public class WindChimesBlock extends UsableBlock implements EntityBlock {
         BlockState holder = level.getBlockState(pos.relative(side));
         if (side != Direction.UP) {
             // The arm reaches the pole of a parasol, or goes a little way into a wall.
-            if (!(holder.getBlock() instanceof ParasolBlockBase)) return new Hang(0, 0, 0, 9);
-            double in = holder.getValue(ParasolBlockBase.OPEN) ? 0 : TUCKED;
+            if (!(holder.getBlock() instanceof ParasolBlockBase parasol)) return new Hang(0, 0, 0, 9);
+            double in = 0;
+            if (!holder.getValue(ParasolBlockBase.OPEN)) {
+                // Close to the folded canopy but clear of it, or just past a lantern on the same side.
+                boolean lamp = ParasolBlockBase.hasLamp(holder) && level.getBlockEntity(pos.relative(side)) instanceof StandBlockEntityBase stored
+                        && stored.lamp(side.getOpposite()) != Lamp.NONE;
+                in = parasol.takesDye() ? lamp ? 3 : 8 : lamp ? -1.5 : 3;
+            }
             return new Hang(side.getStepX() * in, 0, side.getStepZ() * in, 15 - in);
         }
         if (!(holder.getBlock() instanceof AwningBlock)) return new Hang(0, 0, 0, 3.5);
