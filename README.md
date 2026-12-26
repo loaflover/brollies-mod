@@ -10,20 +10,22 @@ Umbrellas that really keep the rain and sun off.
 | Phantom Umbrella | umbrella + 3 phantom membranes | The same shelter, it slows long falls, and campfire smoke lifts you up. |
 | Red Shroombrella | 3 red mushrooms, mycelium, stick | The same shelter, and it looks like a giant red mushroom. |
 | Brown Shroombrella | 3 brown mushrooms, mycelium, stick | The same, but wide and flat like a giant brown mushroom. |
+| Crimson or Warped Shroombrella | 2 crimson or warped fungi, shroomlight, mycelium, stick | The same shelter. It glows, does not burn in fire or lava, and looks like the giant mushrooms of the Nether. |
 | Patio Parasol | 3 wool, 2 wooden fences | Shelters the 3x3 area under it. Two blocks tall; right-click it with a stick to make it taller, up to four. Right-click to open or close it. Takes the colour of its middle wool, and can be dyed in place. |
 | Red or Brown Mushroom Parasol | 3 red or brown mushroom blocks, mushroom stem, mycelium | A giant mushroom that works like the parasol. Land on top and you bounce, with no fall damage. Cannot be dyed. |
 | Crimson or Warped Mushroom Parasol | 2 nether wart or warped wart blocks, shroomlight, crimson or warped stem, mycelium | The same giant mushroom from the Nether. It glows and does not burn, but you do not bounce on it. |
 | Awning (makes 2) | 3 wool, 2 sticks | A striped cloth roof for a wall. Shelters its own space and the one in front. Put several side by side, also around the corners of a building, and they open and close as one, by hand or with redstone. Takes the colour of its middle wool, and each piece can be dyed. |
 | String Lights (makes 8) | 3 string, 2 glass, glowstone dust | Right-click a wall, fence or parasol, and they hang straight across to the other side, up to 16 blocks. One item per block. Right-click for on and off, or use redstone. A dye changes the three bulbs of one block. |
-| Clothesline (makes 8) | 3 string, 2 sticks | Hung up the same way. Right-click it with leather armor to hang that on it, one piece per block, and with an empty hand to take it off. |
-| Wind Chimes | 3 copper ingots, 3 string, stick | Hang them from a ceiling, a wall or a parasol pole. They ring now and then, more in rain and wildly in a thunderstorm. |
+| Clothesline (makes 8) | 3 string, 2 sticks | Hung up the same way. Right-click it with leather armor to hang that on it, one piece per block, and with an empty hand to take it off. Umbrellas hang from it too. |
+| Wind Chimes | 3 copper ingots, 3 string, stick | Hang them from a ceiling, a wall or a parasol pole. They sway in the wind and ring now and then, more in rain and wildly in a thunderstorm. In December they now and then find a Christmas tune. |
+| Rain Drum | 5 iron ingots, note block | A steel tongue drum. Rain falling on it plays soft notes, and it plays faster under the edge of an open parasol, awning or hanging umbrella, where the water runs off. Silent when it is dry or has a roof. Right-click to tap it yourself. |
 | Umbrella Stand | 7 bricks | Holds four umbrellas. Right-click with one to put it in, or with anything else to take the last one out. |
 | Rain Sensor | 3 glass, 3 copper ingots, 3 wooden slabs | Like a daylight detector, but for rain: gives a redstone signal while rain falls on it. Right-click to reverse it. |
 
-**Hang up any umbrella:** right-click the underside of a block, or a string, with it. It hangs there open and
+**Hang up any umbrella:** right-click a clothesline with it. It hangs there open and
 keeps the space below it dry, and a little on each side. Take it down again with an empty hand.
 
-**Light up any parasol:** right-click it with a lantern or a soul lantern. Sneak and right-click with an empty hand to take it back.
+**Light up any parasol:** right-click it with a lantern or a soul lantern, up to four, one on each side. Sneak and right-click with an empty hand to take one back.
 
 **Hang a banner on any parasol:** right-click it with a banner, once for each side you want one on. Take it off with an empty hand.
 
@@ -40,6 +42,10 @@ keeps the space below it dry, and a little on each side. Take it down again with
 
 Add a glow ink sac to an umbrella with a pattern, and the pattern glows in the dark.
 Hearts, a moon, a fish and lightning cannot be made. About one in four wandering traders sells an umbrella with one of these, for 8 to 14 emeralds.
+
+**The Brellasmith** is a villager who works at an umbrella stand, in a yellow raincoat. Buys wool, paper, bamboo and copper.
+Sells umbrellas in all colours, later with patterns that also glow, paper and copper umbrellas, parasols, awnings, string lights,
+clotheslines, wind chimes, rain drums and rain sensors. Mushroom and phantom things you still have to make yourself.
 
 Villagers and wandering traders put up umbrellas when it rains on them.
 
@@ -61,7 +67,10 @@ Kill one yourself and there is about a one in four chance that it drops.
 - Dyes mix the same way as on leather armour, and so does wool of different colours. White wool gives the plain
   umbrella. Wash the colour out in a cauldron to start again.
 - An umbrella has one pattern at a time, and a new one replaces it. A cauldron washes off the pattern and its glow first, then the colour.
-- Hanging umbrellas do not wear out. If the block or string above goes, the umbrella drops.
+- Hanging umbrellas do not wear out. If the clothesline goes, the umbrella drops.
+- Before version 1.7.0, umbrellas could hang from blocks and strings too. Those stay up until you take them down.
+- Parasols need three blocks from pole to pole, so that their canopies do not run into each other. At heights that differ by two or more they may stand closer.
+- Several rain drums always sound good together, and they do not get louder and louder.
 - Under an umbrella, a parasol or an awning, rain sounds muffled and drops tap on the cloth.
 - A lightning rod nearby still takes the strike before a copper umbrella does.
 - The rain sensor gives 10 in rain and 15 in a thunderstorm. Reversed, it gives 15 when dry. Blocks, an open parasol or awning,
@@ -91,6 +100,7 @@ Kill one yourself and there is about a one in four chance that it drops.
 | `monsters` | the server | zombies and skeletons that spawn with umbrellas |
 | `chimes` | each player | wind chimes ringing by themselves |
 | `drips` | each player | drops falling from the edges of umbrellas, parasols and awnings |
+| `christmas` | each player | Christmas tunes on wind chimes in December |
 
 One more setting is off until you set it to `true`: `any_armor`, on the server, lets clotheslines hold all armor and not just leather.
 
@@ -119,7 +129,8 @@ The Fabric version also needs Fabric API.
 - `common/` is shared by all versions, `common-1.20.1/` by the two 1.20.1 ones, `common-1.21.1/` by the two 1.21.1 ones.
 - For 26.4, `gradle/modern.gradle` first makes a copy of `common/` in which old names are replaced with the new ones from `common-26.4/names.txt`.
 - Each version before that builds on the one after it: `common-26.3/` holds only what 26.3 does differently from 26.4, and so on.
-- `tools/make_data.py`, `make_models.py` and `draw_textures.py` write the recipes, models and pictures.
+- `tools/make_data.py`, `make_models.py`, `draw_textures.py` and `make_sounds.py` write the recipes, models, pictures and sounds. The last one needs numpy and ffmpeg.
+- To hear the Christmas tunes at any time of the year, start the game with `-Dbrollies.date=2026-12-24 -Dbrollies.tune_pause=20`.
 - To change the art, see [ASSETS.md](ASSETS.md).
 
 ## Building

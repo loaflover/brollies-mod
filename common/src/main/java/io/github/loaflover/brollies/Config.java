@@ -78,6 +78,7 @@ public final class Config {
 
                     # Clotheslines take any armour, not just leather. Off unless you turn it on. Set on the server.
                     any_armor=%s
+
                     # In December the wind now and then plays a Christmas tune on wind chimes. Each player sets this in their own game.
                     christmas=%s
                     """.formatted(villagers, lightning, durability, slowFalling, campfireLift, monsters, chimes, drips, anyArmor, christmas));

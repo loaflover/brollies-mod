@@ -26,7 +26,7 @@ Folder: `assets/brollies/textures/item/`
 | `paper_umbrella.png` | Paper umbrella icon | |
 | `copper_umbrella.png` | Copper umbrella icon | |
 | `phantom_umbrella.png` | Phantom umbrella icon | |
-| `red_shroombrella.png`, `brown_shroombrella.png` | Shroombrella icons | |
+| `red_shroombrella.png`, `brown_`, `crimson_` and `warped_shroombrella.png` | Shroombrella icons | |
 | `red_mushroom_parasol.png`, `brown_`, `crimson_` and `warped_mushroom_parasol.png` | Mushroom parasol icons | |
 | `awning.png` | Awning icon without its stripes | |
 | `awning_stripes.png` | The stripes and outline of the icon | Draw in grey: the game colours it. Leave no pixel filled in both pictures |
@@ -50,7 +50,9 @@ Folder: `assets/brollies/textures/block/`
 | `patio_parasol_corner.png` | The same cloth cut along the diagonal | Keep the see-through half exactly as it is |
 | `patio_parasol_fringe.png` | Fringe around the rim | Only the top 3 rows show |
 | `patio_parasol_cloth_stripes.png`, `_corner_stripes.png`, `_fringe_stripes.png` | The coloured stripes, laid over the three pictures above | Draw in grey: the game colours them |
-| `wind_chimes.png` | Wind chimes | Top left: the tubes. Top right: the string. Bottom half: the wood |
+| `wind_chimes.png` | The bits that fly off when wind chimes break | |
+| `rain_drum_top.png` | Rain drum from above | The middle 10x10 is the raised part with the tongues |
+| `rain_drum_side.png` | Rain drum from the side | Only the top 8 rows show |
 | `string_lights.png` | String lights | Top left: the glass of a bulb, **only greys**. The 2x2 to its right: the socket. The bottom rows: the wire |
 | `clothesline.png` | Clothesline | Top half: the rope. Bottom half: the pegs |
 | `rain_sensor_top.png`, `rain_sensor_wet_top.png` | Rain sensor from above, dry and wet | |
@@ -79,7 +81,7 @@ These cover the open umbrella in your hand and the closed one in the stand.
   Keep the wedge shape, or gaps will show where the sides meet.
 - On the poles, the left 4 columns are the shaft and columns 9 to 12 are the grip.
 
-**Shroombrellas** use one bigger picture each (64x64): `red_shroombrella_model.png` and `brown_shroombrella_model.png`.
+**Shroombrellas** use one bigger picture each (64x64): `red_shroombrella_model.png`, and the same for `brown`, `crimson` and `warped`.
 
 | Part of the picture | What it is |
 |---|---|
@@ -100,6 +102,16 @@ These cover the open umbrella in your hand and the closed one in the stand.
 | Columns 65 to 80, rows 65 to 80 | The sides of the closed cap |
 | Columns 92 to 101, rows 65 to 94 | The stem, with its ends below row 84 |
 
+**Things that move** and the villager use 64x64 pictures in `assets/brollies/textures/entity/`.
+
+| File | What it is |
+|---|---|
+| `small_parts.png` | Wind chimes, and the arms that hold them and the lanterns. Top left: the wooden disc. Below it: a tube, the string, the clapper and its sail. Lower half: the arm of the chimes. Top right: the arm of a lantern |
+| `villager/profession/brellasmith.png` | The clothes of the Brellasmith, laid out like every villager |
+| `zombie_villager/profession/brellasmith.png` | The same for the zombie, whose sleeves are longer |
+
+The shapes of the chimes are in `client/SmallParts.java`, not in a model file.
+
 ## 4. The mod's icon (128x128)
 
 | File | Where it shows |
@@ -114,19 +126,18 @@ Open these in [Blockbench](https://www.blockbench.net) (free) with *File > Open 
 |---|---|
 | `assets/brollies/models/item/template_umbrella_open.json` | Open umbrella. The four cloth umbrellas share it. The *Display* tab sets how it is held |
 | `assets/brollies/models/item/template_umbrella_closed.json` | Closed umbrella shown in the stand |
-| `assets/brollies/models/item/red_shroombrella_open.json`, `brown_shroombrella_open.json` | Open shroombrellas |
+| `assets/brollies/models/item/red_shroombrella_open.json` and the other three colours | Open shroombrellas |
 | `assets/brollies/models/item/red_shroombrella_closed.json`, `brown_shroombrella_closed.json` | The same, folded in the stand |
 | `assets/brollies/models/block/umbrella_stand.json` | Umbrella stand |
 | `assets/brollies/models/block/patio_parasol_lower.json` | Parasol foot and lower pole |
 | `assets/brollies/models/block/patio_parasol_upper.json` | Open parasol canopy and upper pole |
 | `assets/brollies/models/block/patio_parasol_folded.json` | The same, closed |
 | `assets/brollies/models/block/red_mushroom_parasol_*.json` and the other three colours | Mushroom parasols, in the same four parts |
-| `assets/brollies/models/block/parasol_lantern_*.json`, `parasol_soul_*.json` | The lantern on a parasol, close to the pole and further out |
 | `assets/brollies/models/block/awning_open.json`, `awning_closed.json` | Awning |
 | `assets/brollies/models/block/awning_corner_open.json`, `awning_corner_closed.json` | Awning corner |
 | `assets/brollies/models/block/string_lights*.json`, `clothesline*.json` | String lights and clothesline. The `_start` and `_end` pieces reach into the wall |
 | `assets/brollies/models/block/parasol_banner.json` | The arm that holds a banner on a parasol |
-| `assets/brollies/models/block/wind_chimes_*.json` | Wind chimes, held from above or from the side |
+| `assets/brollies/models/block/rain_drum.json` | Rain drum |
 | `assets/brollies/models/block/rain_sensor*.json` | Rain sensor |
 
 - The two `..._pattern.json` models are the same umbrellas with the pattern on top. Change both when you change the shape.
@@ -136,7 +147,17 @@ Open these in [Blockbench](https://www.blockbench.net) (free) with *File > Open 
 
 ## 6. Sounds
 
-Brollies has no sound files. It uses the game's own sounds:
+Three sounds are our own. `tools/make_sounds.py` makes them from sine waves and noise, so there are no recordings in them:
+
+| Files in `assets/brollies/sounds/` | Sound |
+|---|---|
+| `wind_chimes1.ogg` to `3` | One tube of the wind chimes, on the note F. The game plays it higher or lower for the others |
+| `rain_drum1.ogg` to `3` | One tongue of the rain drum, also on F, one octave lower |
+| `mushroom_bounce1.ogg`, `2` | Bouncing on a mushroom parasol |
+
+Keep them on F when you replace them, or the drum and the chimes no longer fit together. Use mono `.ogg` files.
+
+For everything else Brollies uses the game's own sounds:
 
 | Moment | Sound used now |
 |---|---|
@@ -146,14 +167,14 @@ Brollies has no sound files. It uses the game's own sounds:
 | Parasol placed, broken or walked on | Wool |
 | Mushroom parasol placed, broken or walked on | Wood |
 | Nether mushroom parasol placed, broken or walked on | Nether wood |
-| Bouncing on a mushroom parasol | Slime block |
 | Awning or hanging umbrella | Wool |
 | Armor hung on a clothesline or taken off, banner hung on a parasol | Wool |
 | String lights or clothesline hung up | Lead tied to a fence |
 | String lights switched | Lever |
 | Lantern hung up or taken down | Lantern |
-| Wind chimes ringing | The chime note of a note block |
+| Rain drum placed or broken | Copper |
+| Brellasmith at work | Shepherd |
 | Stand placed, broken or walked on | Stone |
 
-New sounds would be `.ogg` files (mono) in `assets/brollies/sounds/`. They also need a `sounds.json` and a small
+Any other new sound needs an entry in `sounds.json` and a small
 code change, so ask a programmer to help. Good ones to add first: an umbrella opening, and rain tapping on cloth.
