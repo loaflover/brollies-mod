@@ -71,16 +71,21 @@ public class RainDrumBlockEntity extends BlockEntity {
         drums++;
         RandomSource random = level.random;
         // More drums play more notes, but not as many more as there are drums, and each a little softer.
-        float share = 1 / (float) Math.sqrt(drumsBefore);
+        float share = share(drumsBefore);
         if (notes >= MOST_AT_ONCE || random.nextFloat() >= rain.chance * share * (level.isThundering() ? 1.3F : 1)) return;
         notes++;
         int[] mood = MOODS[(int) Math.floorMod(now / MOOD_TICKS * 7 / 3, (long) MOODS.length)];
         int note = random.nextInt(4) == 0 ? anyNote(random) : mood[random.nextInt(mood.length)];
         if (note == last) note = mood[random.nextInt(mood.length)];
         last = note;
-        float loudness = (0.22F + 0.3F * random.nextFloat()) * (0.5F + 0.5F * share);
+        float loudness = (0.22F + 0.3F * random.nextFloat()) * (0.5F + 0.5F * share) * (drumsBefore > 2 ? 0.9F : 1);
         level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, Content.drumSound, SoundSource.BLOCKS, loudness, ChimesBlockEntity.pitch(note), false);
         level.addParticle(ParticleTypes.SPLASH, pos.getX() + 0.25 + 0.5 * random.nextDouble(), pos.getY() + RainDrumBlock.TOP, pos.getZ() + 0.25 + 0.5 * random.nextDouble(), 0, 0.1, 0);
+    }
+
+    /** How often each of this many drums plays, compared with one alone. From three on they hold back more, or it gets restless. */
+    public static float share(int drums) {
+        return drums <= 2 ? 1 / (float) Math.sqrt(drums) : (float) (Math.sqrt(0.5) * Math.pow(2.0 / drums, 0.82));
     }
 
     /** What the rain does to a drum here. */
