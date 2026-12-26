@@ -10,6 +10,7 @@ public class BrolliesFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         Config.load(FabricLoader.getInstance().getConfigDir());
+        Content.sounds((id, sound) -> Registry.register(BuiltInRegistries.SOUND_EVENT, id, sound));
         Content.blocks((id, block) -> Registry.register(BuiltInRegistries.BLOCK, id, block));
         Content.items((id, item) -> Registry.register(BuiltInRegistries.ITEM, id, item));
         Content.blockEntities((id, type) -> Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, type));

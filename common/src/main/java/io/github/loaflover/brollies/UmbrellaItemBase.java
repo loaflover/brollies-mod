@@ -15,11 +15,15 @@ public abstract class UmbrellaItemBase extends Item {
 
     protected UmbrellaItemBase(UmbrellaKind kind) {
         //#if old
-        super(new Item.Properties().durability(kind.durability));
+        super(fireproof(kind, new Item.Properties().durability(kind.durability)));
         //#else
-        //$ super(kind.repairable(Ids.item(kind.id)).durability(kind.durability));
+        //$ super(fireproof(kind, kind.repairable(Ids.item(kind.id)).durability(kind.durability)));
         //#endif
         this.kind = kind;
+    }
+
+    private static Item.Properties fireproof(UmbrellaKind kind, Item.Properties item) {
+        return kind.isNether() ? item.fireResistant() : item;
     }
 
     protected void addTooltip(ItemStack stack, Consumer<Component> lines) {
@@ -32,6 +36,7 @@ public abstract class UmbrellaItemBase extends Item {
             case PAPER -> lines.accept(Component.translatable("tooltip.brollies.paper_umbrella").withStyle(ChatFormatting.GRAY));
             case PHANTOM -> lines.accept(Component.translatable("tooltip.brollies.phantom_umbrella").withStyle(ChatFormatting.GRAY));
             case COPPER -> lines.accept(Component.translatable("tooltip.brollies.copper_umbrella").withStyle(ChatFormatting.RED));
+            case CRIMSON_FUNGUS, WARPED_FUNGUS -> lines.accept(Component.translatable("tooltip.brollies.nether_shroombrella").withStyle(ChatFormatting.GRAY));
             case RED_MUSHROOM, BROWN_MUSHROOM -> { }
         }
     }

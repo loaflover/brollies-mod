@@ -3,6 +3,7 @@ package io.github.loaflover.brollies;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -17,7 +18,12 @@ public abstract class StandBlockEntityBase extends BlockEntity {
     protected static final String LIST_KEY = "Umbrellas";
     /** Version 1.0.0 stored a single umbrella under this name. */
     protected static final String OLD_KEY = "Umbrella";
+    protected static final String LAMPS_KEY = "Lanterns";
+
     protected final List<ItemStack> umbrellas = new ArrayList<>();
+
+    /** On a parasol: one letter for the lantern at each side of the pole, south first and then clockwise. Empty before version 1.7.0. */
+    protected String lamps = "";
 
     protected StandBlockEntityBase(BlockPos pos, BlockState state) {
         super(Content.standEntity, pos, state);
@@ -38,6 +44,32 @@ public abstract class StandBlockEntityBase extends BlockEntity {
         ItemStack out = umbrellas.remove(umbrellas.size() - 1);
         changed();
         return out;
+    }
+
+    /** Up to version 1.6.0 there was one lantern at most, always to the east, and only the block knew about it. */
+    public Lamp lamp(Direction side) {
+        if (lamps.isEmpty()) return side == Direction.EAST ? getBlockState().getValue(ParasolBlockBase.LAMP) : Lamp.NONE;
+        return Lamp.of(lamps.charAt(side.get2DDataValue()));
+    }
+
+    void setLamp(Direction side, Lamp lamp) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < 4; i++) {
+            Direction each = Direction.from2DDataValue(i);
+            out.append((each == side ? lamp : lamp(each)).letter());
+        }
+        lamps = out.toString();
+        changed();
+    }
+
+    /** A parasol that is made taller takes its lanterns along. */
+    void copyLamps(StandBlockEntityBase other) {
+        lamps = other.lamps;
+        changed();
+    }
+
+    protected static String checkedLamps(String saved) {
+        return saved.length() == 4 ? saved : "";
     }
 
     private void changed() {

@@ -323,6 +323,42 @@ def shroombrellas():
         ".....sLLssD.....",
         ".....oDDDDo.....",
     ], BROWN_CAP, BROWN_STEM)
+    art("item/crimson_shroombrella", [
+        "................",
+        ".....oooooo.....",
+        "...oohhrrrroo...",
+        "..ohhrrrrwwrdo..",
+        ".ohrwwrrrwWrrdo.",
+        ".ohrwWrrrrrrrdo.",
+        "ohrrrrrwwrrrrrdo",
+        "orwwrrrwWrrwwrdo",
+        "orwWrrrrrrrwWddo",
+        "oddddddddddddddo",
+        "odGgGgGgGgGgGgdo",
+        "od.ooosLsDooo.do",
+        "oo....sLsD....oo",
+        "......sLsD......",
+        ".....sLLssD.....",
+        ".....oDDDDo.....",
+    ], CRIMSON_CAP, CRIMSON_STEM)
+    art("item/warped_shroombrella", [
+        ".......oo.......",
+        "......ohdo......",
+        ".....ohrrdo.....",
+        ".....ohwrdo.....",
+        "....ohrWrrdo....",
+        "...ohhrrrwrdo...",
+        "..ohrwwrrWrrdo..",
+        ".ohhrwWrrrrwwrdo",
+        "ohrrrrrrrrrwWrdo",
+        "oddddddddddddddo",
+        ".ooGgGgGgGgGgoo.",
+        "...ooosLsDooo...",
+        "......sLsD......",
+        "......sLsD......",
+        ".....sLLssD.....",
+        ".....oDDDDo.....",
+    ], WARPED_CAP, WARPED_STEM)
     # left, top, width, height of each spot: on the cap from above, on its sides, and on the folded cap
     red = ([(14, 14, 4, 4), (9, 10, 3, 3), (20, 9, 3, 3), (21, 19, 3, 3), (10, 21, 3, 3), (4, 14, 2, 4), (26, 13, 2, 4), (14, 4, 4, 2),
             (15, 26, 4, 2), (15, 22, 2, 2), (5, 7, 2, 2), (25, 24, 2, 2)],
@@ -330,6 +366,12 @@ def shroombrellas():
            [(49, 36, 2, 3), (52, 39, 2, 2), (48, 41, 2, 2)])
     shroom_sheet("item/red_shroombrella_model", RED_CAP, RED_STEM, red, (33, 45))
     shroom_sheet("item/brown_shroombrella_model", BROWN_CAP, BROWN_STEM, ([(8, 9, 4, 2), (19, 12, 3, 2), (12, 21, 5, 2), (23, 21, 3, 2), (4, 17, 3, 2)], [], []), (36, 43))
+    crimson = ([(13, 14, 4, 4), (8, 8, 3, 3), (21, 9, 3, 3), (22, 20, 3, 3), (9, 21, 3, 3), (3, 15, 2, 3), (27, 14, 2, 3), (14, 3, 3, 2), (17, 27, 3, 2)],
+               [(5, 42, 3, 3), (12, 40, 3, 3), (18, 43, 3, 3), (24, 40, 3, 3), (14, 36, 3, 2)], [(49, 36, 2, 2), (52, 40, 2, 2), (48, 43, 2, 2)])
+    warped = ([(10, 10, 3, 3), (20, 12, 3, 3), (12, 20, 3, 3), (22, 22, 2, 2), (5, 15, 2, 2), (16, 5, 2, 2), (26, 8, 2, 2), (7, 25, 2, 2)],
+              [(6, 41, 2, 2), (13, 42, 2, 2), (20, 41, 2, 2), (25, 42, 2, 2), (15, 37, 2, 2)], [(49, 37, 2, 2), (52, 41, 2, 2)])
+    shroom_sheet("item/crimson_shroombrella_model", CRIMSON_CAP, CRIMSON_STEM, crimson, (33, 47))
+    shroom_sheet("item/warped_shroombrella_model", WARPED_CAP, WARPED_STEM, warped, (31, 44))
 
 
 def mushroom_parasols():
@@ -512,6 +554,53 @@ def awning_and_chimes():
             elif (x * 3 + y * 5) % 7 < 2 or y == 15:
                 img.putpixel((x, y), rgb(WOOD["L" if y % 2 else "D"]))
     save("block/wind_chimes", img)
+    small_parts(tube, line)
+
+
+def small_parts(tube, line):
+    """64x64, laid out like the skins of creatures: see client/SmallParts.java for what is where."""
+    img = Image.new("RGBA", (64, 64), CLEAR)
+
+    def fill(x0, y0, w, h, tone):
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                img.putpixel((x, y), rgb(tone(x - x0, y - y0)))
+
+    def grain(p):
+        return lambda x, y: p["L" if (x * 3 + y * 5) % 7 == 0 else "D" if (x * 5 + y * 2) % 9 == 0 else "M"]
+    fill(0, 0, 24, 6, grain(WOOD))
+    fill(0, 6, 24, 2, lambda x, y: WOOD["D"])
+    fill(0, 9, 6, 11, lambda x, y: tube["A" if y == 10 else "ECB"[min(x % 3, 2)] if y > 1 else "B"])
+    fill(8, 9, 2, 17, lambda x, y: line["tu"[y % 2]])
+    fill(12, 9, 8, 4, grain(WOOD))
+    fill(12, 15, 5, 3, lambda x, y: WOOD["L" if y == 0 else "M" if y == 1 else "D"])
+    fill(0, 32, 35, 18, grain(WOOD))
+    fill(28, 0, 34, 17, grain(POLE))
+    save("entity/small_parts", img)
+
+
+def rain_drum():
+    """A steel drum seen from above, with eight tongues around the middle, and its side."""
+    steel = dict(O="22333a", D="3a5560", M="557a86", L="7aa3ad", H="a9cbd0", B="c98a4a", b="8f5a2c")
+    art("block/rain_drum_top", [
+        "OOOOOOOOOOOOOOOO",
+        "OOODDDDDDDDDDOOO",
+        "OODMMMMOOMMMMDOO",
+        "ODMLLMOMMOMLLMDO",
+        "ODMLLMOLLOMLLMDO",
+        "ODMMMLOLLOLMMMDO",
+        "ODMOOOMLLMOOOMDO",
+        "ODOMLLMHHMLLMODO",
+        "ODOMLLMHLMLLMODO",
+        "ODMOOOMLLMOOOMDO",
+        "ODMMMLOLLOLMMMDO",
+        "ODMLLMOLLOMLLMDO",
+        "ODMLLMOMMOMLLMDO",
+        "OODMMMMOOMMMMDOO",
+        "OOODDDDDDDDDDOOO",
+        "OOOOOOOOOOOOOOOO",
+    ], steel)
+    art("block/rain_drum_side", ["L" * 16, "M" * 16] + ["HLMMMDMMLMMDMMMD", "MMMMMDMMMMMDMMMD", "MMDMMDMMMDMDMMMD", "DMMMDDDMMMMDDMMD", "D" * 16, "O" * 16] + ["O" * 16] * 8, steel)
 
 
 # ---------------------------------------------------------------- string lights and clothesline
@@ -743,6 +832,7 @@ if __name__ == "__main__":
     shroombrellas()
     mushroom_parasols()
     awning_and_chimes()
+    rain_drum()
     lines()
     blocks()
     mod_icon()

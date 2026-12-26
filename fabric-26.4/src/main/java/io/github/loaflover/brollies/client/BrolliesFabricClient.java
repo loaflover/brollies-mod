@@ -1,6 +1,7 @@
 package io.github.loaflover.brollies.client;
 
 import io.github.loaflover.brollies.Brollies;
+import io.github.loaflover.brollies.ChimesBlockEntity;
 import io.github.loaflover.brollies.Content;
 import io.github.loaflover.brollies.StandBlockEntity;
 import net.fabricmc.api.ClientModInitializer;
@@ -24,6 +25,8 @@ public class BrolliesFabricClient implements ClientModInitializer {
         BlockColorRegistry.register(UmbrellaModels.BULBS, Content.lights);
         BlockEntityRendererProvider<StandBlockEntity, StandRenderer.State> stand = StandRenderer::new;
         Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Brollies.id("umbrella_stand"), stand);
+        BlockEntityRendererProvider<ChimesBlockEntity, ChimesRenderer.State> chimes = ChimesRenderer::new;
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, Brollies.id("wind_chimes"), chimes);
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof VillagerRenderer villager) helper.register(new VillagerUmbrellaLayer<>(villager));
             else if (renderer instanceof WanderingTraderRenderer trader) helper.register(new VillagerUmbrellaLayer<>(trader));

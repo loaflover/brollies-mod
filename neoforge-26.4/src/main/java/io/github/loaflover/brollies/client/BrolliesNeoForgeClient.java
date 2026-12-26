@@ -1,6 +1,7 @@
 package io.github.loaflover.brollies.client;
 
 import io.github.loaflover.brollies.Brollies;
+import io.github.loaflover.brollies.ChimesBlockEntity;
 import io.github.loaflover.brollies.Content;
 import io.github.loaflover.brollies.StandBlockEntity;
 import net.minecraft.client.core.registries.ClientRegistries;
@@ -31,6 +32,8 @@ public final class BrolliesNeoForgeClient {
         event.register(ClientRegistries.ITEM_MODEL_TYPE, helper -> helper.register(Brollies.id("glow_model"), GlowModel.Unbaked.CODEC));
         BlockEntityRendererProvider<StandBlockEntity, StandRenderer.State> stand = StandRenderer::new;
         event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, helper -> helper.register(Brollies.id("umbrella_stand"), stand));
+        BlockEntityRendererProvider<ChimesBlockEntity, ChimesRenderer.State> chimes = ChimesRenderer::new;
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, helper -> helper.register(Brollies.id("wind_chimes"), chimes));
     }
 
     @SubscribeEvent

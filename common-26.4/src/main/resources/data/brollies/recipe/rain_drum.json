@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "III",
+    "INI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "N": "minecraft:note_block"
+  },
+  "result": {
+    "id": "brollies:rain_drum",
+    "count": 1
+  }
+}

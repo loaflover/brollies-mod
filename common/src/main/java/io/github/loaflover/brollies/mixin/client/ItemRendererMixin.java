@@ -3,6 +3,7 @@ package io.github.loaflover.brollies.mixin.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import io.github.loaflover.brollies.UmbrellaItemBase;
 import io.github.loaflover.brollies.client.UmbrellaModels;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,12 +26,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Low priority number, so that this runs before the mods that draw items in a faster way of their own. */
 @Mixin(value = ItemRenderer.class, priority = 900)
 abstract class ItemRendererMixin {
+    private static final int UMBRELLA_LIGHT = 12;
+
     /** Flat icon in menus, open umbrella in hands. */
     @ModifyVariable(
             method = "render(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IILnet/minecraft/client/resources/model/BakedModel;)V",
             at = @At("HEAD"), argsOnly = true)
     private BakedModel brollies$openInHand(BakedModel model, ItemStack stack, ItemDisplayContext context) {
         return UmbrellaModels.forContext(model, stack, context);
+    }
+
+    /** The shroombrellas from the Nether give themselves as much light as the big ones on the ground do. */
+    @ModifyVariable(
+            method = "render(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IILnet/minecraft/client/resources/model/BakedModel;)V",
+            at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private int brollies$light(int light, ItemStack stack) {
+        return stack.getItem() instanceof UmbrellaItemBase umbrella && umbrella.kind.isNether()
+                ? LightTexture.pack(Math.max(UMBRELLA_LIGHT, LightTexture.block(light)), LightTexture.sky(light)) : light;
     }
 
     @Shadow

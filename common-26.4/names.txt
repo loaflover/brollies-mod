@@ -50,8 +50,10 @@ SoundEvents\.WOOD_PLACE\b => Compat.sound("block.wood.place")
 SoundEvents\.LANTERN_PLACE\b => Compat.sound("block.lantern.place")
 SoundEvents\.LANTERN_BREAK\b => Compat.sound("block.lantern.break")
 SoundEvents\.LEASH_KNOT_PLACE\b => SoundEvents.LEAD_TIED
-SoundEvents\.SLIME_BLOCK_FALL\b => Compat.sound("block.slime_block.fall")
 
 # Data that may be missing asks for a default
 \.getString\((\w+)\) => .getStringOr($1, "")
 \.getBoolean\((\w+)\) => .getBooleanOr($1, false)
+
+# The pose is turned with an axis and an angle
+[SmallParts.java] pose\.mulPose\(Axis\.(\w+)\.rotationDegrees\((.*)\)\); => pose.rotateDegrees(Axis.$1, $2);

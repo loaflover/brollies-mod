@@ -1,7 +1,6 @@
 package io.github.loaflover.brollies;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.BlockGetter;
@@ -94,7 +93,7 @@ public class MushroomParasolBlock extends ParasolBlock {
             return;
         }
         entity.setDeltaMovement(speed.x, -speed.y * (entity instanceof LivingEntity ? 1.0 : 0.8), speed.z);
-        entity.playSound(SoundEvents.SLIME_BLOCK_FALL, 0.5F, 1.3F);
+        entity.playSound(Content.bounceSound, 0.6F, 0.95F + 0.1F * entity.level().random.nextFloat());
     }
     //#else
     //$ /** The same bounce as a slime block. The game does it by itself. Sneaking lands normally there, and here. */
@@ -105,7 +104,7 @@ public class MushroomParasolBlock extends ParasolBlock {
     //$
     //$ @Override
     //$ public void bounceOn(Level level, BlockState state, BlockPos pos, Entity entity, double distance) {
-    //$     entity.playSound(SoundEvents.SLIME_BLOCK_FALL, 0.5F, 1.3F);
+    //$     entity.playSound(Content.bounceSound, 0.6F, 0.95F + 0.1F * entity.level().random.nextFloat());
     //$ }
     //#endif
 }

@@ -3,13 +3,18 @@ package io.github.loaflover.brollies.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.loaflover.brollies.Content;
+import io.github.loaflover.brollies.HangingUmbrellaBlock;
+import io.github.loaflover.brollies.Lamp;
 import io.github.loaflover.brollies.Lines;
 import io.github.loaflover.brollies.ParasolBannerBlock;
+import io.github.loaflover.brollies.ParasolBlockBase;
 import io.github.loaflover.brollies.StandBlockEntity;
 import java.util.Map;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
@@ -25,7 +30,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
-/** Draws the stored umbrellas: closed and leaning slightly inside the stand, open and swaying when hung up. Also armour and banners. */
+/** Draws the stored umbrellas: closed and leaning slightly inside the stand, open and swaying when hung up. Also armour, banners, and the lanterns on parasols. */
 public class StandRenderer implements BlockEntityRenderer<StandBlockEntity> {
     /** Once in 100 ticks. That and twice that fit a day exactly and nothing jumps at midnight. */
     private static final float SWAY_SPEED = Mth.TWO_PI / 100;
@@ -37,8 +42,11 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity> {
             EquipmentSlot.CHEST, 25 / 16F, EquipmentSlot.HEAD, 33 / 16F);
     private static final float LINE_HEIGHT = 13 / 16F;
     private static final float CLOTHES_SCALE = 0.85F;
+    /** Top of the arm that a lantern on a parasol hangs from, in pixels. */
+    private static final double LAMP_ARM = 14.5;
 
     private final ItemRenderer items;
+    private final BlockRenderDispatcher blocks;
     private final EntityRenderDispatcher entities;
     private final ModelPart flag;
     /** Nobody sees it. It only wears the armour that is drawn. */
@@ -46,6 +54,7 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity> {
 
     public StandRenderer(BlockEntityRendererProvider.Context context) {
         items = context.getItemRenderer();
+        blocks = context.getBlockRenderDispatcher();
         entities = context.getEntityRenderer();
         flag = context.bakeLayer(ModelLayers.BANNER).getChild("flag");
     }
@@ -64,6 +73,10 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity> {
             banner(stand, partialTick, pose, buffers, light, overlay);
             return;
         }
+        if (stand.getBlockState().getBlock() instanceof ParasolBlockBase parasol) {
+            lamps(stand, parasol, pose, buffers, light, overlay);
+            return;
+        }
         int count = stand.umbrellas().size();
         for (int i = 0; i < count; i++) {
             ItemStack umbrella = stand.umbrellas().get(i);
@@ -77,6 +90,22 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity> {
             pose.translate(0, 0.5, 0);
             items.render(umbrella, ItemDisplayContext.NONE, false, pose, buffers, light, overlay,
                     UmbrellaModels.posed(items.getItemModelShaper().getItemModel(umbrella), umbrella, UmbrellaModels.CLOSED));
+            pose.popPose();
+        }
+    }
+
+    /** The game's own hanging lanterns, each on a short arm. */
+    private void lamps(StandBlockEntity stand, ParasolBlockBase parasol, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        if (!ParasolBlockBase.hasLamp(stand.getBlockState())) return;
+        float distance = parasol.lampDistance(stand.getBlockState());
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            Lamp lamp = stand.lamp(side);
+            if (lamp == Lamp.NONE) continue;
+            pose.pushPose();
+            pose.translate(0.5, LAMP_ARM / 16, 0.5);
+            SmallParts.lampArm(side, distance + 1, pose, part -> part.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(SmallParts.TEXTURE)), light, overlay));
+            pose.translate(side.getStepX() * distance / 16 - 0.5, -1, side.getStepZ() * distance / 16 - 0.5);
+            blocks.renderSingleBlock(lamp.hanging(), pose, buffers, light, overlay);
             pose.popPose();
         }
     }
@@ -134,7 +163,7 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity> {
         float time = level.getGameTime() % 24000 + partialTick;
         float sway = 1.5F + 3.5F * level.getRainLevel(partialTick);
         pose.pushPose();
-        pose.translate(0.5, 1, 0.5);
+        pose.translate(0.5, hook.getBlockState().getValue(HangingUmbrellaBlock.LINE) ? 1 + HangingUmbrellaBlock.LINE_HEIGHT : 1, 0.5);
         pose.mulPose(Axis.XP.rotationDegrees(sway * Mth.sin(time * SWAY_SPEED + own)));
         pose.mulPose(Axis.ZP.rotationDegrees(sway * Mth.sin(time * SWAY_SPEED * 2 + own * 3)));
         pose.mulPose(Axis.YP.rotationDegrees(own % 31 - 15));

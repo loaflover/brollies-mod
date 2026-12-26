@@ -102,6 +102,16 @@ public class AwningBlock extends UsableBlock implements Canopy {
         return new Vec3(0.5, 0.12, 0.5).add(Vec3.atLowerCornerOf(out.getNormal()).scale(far - 0.5)).add(Vec3.atLowerCornerOf(side.getNormal()).scale(along - 0.5));
     }
 
+    /** Whether water runs off between these two columns, of which it covers one: only at the ends that point away from the wall. */
+    static boolean dripsBetween(BlockState state, int dx, int dz, int otherX, int otherZ) {
+        int way = Shelter.covers(state, dx, dz) && Math.abs(dx) <= 1 && Math.abs(dz) <= 1 ? 1 : -1;
+        int x = (otherX - dx) * way;
+        int z = (otherZ - dz) * way;
+        Direction out = state.getValue(FACING);
+        Direction other = second(state);
+        return x == out.getStepX() && z == out.getStepZ() || state.getValue(CORNER) && x == other.getStepX() && z == other.getStepZ();
+    }
+
     /** A box measured from the wall outwards (near to far) and sideways, in the direction of the second facing. */
     private static VoxelShape part(Direction out, double near, double far, double from, double to, double bottom, double top) {
         Direction side = out.getClockWise();

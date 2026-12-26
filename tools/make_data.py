@@ -25,6 +25,8 @@ RECIPES = {
                          {"item": "minecraft:phantom_membrane"}, "equipment"),
     **{f"{c}_shroombrella": (["MMM", " Y ", " S "], {"M": {"item": f"minecraft:{c}_mushroom"}, "Y": MYCELIUM, "S": STICK},
                              MYCELIUM, "equipment") for c in ("red", "brown")},
+    **{f"{c}_shroombrella": (["MLM", " Y ", " S "], {"M": {"item": f"minecraft:{c}_fungus"}, "L": {"item": "minecraft:shroomlight"}, "Y": MYCELIUM,
+                                                     "S": STICK}, MYCELIUM, "equipment") for c in ("crimson", "warped")},
     **{f"{c}_mushroom_parasol": (["BBB", " T ", " Y "], {"B": {"item": f"minecraft:{c}_mushroom_block"}, "T": {"item": "minecraft:mushroom_stem"},
                                                           "Y": MYCELIUM}, MYCELIUM, "building") for c in ("red", "brown")},
     **{f"{c}_mushroom_parasol": (["BLB", " T ", " Y "], {"B": {"item": f"minecraft:{b}"}, "L": {"item": "minecraft:shroomlight"},
@@ -36,6 +38,7 @@ RECIPES = {
     "clothesline": (["SSS", "K K"], {"S": {"item": "minecraft:string"}, "K": STICK}, {"item": "minecraft:string"}, "building", 8),
     "wind_chimes": ([" S ", "TTT", "CCC"], {"S": STICK, "T": {"item": "minecraft:string"}, "C": {"item": "minecraft:copper_ingot"}},
                     {"item": "minecraft:copper_ingot"}, "building"),
+    "rain_drum": (["III", "INI"], {"I": {"item": "minecraft:iron_ingot"}, "N": {"item": "minecraft:note_block"}}, {"item": "minecraft:note_block"}, "building"),
     "patio_parasol": (["WWW", " F ", " F "], {"W": WOOL, "F": {"tag": "minecraft:wooden_fences"}}, WOOL, "building"),
     "umbrella_stand": (["B B", "B B", "BBB"], {"B": {"item": "minecraft:brick"}}, {"item": "brollies:umbrella"}, "building"),
     "rain_sensor": (["GGG", "CCC", "SSS"], {"G": {"item": "minecraft:glass"}, "C": {"item": "minecraft:copper_ingot"},
@@ -131,7 +134,7 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
             "rewards": {"recipes": [f"{MOD}:{name}"]},
         })
 
-    for block in (*PARASOLS, "awning", "wind_chimes", "string_lights", "clothesline", "umbrella_stand", "rain_sensor"):
+    for block in (*PARASOLS, "awning", "wind_chimes", "string_lights", "clothesline", "umbrella_stand", "rain_sensor", "rain_drum"):
         entry = {"type": "minecraft:item", "name": f"{MOD}:{block}"}
         entries = [entry]
         stick = {"type": "minecraft:item", "name": "minecraft:stick"}
@@ -154,9 +157,7 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
             entries += [stick]
             for e, middle in zip(entries, ("false", "true")):
                 e["conditions"] = [state(half="lower", middle=middle)]
-        if block.endswith("parasol"):
-            entries += [{"type": "minecraft:item", "name": f"minecraft:{item}", "conditions": [state(half="upper", lamp=lamp)]}
-                        for lamp, item in (("lantern", "lantern"), ("soul", "soul_lantern"))]
+        # The lanterns on a parasol are added by ParasolBlockBase.getDrops.
         loot = {
             "type": "minecraft:block",
             "pools": [{"rolls": 1, "bonus_rolls": 0, "entries": [e],
@@ -165,13 +166,13 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
         write(base, f"{MOD}/loot_table{s}/blocks/{block}.json", shorter(loot) if newest else loot)
 
     write(base, f"minecraft/tags/block{s}/mineable/axe.json", tag(*(f"{MOD}:{b}" for b in (*PARASOLS, "awning", "wind_chimes", "rain_sensor"))))
-    write(base, f"minecraft/tags/block{s}/mineable/pickaxe.json", tag(f"{MOD}:umbrella_stand"))
+    write(base, f"minecraft/tags/block{s}/mineable/pickaxe.json", tag(f"{MOD}:umbrella_stand", f"{MOD}:rain_drum"))
     if newer:
         # Dyeing is a recipe like others now, and what the wandering trader sells is data too.
         write(base, f"{MOD}/recipe/umbrella_dyed.json", {"type": "minecraft:crafting_dye", "group": "dyed_umbrella", "target": f"{MOD}:umbrella",
                                                          "dye": "#minecraft:dyes", "result": {"id": f"{MOD}:umbrella"}})
         # What rain, snow and lightning stop on. 26.2 and older work that out from the shape of a block.
-        write(base, "minecraft/tags/block/blocks_motion_no_leaves.json", tag(*(f"{MOD}:{b}" for b in (*PARASOLS, "awning", "hanging_umbrella", "rain_sensor"))))
+        write(base, "minecraft/tags/block/blocks_motion_no_leaves.json", tag(*(f"{MOD}:{b}" for b in (*PARASOLS, "awning", "hanging_umbrella", "rain_sensor", "rain_drum"))))
         # Twice in a list of which two are taken, so about one trader in five has one.
         trades = [f"wandering_trader/rare_umbrella{n}" for n in ("", "_2")]
         for trade in trades:

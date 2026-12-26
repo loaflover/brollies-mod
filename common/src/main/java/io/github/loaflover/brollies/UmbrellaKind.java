@@ -10,7 +10,9 @@ public enum UmbrellaKind {
     COPPER("copper_umbrella", 720),
     PHANTOM("phantom_umbrella", 360),
     RED_MUSHROOM("red_shroombrella", 360),
-    BROWN_MUSHROOM("brown_shroombrella", 360);
+    BROWN_MUSHROOM("brown_shroombrella", 360),
+    CRIMSON_FUNGUS("crimson_shroombrella", 360),
+    WARPED_FUNGUS("warped_shroombrella", 360);
 
     /** Item id, and the stem of its model and texture names. */
     public final String id;
@@ -22,6 +24,11 @@ public enum UmbrellaKind {
         this.durability = durability;
     }
 
+    /** The two from the Nether glow, and neither fire nor lava harms them. */
+    public boolean isNether() {
+        return this == CRIMSON_FUNGUS || this == WARPED_FUNGUS;
+    }
+
     //#if old
     public boolean repairedBy(ItemStack stack) {
         return switch (this) {
@@ -31,6 +38,8 @@ public enum UmbrellaKind {
             case PHANTOM -> stack.is(Items.PHANTOM_MEMBRANE);
             case RED_MUSHROOM -> stack.is(Items.RED_MUSHROOM);
             case BROWN_MUSHROOM -> stack.is(Items.BROWN_MUSHROOM);
+            case CRIMSON_FUNGUS -> stack.is(Items.CRIMSON_FUNGUS);
+            case WARPED_FUNGUS -> stack.is(Items.WARPED_FUNGUS);
         };
     }
     //#else
@@ -42,6 +51,8 @@ public enum UmbrellaKind {
     //$         case PHANTOM -> item.repairable(Items.PHANTOM_MEMBRANE);
     //$         case RED_MUSHROOM -> item.repairable(Items.RED_MUSHROOM);
     //$         case BROWN_MUSHROOM -> item.repairable(Items.BROWN_MUSHROOM);
+    //$         case CRIMSON_FUNGUS -> item.repairable(Items.CRIMSON_FUNGUS);
+    //$         case WARPED_FUNGUS -> item.repairable(Items.WARPED_FUNGUS);
     //$     };
     //$ }
     //#endif

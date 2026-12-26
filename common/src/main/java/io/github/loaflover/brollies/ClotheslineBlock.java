@@ -30,7 +30,7 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** One piece of armour per block hangs here. It is kept the same way as an umbrella in the stand. */
+/** One piece of armour per block hangs here, or an umbrella below it. The armour is kept the same way as an umbrella in the stand. */
 public class ClotheslineBlock extends StandBlock {
     /** Whether something hangs here. Shows the pegs, and makes the space below the line clickable. */
     public static final BooleanProperty USED = BooleanProperty.create("used");
@@ -75,7 +75,12 @@ public class ClotheslineBlock extends StandBlock {
             if (!level.isClientSide) player.displayClientMessage(Component.translatable("message.brollies.only_leather"), true);
             return InteractionResult.CONSUME;
         }
-        if (held.isEmpty() && !used) return InteractionResult.PASS;
+        boolean umbrella = level.getBlockState(pos.below()).getBlock() instanceof HangingUmbrellaBlock;
+        if (held.isEmpty() && !used) return umbrella ? HangingUmbrellaBlock.takeDown(level, pos.below(), player, hand) : InteractionResult.PASS;
+        if (!used && umbrella) {
+            if (!level.isClientSide) player.displayClientMessage(Component.translatable("message.brollies.blocked"), true);
+            return InteractionResult.CONSUME;
+        }
         if (!level.isClientSide) {
             ItemStack out = used ? line.takeLast() : ItemStack.EMPTY;
             if (!held.isEmpty()) {

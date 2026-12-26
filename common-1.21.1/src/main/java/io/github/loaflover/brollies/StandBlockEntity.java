@@ -20,6 +20,7 @@ public class StandBlockEntity extends StandBlockEntityBase {
         for (Tag stored : tag.getList(LIST_KEY, Tag.TAG_COMPOUND)) umbrellas.add(ItemStack.parseOptional(registries, (CompoundTag) stored));
         if (tag.contains(OLD_KEY)) umbrellas.add(ItemStack.parseOptional(registries, tag.getCompound(OLD_KEY)));
         umbrellas.removeIf(ItemStack::isEmpty);
+        lamps = checkedLamps(tag.getString(LAMPS_KEY));
     }
 
     @Override
@@ -29,6 +30,7 @@ public class StandBlockEntity extends StandBlockEntityBase {
         ListTag list = new ListTag();
         for (ItemStack umbrella : umbrellas) list.add(umbrella.save(registries));
         tag.put(LIST_KEY, list);
+        if (!lamps.isEmpty()) tag.putString(LAMPS_KEY, lamps);
     }
 
     @Override

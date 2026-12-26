@@ -28,6 +28,7 @@ public class BrolliesFabricClient implements ClientModInitializer {
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), Content.parasol, Content.awning, Content.chimes, Content.lights, Content.clothesline);
         for (Block mushroom : Content.MUSHROOM_PARASOLS.values()) BlockRenderLayerMap.INSTANCE.putBlock(mushroom, RenderType.cutout());
         BlockEntityRenderers.register(Content.standEntity, StandRenderer::new);
+        BlockEntityRenderers.register(Content.chimesEntity, ChimesRenderer::new);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof VillagerRenderer villager) helper.register(new VillagerUmbrellaLayer<>(villager));
             else if (renderer instanceof WanderingTraderRenderer trader) helper.register(new VillagerUmbrellaLayer<>(trader));

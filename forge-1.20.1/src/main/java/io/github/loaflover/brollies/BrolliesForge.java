@@ -19,6 +19,7 @@ public class BrolliesForge {
     }
 
     private void register(RegisterEvent event) {
+        event.register(Registries.SOUND_EVENT, helper -> Content.sounds(helper::register));
         event.register(Registries.BLOCK, helper -> Content.blocks(helper::register));
         event.register(Registries.ITEM, helper -> Content.items(helper::register));
         event.register(Registries.BLOCK_ENTITY_TYPE, helper -> Content.blockEntities(helper::register));

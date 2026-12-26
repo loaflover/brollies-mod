@@ -1,5 +1,7 @@
 package io.github.loaflover.brollies;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -26,7 +28,9 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -36,6 +40,8 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -46,14 +52,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Each stick used on it puts one more "middle" block, a bare piece of pole, under the canopy.
  * Every part has the same colour and is open or closed together.
  */
-public abstract class ParasolBlockBase extends Block implements Canopy {
+public abstract class ParasolBlockBase extends Block implements Canopy, EntityBlock {
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     /** True for the bare pieces of pole. Their half is "lower". */
     public static final BooleanProperty MIDDLE = BooleanProperty.create("middle");
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     private static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final EnumProperty<DyeColor> COLOR = EnumProperty.create("color", DyeColor.class);
-    /** Hangs from the top part. Always "none" on the others. */
+    /** The brightest lantern at the top part, see StandBlockEntityBase.lamp. Always "none" on the others. */
     public static final EnumProperty<Lamp> LAMP = EnumProperty.create("lamp", Lamp.class);
     private static final int MAX_HEIGHT = 4;
     /** Who has made one taller since the game started. Everyone else reads how, after placing one. */
@@ -191,7 +197,7 @@ public abstract class ParasolBlockBase extends Block implements Canopy {
         return held.is(Items.STICK) || held.getItem() instanceof DyeItem || Lamp.of(held) != Lamp.NONE || held.is(Content.chimesItem) || held.getItem() instanceof LineItem;
     }
 
-    /** A stick makes it taller, a dye paints the stripes, a lantern gets hung up. Passes for anything else. */
+    /** A stick makes it taller, a dye paints the stripes, lanterns get hung up. Passes for anything else. */
     protected static InteractionResult useOn(Level level, BlockPos pos, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         BlockPos base = end(level, pos, false);
@@ -215,27 +221,89 @@ public abstract class ParasolBlockBase extends Block implements Canopy {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    /** The side of the pole that the player stands at. */
+    private static Direction near(Player player) {
+        return player.getDirection().getOpposite();
+    }
+
+    /** A lantern goes to the side of the player, or to the next free side. There is room for one at each. */
     private static InteractionResult hang(Level level, BlockPos top, Player player, ItemStack held) {
         BlockState state = level.getBlockState(top);
-        if (state.getValue(LAMP) != Lamp.NONE) return InteractionResult.PASS;
+        Direction side = near(player);
+        for (int i = 0; i < 4 && lamp(level, top, side) != Lamp.NONE; i++) side = side.getClockWise();
+        if (lamp(level, top, side) != Lamp.NONE) {
+            tell(player, "message.brollies.lanterns_full");
+            return InteractionResult.CONSUME;
+        }
         if (!level.isClientSide) {
-            level.setBlock(top, state.setValue(LAMP, Lamp.of(held)), Block.UPDATE_ALL);
+            Lamp lamp = Lamp.of(held);
+            boolean first = state.getValue(LAMP) == Lamp.NONE;
+            if (first) level.setBlock(top, state.setValue(LAMP, lamp), Block.UPDATE_ALL);
+            if (level.getBlockEntity(top) instanceof StandBlockEntityBase stored) {
+                if (first) for (Direction each : Direction.Plane.HORIZONTAL) stored.setLamp(each, Lamp.NONE);
+                stored.setLamp(side, lamp);
+                shine(level, top, stored);
+            }
             if (!player.getAbilities().instabuild) held.shrink(1);
             level.playSound(null, top, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    /** The one at the player's side comes off first. */
     private static InteractionResult takeLamp(Level level, BlockPos top, Player player, InteractionHand hand) {
-        BlockState state = level.getBlockState(top);
-        Lamp lamp = state.getValue(LAMP);
+        Direction side = near(player);
+        for (int i = 0; i < 4 && lamp(level, top, side) == Lamp.NONE; i++) side = side.getClockWise();
+        Lamp lamp = lamp(level, top, side);
         if (lamp == Lamp.NONE) return InteractionResult.PASS;
-        if (!level.isClientSide) {
-            level.setBlock(top, state.setValue(LAMP, Lamp.NONE), Block.UPDATE_ALL);
+        if (!level.isClientSide && level.getBlockEntity(top) instanceof StandBlockEntityBase stored) {
+            stored.setLamp(side, Lamp.NONE);
+            shine(level, top, stored);
             player.setItemInHand(hand, new ItemStack(lamp.item()));
             level.playSound(null, top, SoundEvents.LANTERN_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    private static Lamp lamp(Level level, BlockPos top, Direction side) {
+        return level.getBlockState(top).getValue(LAMP) != Lamp.NONE && level.getBlockEntity(top) instanceof StandBlockEntityBase stored
+                ? stored.lamp(side) : Lamp.NONE;
+    }
+
+    /** The block itself only knows the brightest one, for its light. */
+    private static void shine(Level level, BlockPos top, StandBlockEntityBase stored) {
+        Lamp brightest = Lamp.NONE;
+        for (Direction side : Direction.Plane.HORIZONTAL) if (stored.lamp(side).brightness > brightest.brightness) brightest = stored.lamp(side);
+        level.setBlock(top, level.getBlockState(top).setValue(LAMP, brightest), Block.UPDATE_ALL);
+        if (brightest == Lamp.NONE) level.removeBlockEntity(top);
+    }
+
+    /** How far from the middle of the pole the lanterns hang, in pixels. On a closed mushroom that is further out, past the folded cap. */
+    public float lampDistance(BlockState state) {
+        return takesDye() || state.getValue(OPEN) ? 6 : 11;
+    }
+
+    /** Which lanterns hang here is kept beside the block, because all the ways to combine them would be far too many kinds of block. */
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return hasLamp(state) ? new StandBlockEntity(pos, state) : null;
+    }
+
+    public static boolean hasLamp(BlockState state) {
+        return isTop(state) && state.getValue(LAMP) != Lamp.NONE;
+    }
+
+    /** The parasol comes from its loot table, and the lanterns from here. */
+    @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        List<ItemStack> out = new ArrayList<>(super.getDrops(state, params));
+        if (!hasLamp(state)) return out;
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof StandBlockEntityBase stored) {
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                if (stored.lamp(side) != Lamp.NONE) out.add(new ItemStack(stored.lamp(side).item()));
+            }
+        } else out.add(new ItemStack(state.getValue(LAMP).item()));
+        return out;
     }
 
     protected static InteractionResult toggle(Level level, BlockPos pos) {
@@ -286,6 +354,10 @@ public abstract class ParasolBlockBase extends Block implements Canopy {
         if (!level.isClientSide) {
             BlockState canopy = level.getBlockState(top);
             level.setBlock(above, canopy, Block.UPDATE_ALL);
+            if (level.getBlockEntity(above) instanceof StandBlockEntityBase higher && level.getBlockEntity(top) instanceof StandBlockEntityBase lower) {
+                higher.copyLamps(lower);
+            }
+            level.removeBlockEntity(top);
             level.setBlock(top, canopy.setValue(HALF, DoubleBlockHalf.LOWER).setValue(MIDDLE, true).setValue(LAMP, Lamp.NONE), Block.UPDATE_ALL);
             if (!player.getAbilities().instabuild) held.shrink(1);
             level.playSound(null, top, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.0F, 1.1F);

@@ -1,0 +1,25 @@
+{
+  "block.wind_chimes.ring": {
+    "subtitle": "subtitles.brollies.block.wind_chimes.ring",
+    "sounds": [
+      "brollies:wind_chimes1",
+      "brollies:wind_chimes2",
+      "brollies:wind_chimes3"
+    ]
+  },
+  "block.rain_drum.note": {
+    "subtitle": "subtitles.brollies.block.rain_drum.note",
+    "sounds": [
+      "brollies:rain_drum1",
+      "brollies:rain_drum2",
+      "brollies:rain_drum3"
+    ]
+  },
+  "block.mushroom_parasol.bounce": {
+    "subtitle": "subtitles.brollies.block.mushroom_parasol.bounce",
+    "sounds": [
+      "brollies:mushroom_bounce1",
+      "brollies:mushroom_bounce2"
+    ]
+  }
+}

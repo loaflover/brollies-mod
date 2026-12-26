@@ -23,6 +23,7 @@ public class BrolliesFabricClient implements ClientModInitializer {
         BlockColorRegistry.register(UmbrellaModels.CLOTH, Content.parasol, Content.awning);
         BlockColorRegistry.register(UmbrellaModels.BULBS, Content.lights);
         BlockEntityRenderers.register(Content.standEntity, StandRenderer::new);
+        BlockEntityRenderers.register(Content.chimesEntity, ChimesRenderer::new);
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof VillagerRenderer villager) helper.register(new VillagerUmbrellaLayer<>(villager));
             else if (renderer instanceof WanderingTraderRenderer trader) helper.register(new VillagerUmbrellaLayer<>(trader));

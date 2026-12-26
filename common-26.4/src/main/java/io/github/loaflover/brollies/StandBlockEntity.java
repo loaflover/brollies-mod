@@ -21,6 +21,7 @@ public class StandBlockEntity extends StandBlockEntityBase {
         input.listOrEmpty(LIST_KEY, ItemStack.OPTIONAL_CODEC).stream().forEach(umbrellas::add);
         input.read(OLD_KEY, ItemStack.OPTIONAL_CODEC).ifPresent(umbrellas::add);
         umbrellas.removeIf(ItemStack::isEmpty);
+        lamps = checkedLamps(input.getStringOr(LAMPS_KEY, ""));
     }
 
     @Override
@@ -29,6 +30,7 @@ public class StandBlockEntity extends StandBlockEntityBase {
         // Written even when empty, so the client is told when the last umbrella is taken out.
         ValueOutput.TypedOutputList<ItemStack> list = output.list(LIST_KEY, ItemStack.CODEC);
         for (ItemStack umbrella : umbrellas) list.add(umbrella);
+        if (!lamps.isEmpty()) output.putString(LAMPS_KEY, lamps);
     }
 
     @Override

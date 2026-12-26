@@ -3,7 +3,7 @@
 BlockItemTags\.SMALL_FLOWERS\.item\(\) => ItemTags.SMALL_FLOWERS
 
 # Making this is only open to the loaders, each in its own way
-[Content.java] new BlockEntityType<>\(StandBlockEntity::new, java\.util\.Set\.of\(stand, hanging, clothesline, parasolBanner\)\) => StandType.of(stand, hanging, clothesline, parasolBanner)
+[Content.java] new BlockEntityType<>\((\w+)::new, java\.util\.Set\.of\((.*?)\)\); => StandType.of($1::new, $2);
 
 # Bouncing is up to the block
 [MushroomParasolBlock.java] The game does it by itself\.  => 

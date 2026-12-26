@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Properties;
 
-/** Nine on/off switches in config/brollies.properties. Read once at start-up. */
+/** Ten on/off switches in config/brollies.properties. Read once at start-up. */
 public final class Config {
     public static boolean villagers = true;
     public static boolean lightning = true;
@@ -19,6 +19,7 @@ public final class Config {
     public static boolean chimes = true;
     public static boolean drips = true;
     public static boolean anyArmor = false;
+    public static boolean christmas = true;
 
     private Config() {}
 
@@ -43,7 +44,8 @@ public final class Config {
         chimes = flag(read, "chimes");
         drips = flag(read, "drips");
         anyArmor = flag(read, "any_armor", false);
-        if (read.keySet().containsAll(List.of("villagers", "lightning", "durability", "slow_falling", "campfire_lift", "monsters", "chimes", "drips", "any_armor"))) return;
+        christmas = flag(read, "christmas");
+        if (read.keySet().containsAll(List.of("villagers", "lightning", "durability", "slow_falling", "campfire_lift", "monsters", "chimes", "drips", "any_armor", "christmas"))) return;
         try {
             Files.createDirectories(configDir);
             Files.writeString(file, """
@@ -76,7 +78,9 @@ public final class Config {
 
                     # Clotheslines take any armour, not just leather. Off unless you turn it on. Set on the server.
                     any_armor=%s
-                    """.formatted(villagers, lightning, durability, slowFalling, campfireLift, monsters, chimes, drips, anyArmor));
+                    # In December the wind now and then plays a Christmas tune on wind chimes. Each player sets this in their own game.
+                    christmas=%s
+                    """.formatted(villagers, lightning, durability, slowFalling, campfireLift, monsters, chimes, drips, anyArmor, christmas));
         } catch (IOException e) {
             Brollies.LOG.warn("Could not write {}", file, e);
         }

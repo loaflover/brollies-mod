@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MLM",
+    " Y ",
+    " S "
+  ],
+  "key": {
+    "M": "minecraft:crimson_fungus",
+    "L": "minecraft:shroomlight",
+    "Y": "minecraft:mycelium",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "brollies:crimson_shroombrella",
+    "count": 1
+  }
+}

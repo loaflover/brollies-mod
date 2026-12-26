@@ -234,24 +234,41 @@ def shroombrellas():
     # Held further out than the cloth ones, because the thick stem would fill the view.
     first = {"red": {"rotation": [4, 0, 6], "translation": [6.5, 12, -8], "scale": [0.55, 0.55, 0.55]},
              "brown": {"rotation": [4, 0, 4], "translation": [7, 13, -9], "scale": [0.65, 0.65, 0.65]}}
+    first["crimson"] = first["warped"] = first["red"]
     shapes = {
         "red": cap_lip(13, 4, 13, 15) + cap_layer(13, 4, 15, 18) + cap_layer(11, 4, 18, 21) + cap_layer(8, 3, 21, 24)
                + cap_layer(4, 1, 24, 25) + [stem(1.75, -3, 15), stem(2.75, 9, 10)],
         "brown": cap_lip(15, 4, 15, 17) + cap_layer(15, 4, 17, 19) + cap_layer(11, 4, 19, 21) + cap_layer(5, 2, 21, 22)
                  + [stem(1.75, -3, 17), stem(2.75, 11, 12)],
+        # The Nether ones look like the giant ones: a drooping crimson dome, and a pointed warped hat.
+        "crimson": cap_lip(14, 4, 11, 15) + cap_layer(14, 4, 15, 18) + cap_layer(12, 4, 18, 20) + cap_layer(8, 3, 20, 22)
+                   + [stem(1.75, -3, 15), stem(2.75, 9, 10)],
+        "warped": cap_lip(14, 4, 14, 16) + cap_layer(14, 4, 16, 18) + cap_layer(10, 4, 18, 20) + cap_layer(7, 2, 20, 22)
+                  + cap_layer(4, 1, 22, 24) + cap_layer(2, 1, 24, 26) + [stem(1.75, -3, 16), stem(2.75, 10, 11)],
     }
 
-    # Closed: point down and stem up, like the other closed umbrellas.
-    def fold(half, y0, y1):
-        side, end = px(51 - half, 52 - y1, 51 + half, 52 - y0), px(51 - half, 56, 51 + half, 56 + 2 * half)
+    # Closed they are young mushrooms again, with the small cap still around the stem. So these stand the right way up.
+    def bud(half, y0, y1):
+        side = px(51 - half, 52 - (y1 - 14), 51 + half, 52 - (y0 - 14))
         return box((8 - half, y0, 8 - half), (8 + half, y1, 8 + half),
-                   {**{s: ("#shroom", side) for s in ("north", "south", "east", "west")}, "up": ("#shroom", px(48 - half, 16 - half, 48 + half, 16 + half)),
-                    "down": ("#shroom", end)})
+                   {**{s: ("#shroom", side) for s in ("north", "south", "east", "west")}, "up": ("#shroom", px(16 - half, 16 - half, 16 + half, 16 + half)),
+                    "down": ("#shroom", px(48 - half, 16 - half, 48 + half, 16 + half))})
 
-    closed = [fold(1, 2, 4), fold(2, 4, 8), fold(2.5, 8, 17), stem(1.5, 17, 25, 34), stem(2, 25, 28, 50)]
+    buds = {
+        "red": [bud(2.6, 15, 16), bud(3, 16, 19.5), bud(2.4, 19.5, 21), bud(1.4, 21, 21.8)],
+        "brown": [bud(2.6, 16, 16.8), bud(3, 16.8, 19), bud(2.2, 19, 20)],
+        "crimson": [bud(3, 14, 19), bud(2.4, 19, 20.5), bud(1.5, 20.5, 21.2)],
+        "warped": [bud(3, 15.5, 17.5), bud(2.3, 17.5, 19.5), bud(1.6, 19.5, 21.5), bud(0.8, 21.5, 23.5)],
+    }
     for colour, parts in shapes.items():
         name = f"{colour}_shroombrella"
+        closed = [stem(1, 0, buds[colour][0]["from"][1] + 0.5, 34), *buds[colour]]
         textures = {"particle": "#shroom", "shroom": f"brollies:item/{name}_model"}
+        if colour in ("crimson", "warped"):
+            # Newer versions can say so here. In the old ones ItemRendererMixin sees to it.
+            for pose, elements in (("open", parts + [stem(2.25, -6, -3)]), ("closed", closed)):
+                write(f"models/item/{name}_{pose}", {"gui_light": "side", "textures": textures, "elements": [{**e, "light_emission": 12} for e in elements],
+                                                     **({"display": {"thirdperson_righthand": hand, "firstperson_righthand": first[colour]}} if pose == "open" else {})}, NEW)
         write(f"models/item/{name}_open", {"gui_light": "side", "textures": textures, "elements": parts + [stem(2.25, -6, -3)],
                                            "display": {"thirdperson_righthand": hand, "firstperson_righthand": first[colour]}})
         write(f"models/item/{name}_closed", {"gui_light": "side", "textures": textures, "elements": closed})
@@ -304,38 +321,17 @@ def parasol():
         write(f"models/block/patio_parasol_{name}", {
             "parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
             "textures": textures, "elements": parts})
-    parasol_state("patio_parasol", "near")
+    parasol_state("patio_parasol")
     write("models/item/patio_parasol", {"parent": "minecraft:item/generated", "textures": {
         "layer0": "brollies:item/patio_parasol", "layer1": "brollies:item/patio_parasol_stripes"}})
 
 
-def parasol_state(name, closed_lamp):
-    """The four parts, plus the lantern. On a closed mushroom it hangs further out, past the folded cap."""
+def parasol_state(name):
+    """The four parts. The lanterns are drawn by StandRenderer."""
     parts = [({"half": "lower", "middle": "false"}, "lower"), ({"half": "lower", "middle": "true"}, "middle"),
              ({"half": "upper", "open": "true"}, "upper"), ({"half": "upper", "open": "false"}, "folded")]
     out = [{"when": when, "apply": {"model": f"brollies:block/{name}_{part}"}} for when, part in parts]
-    for lamp in ("lantern", "soul"):
-        for is_open, place in (("true", "near"), ("false", closed_lamp)):
-            out.append({"when": {"half": "upper", "open": is_open, "lamp": lamp}, "apply": {"model": f"brollies:block/parasol_{lamp}_{place}"}})
     write(f"blockstates/{name}", {"multipart": out})
-
-
-def lamps():
-    """The game's own lantern on a short arm. Its shape and uv are those of the normal hanging lantern."""
-    for place, x in (("near", 14), ("far", 19)):
-        body = {**{s: ("#lantern", (0, 2, 6, 9)) for s in ("north", "south", "east", "west")},
-                "up": ("#lantern", (0, 9, 6, 15)), "down": ("#lantern", (0, 9, 6, 15))}
-        cap = {**{s: ("#lantern", (1, 0, 5, 2)) for s in ("north", "south", "east", "west")}, "up": ("#lantern", (1, 10, 5, 14))}
-        arm = {s: ("#pole", (0, 0, min(16, x - 8), 1)) for s in ("north", "south", "up", "down")}
-        arm["east"] = ("#pole", (0, 0, 1, 1))
-        parts = [box((x - 3, 0, 5), (x + 3, 7, 11), body), box((x - 2, 7, 6), (x + 2, 9, 10), cap),
-                 box((x - 0.5, 9, 7.5), (x + 0.5, 11.5, 8.5), {s: ("#pole", (4, 0, 5, 2.5)) for s in ("north", "south", "east", "west")}),
-                 box((8, 11.5, 7.5), (x + 1, 12.5, 8.5), arm)]
-        for lamp, texture in (("lantern", "lantern"), ("soul", "soul_lantern")):
-            write(f"models/block/parasol_{lamp}_{place}", {
-                "parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
-                "textures": {"particle": f"minecraft:block/{texture}", "lantern": f"minecraft:block/{texture}", "pole": "brollies:block/patio_parasol_pole"},
-                "elements": parts})
 
 
 def mushroom_parasols():
@@ -374,7 +370,7 @@ def mushroom_parasols():
             write(f"models/block/{name}_{part}", {
                 "parent": "minecraft:block/block", "ambientocclusion": False,
                 "textures": {"particle": f"minecraft:block/{particles[colour]}", "shroom": f"brollies:block/{name}"}, "elements": elements})
-        parasol_state(name, "far")
+        parasol_state(name)
         write(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"brollies:item/{name}"}})
 
 
@@ -479,36 +475,32 @@ def awning():
 
 
 def chimes():
-    t = "#chimes"
-    sides = ("north", "south", "east", "west")
-
-    def rod(x, z, y0, y1, half, u, caps=True):
-        side = (t, (u, 0, u + 2 * half, min(16, y1 - y0)))
-        cap = (t, (u, 0, u + 2 * half, 2 * half))
-        return box((x - half, y0, z - half), (x + half, y1, z + half), {**{s: side for s in sides}, **({"up": cap, "down": cap} if caps else {})})
-
-    disc = {**{s: (t, (0, 14, 6, 15.5)) for s in sides}, "up": (t, (0, 8, 6, 14)), "down": (t, (0, 8, 6, 14))}
-    hung = [box((5, 11, 5), (11, 12.5, 11), disc)]
-    for (x, z), low in zip(((5.8, 5.8), (10.2, 5.8), (10.2, 10.2), (5.8, 10.2)), (3, 1.5, 0.5, 2.2)):
-        hung += [rod(x, z, 9.5, 11, 0.15, 12, False), rod(x, z, low, 9.5, 0.7, 0)]
-    hung += [rod(8, 8, 3, 11, 0.15, 12, False), box((7, 5.5, 7), (9, 7, 9), {**{s: (t, (8, 8, 10, 9.5)) for s in sides}, "up": (t, (8, 8, 10, 10)), "down": (t, (8, 8, 10, 10))}),
-             box((7, 0.5, 8), (9, 3, 8), {s: (t, (8, 11, 10, 13.5)) for s in ("north", "south")})]
-    above = [rod(8, 8, 12.5, 16, 0.25, 12)]
-    # Long enough to reach the pole of a parasol. On a wall the far end is hidden inside it.
-    face = (t, (0, 14, 16, 15.5))
-    beside = [rod(8, 8, 12.5, 13.5, 0.25, 12), box((7.25, 13.5, -7), (8.75, 15, 9), {
-        "east": face, "west": face, "north": (t, (0, 14, 1.5, 15.5)), "south": (t, (0, 14, 1.5, 15.5)), "up": (t, (0, 14, 16, 15.5)), "down": (t, (0, 14, 16, 15.5))})]
-    for side in ("up", "down"):
-        beside[-1]["faces"][side]["rotation"] = 90
-    for name, holder in (("above", above), ("beside", beside)):
-        write(f"models/block/wind_chimes_{name}", {
-            "parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
-            "textures": {"particle": "brollies:block/wind_chimes", "chimes": "brollies:block/wind_chimes"}, "elements": hung + holder})
-    write("blockstates/wind_chimes", {"variants": {
-        "held=up": {"model": "brollies:block/wind_chimes_above"},
-        **{f"held={d}": {"model": "brollies:block/wind_chimes_beside", **({"y": y} if y else {})}
-           for d, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}}})
+    """The chimes themselves are drawn by ChimesRenderer. This is only for the bits that fly off when they break."""
+    write("models/block/wind_chimes", {"textures": {"particle": "brollies:block/wind_chimes"}})
+    write("blockstates/wind_chimes", {"variants": {"": {"model": "brollies:block/wind_chimes"}}})
     write("models/item/wind_chimes", {"parent": "minecraft:item/generated", "textures": {"layer0": "brollies:item/wind_chimes"}})
+
+
+def rain_drum():
+    """A round, flat drum: two crossed boxes, a raised top and a small foot."""
+    top, side = "#top", "#side"
+
+    def part(a, b, v, skip=()):
+        wall = lambda lo, hi: (side, (lo, v, hi, v + b[1] - a[1]))
+        faces = {"north": wall(a[0], b[0]), "south": wall(a[0], b[0]), "west": wall(a[2], b[2]), "east": wall(a[2], b[2]),
+                 "up": (top, (a[0], a[2], b[0], b[2])), "down": (side, (a[0], 7, b[0], 8))}
+        return box(a, b, {s: f for s, f in faces.items() if s not in skip})
+
+    # The sides stick out as steps, so the drum looks round.
+    parts = [part((1, 1, 4), (15, 6, 12), 2), part((2, 1, 2), (14, 6, 14), 2), part((4, 1, 1), (12, 6, 15), 2),
+             part((3, 6, 4), (13, 8, 12), 0, ("down",)), part((4, 6, 3), (12, 8, 13), 0, ("down",)), part((4, 0, 4), (12, 1, 12), 6, ("up",))]
+    # Boxes with tops at the same height would flicker where they cross. A hair apart is enough.
+    for i, lift in ((1, 0.01), (2, 0.02), (4, 0.01)):
+        parts[i]["to"][1] = R(parts[i]["to"][1] + lift)
+    write("models/block/rain_drum", {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": {
+        "particle": "brollies:block/rain_drum_side", "top": "brollies:block/rain_drum_top", "side": "brollies:block/rain_drum_side"}, "elements": parts})
+    write("blockstates/rain_drum", {"variants": {"": {"model": "brollies:block/rain_drum"}}})
+    write("models/item/rain_drum", {"parent": "brollies:block/rain_drum"})
 
 
 def line_state(name, extra=()):
@@ -613,7 +605,8 @@ def item_files():
     def item(name, file):
         write(f"items/{name}", {"model": file}, NEW)
 
-    for name in ("umbrella", "paper_umbrella", "copper_umbrella", "phantom_umbrella", "red_shroombrella", "brown_shroombrella"):
+    for name in ("umbrella", "paper_umbrella", "copper_umbrella", "phantom_umbrella", "red_shroombrella", "brown_shroombrella",
+                 "crimson_shroombrella", "warped_shroombrella"):
         wool = name == "umbrella"
 
         def look(pose):
@@ -628,7 +621,7 @@ def item_files():
             item(name + pose, look(pose))
     for name in ("patio_parasol", "awning"):
         item(name, model(name, (white, {"type": "brollies:stripes"})))
-    for name in ("wind_chimes", "string_lights", "clothesline", "umbrella_stand", "rain_sensor",
+    for name in ("wind_chimes", "string_lights", "clothesline", "umbrella_stand", "rain_sensor", "rain_drum",
                  *(f"{c}_mushroom_parasol" for c in ("red", "brown", "crimson", "warped"))):
         item(name, model(name))
 
@@ -638,9 +631,9 @@ if __name__ == "__main__":
     shroombrellas()
     parasol()
     mushroom_parasols()
-    lamps()
     awning()
     chimes()
+    rain_drum()
     lines()
     parasol_banner()
     hanging()

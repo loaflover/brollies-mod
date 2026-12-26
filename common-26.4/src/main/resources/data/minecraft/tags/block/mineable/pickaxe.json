@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "brollies:umbrella_stand"
+    "brollies:umbrella_stand",
+    "brollies:rain_drum"
   ]
 }

@@ -46,6 +46,7 @@ public final class BrolliesForgeClient {
     @SubscribeEvent
     static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(Content.standEntity, StandRenderer::new);
+        event.registerBlockEntityRenderer(Content.chimesEntity, ChimesRenderer::new);
     }
 
     @SubscribeEvent

@@ -1,12 +1,15 @@
 package io.github.loaflover.brollies;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 //#if old
 import net.minecraft.world.entity.npc.VillagerTrades;
 //#endif
@@ -29,6 +32,7 @@ public final class Content {
     public static Block clothesline;
     public static Block parasolBanner;
     public static Block stand;
+    public static Block drum;
     public static Block sensor;
     public static Item parasolItem;
     public static Item awningItem;
@@ -37,8 +41,14 @@ public final class Content {
     public static Item clotheslineItem;
     public static Item sensorItem;
     public static Item standItem;
+    public static Item drumItem;
     public static final Map<UmbrellaKind, Item> UMBRELLAS = new EnumMap<>(UmbrellaKind.class);
     public static BlockEntityType<StandBlockEntity> standEntity;
+    public static BlockEntityType<ChimesBlockEntity> chimesEntity;
+    public static BlockEntityType<RainDrumBlockEntity> drumEntity;
+    public static SoundEvent chimeSound;
+    public static SoundEvent drumSound;
+    public static SoundEvent bounceSound;
 
     private Content() {}
 
@@ -57,6 +67,21 @@ public final class Content {
         out.accept(Brollies.id("parasol_banner"), parasolBanner = new ParasolBannerBlock());
         out.accept(Brollies.id("umbrella_stand"), stand = new StandBlock());
         out.accept(Brollies.id("rain_sensor"), sensor = new RainSensorBlock());
+        out.accept(Brollies.id("rain_drum"), drum = new RainDrumBlock());
+    }
+
+    /** Made by tools/make_sounds.py. */
+    public static void sounds(BiConsumer<ResourceLocation, SoundEvent> out) {
+        chimeSound = sound(out, "block.wind_chimes.ring");
+        drumSound = sound(out, "block.rain_drum.note");
+        bounceSound = sound(out, "block.mushroom_parasol.bounce");
+    }
+
+    private static SoundEvent sound(BiConsumer<ResourceLocation, SoundEvent> out, String name) {
+        ResourceLocation id = Brollies.id(name);
+        SoundEvent sound = SoundEvent.createVariableRangeEvent(id);
+        out.accept(id, sound);
+        return sound;
     }
 
     public static void items(BiConsumer<ResourceLocation, Item> out) {
@@ -73,15 +98,35 @@ public final class Content {
         out.accept(Brollies.id("clothesline"), clotheslineItem = new LineItem(clothesline, "tooltip.brollies.clothesline"));
         out.accept(Brollies.id("umbrella_stand"), standItem = new DescribedBlockItem(stand, "tooltip.brollies.umbrella_stand"));
         out.accept(Brollies.id("rain_sensor"), sensorItem = new DescribedBlockItem(sensor, "tooltip.brollies.rain_sensor"));
+        out.accept(Brollies.id("rain_drum"), drumItem = new DescribedBlockItem(drum, "tooltip.brollies.rain_drum"));
     }
 
     public static void blockEntities(BiConsumer<ResourceLocation, BlockEntityType<?>> out) {
         out.accept(Brollies.id("umbrella_stand"),
                 //#if old
-                standEntity = BlockEntityType.Builder.of(StandBlockEntity::new, stand, hanging, clothesline, parasolBanner).build(null));
+                standEntity = BlockEntityType.Builder.of(StandBlockEntity::new, stores()).build(null));
                 //#else
-                //$ standEntity = new BlockEntityType<>(StandBlockEntity::new, java.util.Set.of(stand, hanging, clothesline, parasolBanner)));
+                //$ standEntity = new BlockEntityType<>(StandBlockEntity::new, java.util.Set.of(stores())));
                 //#endif
+        out.accept(Brollies.id("wind_chimes"),
+                //#if old
+                chimesEntity = BlockEntityType.Builder.of(ChimesBlockEntity::new, chimes).build(null));
+                //#else
+                //$ chimesEntity = new BlockEntityType<>(ChimesBlockEntity::new, java.util.Set.of(chimes)));
+                //#endif
+        out.accept(Brollies.id("rain_drum"),
+                //#if old
+                drumEntity = BlockEntityType.Builder.of(RainDrumBlockEntity::new, drum).build(null));
+                //#else
+                //$ drumEntity = new BlockEntityType<>(RainDrumBlockEntity::new, java.util.Set.of(drum)));
+                //#endif
+    }
+
+    /** Every block that keeps something, and so shares the block entity of the stand. */
+    private static Block[] stores() {
+        List<Block> out = new ArrayList<>(List.of(stand, hanging, clothesline, parasolBanner, parasol));
+        out.addAll(MUSHROOM_PARASOLS.values());
+        return out.toArray(Block[]::new);
     }
 
     public static CreativeModeTab tab(CreativeModeTab.Builder builder) {
@@ -105,6 +150,8 @@ public final class Content {
                     output.accept(UMBRELLAS.get(UmbrellaKind.PHANTOM));
                     output.accept(UMBRELLAS.get(UmbrellaKind.RED_MUSHROOM));
                     output.accept(UMBRELLAS.get(UmbrellaKind.BROWN_MUSHROOM));
+                    output.accept(UMBRELLAS.get(UmbrellaKind.CRIMSON_FUNGUS));
+                    output.accept(UMBRELLAS.get(UmbrellaKind.WARPED_FUNGUS));
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.parasol(colour));
                     MUSHROOM_PARASOLS.values().forEach(output::accept);
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.coloured(awningItem, colour));
@@ -113,6 +160,7 @@ public final class Content {
                     output.accept(clotheslineItem);
                     output.accept(standItem);
                     output.accept(sensorItem);
+                    output.accept(drumItem);
                 }).build();
     }
 
