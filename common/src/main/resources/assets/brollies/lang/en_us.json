@@ -16,9 +16,9 @@
   "tooltip.brollies.copper_umbrella": "Warning: attracts lightning to you in thunderstorms!",
   "tooltip.brollies.phantom_umbrella": "Slows your fall, and campfire smoke lifts you up",
   "tooltip.brollies.patio_parasol": "Shelters the 3x3 area beneath it. Right-click to open or close",
-  "tooltip.brollies.patio_parasol.more": "Use a stick to make it taller, or a dye to change its colour",
+  "tooltip.brollies.patio_parasol.more": "Right-click it with a stick to make it taller, up to 4 blocks. A dye changes its colour",
   "tooltip.brollies.mushroom_parasol": "Shelters the 3x3 area beneath it. Land on top to bounce",
-  "tooltip.brollies.mushroom_parasol.more": "Right-click to open or close, or use a stick to make it taller",
+  "tooltip.brollies.mushroom_parasol.more": "Right-click to open or close. Use a stick on it to make it taller, up to 4 blocks",
   "tooltip.brollies.umbrella_stand": "Holds up to four umbrellas",
   "block.brollies.rain_sensor": "Rain Sensor",
   "tooltip.brollies.rain_sensor": "Gives a redstone signal when rain falls on it. Right-click to reverse it",
@@ -28,7 +28,7 @@
   "block.brollies.wind_chimes": "Wind Chimes",
   "block.brollies.hanging_umbrella": "Hanging Umbrella",
   "tooltip.brollies.nether_parasol": "Shelters the 3x3 area beneath it, and glows",
-  "tooltip.brollies.nether_parasol.more": "Right-click to open or close, or use a stick to make it taller",
+  "tooltip.brollies.nether_parasol.more": "Right-click to open or close. Use a stick on it to make it taller, up to 4 blocks",
   "tooltip.brollies.awning": "Hang it on a wall. Shelters its own space and the one in front",
   "tooltip.brollies.awning.more": "Right-click to open or close the whole row, or use a dye to change its colour",
   "tooltip.brollies.wind_chimes": "Hang it from a ceiling, a wall or a parasol pole. Rings more in bad weather",
@@ -53,5 +53,11 @@
   "pattern.brollies.moon": "%s moon",
   "pattern.brollies.fish": "%s fish",
   "pattern.brollies.lightning": "%s lightning",
-  "pattern.brollies.glows": "Glows in the dark"
+  "pattern.brollies.glows": "Glows in the dark",
+  "message.brollies.parasol_overlaps": "No room: it would overlap the parasol next to it",
+  "message.brollies.use_stick": "Right-click it with a stick to make it taller, up to %s blocks",
+  "message.brollies.taller": "%s of %s blocks tall. Add another stick to go higher",
+  "message.brollies.tallest_now": "%s blocks tall. This is as tall as it gets",
+  "message.brollies.tallest": "This parasol is as tall as it gets",
+  "message.brollies.no_height": "There is no room above it"
 }

@@ -1,8 +1,12 @@
 package io.github.loaflover.brollies;
 
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -52,6 +56,8 @@ public abstract class ParasolBlockBase extends Block implements Canopy {
     /** Hangs from the top part. Always "none" on the others. */
     public static final EnumProperty<Lamp> LAMP = EnumProperty.create("lamp", Lamp.class);
     private static final int MAX_HEIGHT = 4;
+    /** Who has made one taller since the game started. Everyone else reads how, after placing one. */
+    private static final Set<UUID> KNOW_STICKS = ConcurrentHashMap.newKeySet();
 
     private static final VoxelShape LOWER = Shapes.or(Block.box(4, 0, 4, 12, 3, 12), Block.box(7, 3, 7, 9, 16, 9));
     private static final VoxelShape POLE = Block.box(7, 0, 7, 9, 16, 9);
@@ -112,12 +118,34 @@ public abstract class ParasolBlockBase extends Block implements Canopy {
         BlockPos above = context.getClickedPos().above();
         Level level = context.getLevel();
         if (above.getY() >= level.getMaxBuildHeight() || !level.getBlockState(above).canBeReplaced(context)) return null;
+        if (overlaps(level, above, above)) {
+            if (context.getPlayer() != null) tell(context.getPlayer(), "message.brollies.parasol_overlaps");
+            return null;
+        }
         return defaultBlockState().setValue(POWERED, level.hasNeighborSignal(context.getClickedPos()));
+    }
+
+    /**
+     * Whether a canopy at top would run into that of another parasol, open or closed. Those that already stand like that stay.
+     * own: the top of the parasol that asks, which does not count.
+     */
+    private static boolean overlaps(LevelReader level, BlockPos top, BlockPos own) {
+        for (BlockPos p : BlockPos.betweenClosed(top.offset(-2, -1, -2), top.offset(2, 1, 2))) {
+            BlockState other = level.getBlockState(p);
+            if (!p.equals(own) && other.getBlock() instanceof ParasolBlockBase && isTop(other)) return true;
+        }
+        return false;
+    }
+
+    /** A line above the hotbar. Only the server sends it, so it shows once. */
+    private static void tell(Player player, String message, Object... words) {
+        if (!player.level().isClientSide) player.displayClientMessage(Component.translatable(message, words), true);
     }
 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         level.setBlock(pos.above(), state.setValue(HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
+        if (placer instanceof Player player && !KNOW_STICKS.contains(player.getUUID())) tell(player, "message.brollies.use_stick", MAX_HEIGHT);
     }
 
     private static boolean isBase(BlockState state) {
@@ -246,13 +274,24 @@ public abstract class ParasolBlockBase extends Block implements Canopy {
     private static InteractionResult extend(Level level, BlockPos base, BlockPos top, Player player, ItemStack held) {
         BlockPos above = top.above();
         if (above.getY() - base.getY() >= MAX_HEIGHT || above.getY() >= level.getMaxBuildHeight()
-                || !level.getBlockState(above).isAir()) return InteractionResult.PASS;
+                || !level.getBlockState(above).isAir()) {
+            tell(player, above.getY() - base.getY() >= MAX_HEIGHT ? "message.brollies.tallest" : "message.brollies.no_height");
+            return InteractionResult.CONSUME;
+        }
+        // One that is in the way already may still get out of it.
+        if (overlaps(level, above, top) && !overlaps(level, top, top)) {
+            tell(player, "message.brollies.parasol_overlaps");
+            return InteractionResult.CONSUME;
+        }
         if (!level.isClientSide) {
             BlockState canopy = level.getBlockState(top);
             level.setBlock(above, canopy, Block.UPDATE_ALL);
             level.setBlock(top, canopy.setValue(HALF, DoubleBlockHalf.LOWER).setValue(MIDDLE, true).setValue(LAMP, Lamp.NONE), Block.UPDATE_ALL);
             if (!player.getAbilities().instabuild) held.shrink(1);
             level.playSound(null, top, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.0F, 1.1F);
+            KNOW_STICKS.add(player.getUUID());
+            int height = above.getY() - base.getY() + 1;
+            tell(player, height < MAX_HEIGHT ? "message.brollies.taller" : "message.brollies.tallest_now", height, MAX_HEIGHT);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
