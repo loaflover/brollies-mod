@@ -70,14 +70,14 @@ Main: Cosmetic. Also: Armor, Tools, and Weapons; Adventure and RPG.
 | `brollies-fabric-1.20.1-1.6.0.jar` | 1.20.1 | Fabric (tested on loader 0.16.14 and 0.20.1) | Fabric API |
 | `brollies-neoforge-1.21.1-1.6.0.jar` | 1.21, 1.21.1 | NeoForge (tested on 21.0.167 and 21.1.268) | nothing else |
 | `brollies-fabric-1.21.1-1.6.0.jar` | 1.21, 1.21.1 | Fabric (tested on loader 0.16.14) | Fabric API |
-| `brollies-neoforge-26.1-1.6.0.jar` | 26.1.2 | NeoForge (tested on 26.1.2.130) | nothing else |
-| `brollies-fabric-26.1-1.6.0.jar` | 26.1, 26.1.1, 26.1.2 | Fabric (tested on loader 0.20.1) | Fabric API |
-| `brollies-neoforge-26.2-1.6.0.jar` | 26.2 | NeoForge (tested on 26.2.0.95) | nothing else |
-| `brollies-fabric-26.2-1.6.0.jar` | 26.2 | Fabric (tested on loader 0.20.1) | Fabric API |
-| `brollies-neoforge-26.3-1.6.0.jar` | 26.3 | NeoForge (tested on 26.3.0.119) | nothing else |
-| `brollies-fabric-26.3-1.6.0.jar` | 26.3 | Fabric (tested on loader 0.20.1) | Fabric API |
-| `brollies-neoforge-26.4-1.6.0.jar` | 26.4, 26.4.1 | NeoForge (tested on 26.4.0.34-beta and 26.4.1.5-beta, there are only betas so far) | nothing else |
-| `brollies-fabric-26.4-1.6.0.jar` | 26.4, 26.4.1 | Fabric (tested on loader 0.20.1) | Fabric API |
+| `brollies-neoforge-26.1-1.6.0.jar` | 26.1.2 | NeoForge (tested on 26.1.2.71 and 26.1.2.130) | nothing else |
+| `brollies-fabric-26.1-1.6.0.jar` | 26.1, 26.1.1, 26.1.2 | Fabric (tested on loader 0.18.4 and 0.20.1) | Fabric API |
+| `brollies-neoforge-26.2-1.6.0.jar` | 26.2 | NeoForge (tested on 26.2.0.57 and 26.2.0.95) | nothing else |
+| `brollies-fabric-26.2-1.6.0.jar` | 26.2 | Fabric (tested on loader 0.18.4 and 0.20.1) | Fabric API |
+| `brollies-neoforge-26.3-1.6.0.jar` | 26.3 | NeoForge (tested on 26.3.0.76 and 26.3.0.119) | nothing else |
+| `brollies-fabric-26.3-1.6.0.jar` | 26.3 | Fabric (tested on loader 0.19.3 and 0.20.1) | Fabric API |
+| `brollies-neoforge-26.4-1.6.0.jar` | 26.4, 26.4.1 | NeoForge (tested on 26.4.0.0-beta, 26.4.0.34-beta and 26.4.1.5-beta, there are only betas so far) | nothing else |
+| `brollies-fabric-26.4-1.6.0.jar` | 26.4, 26.4.1 | Fabric (tested on loader 0.20.0 and 0.20.1) | Fabric API |
 
 ## Pictures
 
