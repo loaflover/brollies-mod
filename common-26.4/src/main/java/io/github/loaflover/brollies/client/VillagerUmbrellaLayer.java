@@ -24,8 +24,8 @@ public class VillagerUmbrellaLayer<M extends EntityModel<VillagerRenderState>> e
         ItemStackRenderState umbrella = ((RainyVillager) villager).brollies$umbrella();
         if (umbrella.isEmpty()) return;
         pose.pushPose();
-        if (villager.isBaby) { // half as big, measured from the feet
-            pose.translate(0, 1.501F, 0);
+        if (villager.isBaby) { // half as big, measured from the feet, and kept out of its big face
+            pose.translate(-0.1F, 1.501F, -0.1F);
             pose.scale(0.5F, 0.5F, 0.5F);
             pose.translate(0, -1.501F, 0);
         }
