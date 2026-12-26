@@ -1,0 +1,10 @@
+# What 26.1 calls or does in an older way. Comes after the names.txt of the later versions.
+
+BlockItemTags\.SMALL_FLOWERS\.item\(\) => ItemTags.SMALL_FLOWERS
+
+# Making this is only open to the loaders, each in its own way
+[Content.java] new BlockEntityType<>\(StandBlockEntity::new, java\.util\.Set\.of\(stand, hanging, clothesline, parasolBanner\)\) => StandType.of(stand, hanging, clothesline, parasolBanner)
+
+# Bouncing is up to the block
+[MushroomParasolBlock.java] The game does it by itself\.  => 
+[MushroomParasolBlock.java] public float getBounceRestitution\(\) \{\n        return bouncy \? 1 : 0;\n => public void updateEntityMovementAfterFallOn(BlockGetter level, Entity entity) {\n        Vec3 speed = entity.getDeltaMovement();\n        if (!bouncy || entity.isSuppressingBounce() || speed.y > -SOFTEST_BOUNCE) super.updateEntityMovementAfterFallOn(level, entity);\n        else entity.setDeltaMovement(speed.x, -speed.y * (entity instanceof LivingEntity ? 1.0 : 0.8), speed.z);\n

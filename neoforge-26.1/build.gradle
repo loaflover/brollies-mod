@@ -1,0 +1,12 @@
+plugins { id 'net.neoforged.moddev' }
+apply from: rootProject.file('gradle/common.gradle')
+apply from: rootProject.file('gradle/modern.gradle')
+modern 'common-26.4', 'common-26.3', 'common-26.2', 'common-26.1'
+neoForge {
+    version = neoforge_261
+    runs {
+        client { client() }
+    }
+    mods { brollies { sourceSet sourceSets.main } }
+}
+processResources { exclude 'data/minecraft/tags/block/blocks_motion_no_leaves.json' } // only 26.3 and later read it
