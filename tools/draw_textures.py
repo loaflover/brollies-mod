@@ -642,21 +642,21 @@ def brellasmith():
 
 def rain_drum():
     """A steel drum seen from above, with eight bronze tongues around the middle, and its side."""
-    steel = dict(O="1f3a40", D="2c545b", M="3f7f86", L="62a9ab", H="ffe0a0", B="d9984f", b="8f5a2c")
+    steel = dict(O="1f3a40", D="2c545b", M="3f7f86", L="62a9ab", S="c4ece8", B="e0a356")
     art("block/rain_drum_top", [
         "OOOOOOOOOOOOOOOO",
         "OOODLLLLLLLLDOOO",
         "OODLMMMMMMMMLDOO",
-        "ODLMMMMBBMMMMLDO",
+        "ODLMMMDBBDMMMLDO",
         "OLMMBBDBBDBBMMLO",
+        "OLMMBBMDDMBBMMLO",
+        "OLMDDMLLLLMDDMLO",
+        "OLMBBDLSLLDBBMLO",
+        "OLMBBDLLLLDBBMLO",
+        "OLMDDMLLLLMDDMLO",
+        "OLMMBBMDDMBBMMLO",
         "OLMMBBDBBDBBMMLO",
-        "OLMMDDDBBDDDMMLO",
-        "OLMBBBBHHBBBBMLO",
-        "OLMBBBBHHBBBBMLO",
-        "OLMMDDDBBDDDMMLO",
-        "OLMMBBDBBDBBMMLO",
-        "OLMMBBDBBDBBMMLO",
-        "ODLMMMMBBMMMMLDO",
+        "ODLMMMDBBDMMMLDO",
         "OODLMMMMMMMMLDOO",
         "OOODLLLLLLLLDOOO",
         "OOOOOOOOOOOOOOOO",
