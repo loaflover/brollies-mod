@@ -105,6 +105,10 @@ The Fabric version also needs Fabric API.
 | 1.20.1 | Fabric, with Fabric API |
 | 1.21, 1.21.1 | NeoForge 21.0 or newer |
 | 1.21, 1.21.1 | Fabric, with Fabric API |
+| 26.1.2 | NeoForge |
+| 26.1, 26.1.1, 26.1.2 | Fabric, with Fabric API |
+| 26.2 | NeoForge |
+| 26.2 | Fabric, with Fabric API |
 | 26.3 | NeoForge |
 | 26.3 | Fabric, with Fabric API |
 | 26.4, 26.4.1 | NeoForge (there are only beta versions of it so far) |

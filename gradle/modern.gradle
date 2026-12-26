@@ -12,7 +12,7 @@ ext.modern = { String... folders ->
     def adapt = tasks.register('adaptSources') {
         def names = own.collect { new File(it.parentFile.parentFile, 'names.txt') }.findAll { it.exists() }
         inputs.dir shared
-        own.each { inputs.dir it }
+        own.findAll { it.exists() }.each { inputs.dir it } // a version may only need a names.txt
         inputs.files names
         outputs.dir javaOut
         outputs.dir resourcesOut
@@ -30,6 +30,7 @@ ext.modern = { String... folders ->
             }
             [javaOut, resourcesOut].each { delete it.get().asFile }
             ([shared] + own).eachWithIndex { root, place ->
+                if (!root.exists()) return
                 root.eachFileRecurse(groovy.io.FileType.FILES) { file ->
                     def path = root.toPath().relativize(file.toPath()).toString()
                     def later = own.drop(place).any { new File(it, path).exists() }
