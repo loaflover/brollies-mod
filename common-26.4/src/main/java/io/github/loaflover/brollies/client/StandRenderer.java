@@ -119,6 +119,7 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity, Stan
         if (worn == null || !TOPS.containsKey(worn.slot())) return;
         if (dummy == null || dummy.level() != level) {
             dummy = new ArmorStand(level, 0, 0, 0);
+            dummy.setId(-1); // the game asks for one, and only gives it to what is in the world
             dummy.setInvisible(true); // leaves the wooden body out, and draws only what it wears
             dummy.setRightArmPose(new Rotations(0, 0, 9));
             dummy.setLeftArmPose(new Rotations(0, 0, -9));

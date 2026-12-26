@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All rights reserved; free to use in modpacks (see LICENSE)"
+[[mods]]
+modId="${id}"
+version="${version}"
+displayName="${name}"
+authors="${authors}"
+description="${description}"
+logoFile="brollies_icon.png"
+[[mixins]]
+config="brollies.mixins.json"
+[[dependencies.${id}]]
+modId="neoforge"
+type="required"
+versionRange="[26.4.0.0-beta,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.${id}]]
+modId="minecraft"
+type="required"
+versionRange="[26.4,26.5)"
+ordering="NONE"
+side="BOTH"
