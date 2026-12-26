@@ -546,11 +546,13 @@ def lines():
     model("string_lights_start", texture, [rope(-7, 0, 12, 0.3, 12)])
     model("string_lights_end", texture, [rope(16, 23, 12, 0.3, 12)])
     line_state("string_lights")
-    # From 26.1 on, a bulb that takes no shade says so in another way.
+    # From 26.3 on, a bulb that takes no shade says so in another way.
+    old = json.loads((OUT / "models/block/string_lights.json").read_text())
+    write("models/block/string_lights", old, ROOT / "common-26.2/src/main/resources/assets/brollies")
     for part in parts:
         if part.pop("shade", True) is False:
             part["shade_direction_override"] = "up"
-    write("models/block/string_lights", {**json.loads((OUT / "models/block/string_lights.json").read_text()), "elements": parts}, NEW)
+    write("models/block/string_lights", {**old, "elements": parts}, NEW)
 
     texture = "brollies:block/clothesline"
     model("clothesline", texture, [rope(0, 16, 13, 0.35, 0)])

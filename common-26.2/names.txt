@@ -1,0 +1,24 @@
+# What 26.2 and older still call by an older name. Comes after common-26.4/names.txt and common-26.3/names.txt.
+
+player\.drop\(out, false, net\.minecraft\.util\.Prediction\.SERVER_ONLY\) => player.drop(out, false)
+\bPushReaction\.POPPED\b => PushReaction.DESTROY
+
+# The pose is turned with a rotation, not with an axis and an angle
+\bpose\.rotateDegrees\(Axis\.(\w+), (.*)\); => pose.mulPose(Axis.$1.rotationDegrees($2));
+
+# Every block names its own codec
+[StandBlock.java] public StandBlock\(\) \{\} => public static final com.mojang.serialization.MapCodec<StandBlock> CODEC = simpleCodec(StandBlock::new);\n\n    public StandBlock() {}\n\n    @Override\n    protected com.mojang.serialization.MapCodec<StandBlock> codec() {\n        return CODEC;\n    }
+
+# A block is not told that something bounced off it, so it finds out while something falls on it
+[MushroomParasolBlock.java] @Override\n    public void bounceOn\( => private void bounceOn(
+[MushroomParasolBlock.java] else entity\.causeFallDamage\(distance, 0\.0F, level\.damageSources\(\)\.fall\(\)\); => else {\n            entity.causeFallDamage(distance, 0.0F, level.damageSources().fall());\n            if (entity.getDeltaMovement().y < -SOFTEST_BOUNCE) bounceOn(level, state, pos, entity, distance);\n        }
+
+# Items are drawn from a plain list of faces
+[GlowModel.java] import net\.minecraft\.client\.resources\.model\.geometry\.ItemQuads;\n => 
+[GlowModel.java] private final ItemQuads quads; => private final List<BakedQuad> quads;
+[GlowModel.java] ItemQuads\.split\(quads\) => quads
+[GlowModel.java] layer\.setQuads\(quads\) => layer.prepareQuadList().addAll(quads)
+[GlowModel.java] m\.itemGlintRenderType\(\),\s+m\.itemGlintSpecialRenderType\(\),\s+ => 
+[GlowModel.java] m\.shadeDirectionOverride\(\) => m.shade()
+[StandRenderer.java] Sheets\.BANNER_BASE, sprites, 0\) => Sheets.BANNER_BASE, sprites, 0, null)
+[StandRenderer.java] state\.banner, state\.patterns\) => state.banner, state.patterns, null)

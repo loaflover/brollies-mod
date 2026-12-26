@@ -3,7 +3,8 @@
 
 Run from anywhere:  python3 make_data.py
 1.20.1 and 1.21.1 use different folder names and a different recipe result format.
-26.4 writes ingredients, conditions and changes to an item in shorter ways. What is made for 1.21.1 is turned into that.
+26.3 and later write ingredients, conditions and changes to an item in shorter ways. What is made for 1.21.1 is turned into that.
+26.2 does so for ingredients only. Its folder holds just the files that differ from those in common-26.4.
 """
 import json
 from pathlib import Path
@@ -49,9 +50,12 @@ UMBRELLAS = [f"{MOD}:{n}" for n in RECIPES if n.endswith("brella")]
 
 
 def write(base, path, data):
+    text = json.dumps(data, indent=2) + "\n"
+    if base == "common-26.2" and text == (ROOT / "common-26.4/src/main/resources/data" / path).read_text():
+        return
     file = ROOT / base / "src/main/resources/data" / path
     file.parent.mkdir(parents=True, exist_ok=True)
-    file.write_text(json.dumps(data, indent=2) + "\n")
+    file.write_text(text)
 
 
 def shorter(data):
@@ -84,10 +88,10 @@ def tag(*values):
     return {"replace": False, "values": list(values)}
 
 
-for base in ("common-1.20.1", "common-1.21.1", "common-26.4"):
+for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
     new = base != "common-1.20.1"
+    newer = base.startswith("common-26")
     newest = base == "common-26.4"
-    adapt = shorter if newest else lambda data: data
     s = "" if new else "s"  # 1.21 dropped the plural folder names
     crafts = {}
     for name, (pattern, key, unlock, category, *count) in RECIPES.items():
@@ -112,7 +116,7 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4"):
     write(base, f"{MOD}/tags/item{s}/clothes.json", tag(*(f"minecraft:leather_{p}" for p in ("helmet", "chestplate", "leggings", "boots"))))
     write(base, f"{MOD}/tags/item{s}/dyes.json", tag(*(f"minecraft:{d}_dye" for d in DYES)))
     for name, (unlock, craft) in crafts.items():
-        write(base, f"{MOD}/recipe{s}/{name}.json", adapt(craft))
+        write(base, f"{MOD}/recipe{s}/{name}.json", shorter(craft) if newer else craft)
         if new:
             predicate = {"items": "#" + unlock["tag"] if "tag" in unlock else unlock["item"]}
         else:
@@ -153,26 +157,28 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4"):
         if block.endswith("parasol"):
             entries += [{"type": "minecraft:item", "name": f"minecraft:{item}", "conditions": [state(half="upper", lamp=lamp)]}
                         for lamp, item in (("lantern", "lantern"), ("soul", "soul_lantern"))]
-        write(base, f"{MOD}/loot_table{s}/blocks/{block}.json", adapt({
+        loot = {
             "type": "minecraft:block",
             "pools": [{"rolls": 1, "bonus_rolls": 0, "entries": [e],
                        "conditions": [{"condition": "minecraft:survives_explosion"}]} for e in entries],
-        }))
+        }
+        write(base, f"{MOD}/loot_table{s}/blocks/{block}.json", shorter(loot) if newest else loot)
 
     write(base, f"minecraft/tags/block{s}/mineable/axe.json", tag(*(f"{MOD}:{b}" for b in (*PARASOLS, "awning", "wind_chimes", "rain_sensor"))))
     write(base, f"minecraft/tags/block{s}/mineable/pickaxe.json", tag(f"{MOD}:umbrella_stand"))
-    if newest:
+    if newer:
         # Dyeing is a recipe like others now, and what the wandering trader sells is data too.
         write(base, f"{MOD}/recipe/umbrella_dyed.json", {"type": "minecraft:crafting_dye", "group": "dyed_umbrella", "target": f"{MOD}:umbrella",
                                                          "dye": "#minecraft:dyes", "result": {"id": f"{MOD}:umbrella"}})
-        # What rain, snow and lightning stop on. Older versions work that out from the shape of a block.
+        # What rain, snow and lightning stop on. 26.2 and older work that out from the shape of a block.
         write(base, "minecraft/tags/block/blocks_motion_no_leaves.json", tag(*(f"{MOD}:{b}" for b in (*PARASOLS, "awning", "hanging_umbrella", "rain_sensor"))))
         # Twice in a list of which two are taken, so about one trader in five has one.
         trades = [f"wandering_trader/rare_umbrella{n}" for n in ("", "_2")]
         for trade in trades:
             write(base, f"{MOD}/villager_trade/{trade}.json", {
                 "wants": {"id": "minecraft:emerald", "count": {"type": "minecraft:uniform", "min": 8, "max": 14}},
-                "gives": {"id": f"{MOD}:umbrella"}, "given_item_modifier": {"type": f"{MOD}:rare_pattern"},
+                "gives": {"id": f"{MOD}:umbrella"},
+                **({"given_item_modifier": {"type": f"{MOD}:rare_pattern"}} if newest else {"given_item_modifiers": [{"function": f"{MOD}:rare_pattern"}]}),
                 "max_uses": 1, "xp": 5, "reputation_discount": 0.05})
         write(base, "minecraft/tags/villager_trade/wandering_trader/uncommon.json", tag(*(f"{MOD}:{t}" for t in trades)))
     elif new:
