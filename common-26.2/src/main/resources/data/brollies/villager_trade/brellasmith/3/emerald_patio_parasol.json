@@ -1,0 +1,19 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 5
+  },
+  "gives": {
+    "id": "brollies:patio_parasol",
+    "count": 1
+  },
+  "given_item_modifiers": [
+    {
+      "function": "brollies:smith_finish",
+      "finish": "coloured"
+    }
+  ],
+  "max_uses": 12,
+  "xp": 10,
+  "reputation_discount": 0.05
+}

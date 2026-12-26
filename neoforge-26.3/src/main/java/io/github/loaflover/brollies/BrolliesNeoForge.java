@@ -19,9 +19,14 @@ public class BrolliesNeoForge {
     private void register(RegisterEvent event) {
         event.register(Registries.SOUND_EVENT, helper -> Content.sounds(helper::register));
         event.register(Registries.BLOCK, helper -> Content.blocks(helper::register));
+        event.register(Registries.POINT_OF_INTEREST_TYPE, helper -> Brellasmith.jobSites(helper::register));
+        event.register(Registries.VILLAGER_PROFESSION, helper -> Brellasmith.professions(helper::register));
         event.register(Registries.ITEM, helper -> Content.items(helper::register));
         event.register(Registries.BLOCK_ENTITY_TYPE, helper -> Content.blockEntities(helper::register));
-        event.register(Registries.LOOT_FUNCTION_TYPE, helper -> helper.register(Brollies.id(RareUmbrella.ID), RareUmbrella.CODEC));
+        event.register(Registries.LOOT_FUNCTION_TYPE, helper -> {
+            helper.register(Brollies.id(RareUmbrella.ID), RareUmbrella.CODEC);
+            helper.register(Brollies.id(SmithFinish.ID), SmithFinish.CODEC);
+        });
         event.register(Registries.CREATIVE_MODE_TAB,
                 helper -> helper.register(Brollies.id("umbrellas"), Content.tab(CreativeModeTab.builder())));
     }

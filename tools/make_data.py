@@ -47,6 +47,14 @@ RECIPES = {
 # What to add to an umbrella and a dye. UmbrellaPattern.java has the same list.
 PATTERNS = {"stripes": {"item": "minecraft:string"}, "dots": {"item": "minecraft:slime_ball"}, "rim": {"item": "minecraft:leather"},
             "creeper": {"item": "minecraft:gunpowder"}, "flowers": {"tag": "minecraft:small_flowers"}, "stars": {"item": "minecraft:glowstone_dust"}}
+# What the Brellasmith buys and sells at each level: (item, count, emeralds, uses, xp, finish). Brellasmith.java has the same list for the older versions.
+SMITH_BUYS = {1: [("white_wool", 18, 16, 2), ("paper", 24, 16, 2)], 2: [("bamboo", 32, 16, 10), ("red_wool", 18, 16, 10)], 3: [("copper_ingot", 12, 12, 20)],
+              4: [("blue_wool", 16, 12, 30)], 5: []}
+SMITH_SELLS = {1: [("paper_umbrella", 1, 2, 12, 1, None), ("umbrella", 1, 4, 12, 2, "coloured")],
+               2: [("clothesline", 8, 2, 12, 5, None), ("string_lights", 8, 3, 12, 5, None), ("awning", 2, 3, 12, 5, "coloured")],
+               3: [("wind_chimes", 1, 4, 12, 10, None), ("patio_parasol", 1, 5, 12, 10, "coloured"), ("umbrella", 1, 6, 12, 10, "patterned")],
+               4: [("copper_umbrella", 1, 9, 6, 15, None), ("rain_sensor", 1, 6, 12, 15, None)],
+               5: [("rain_drum", 1, 10, 12, 30, None), ("umbrella", 1, 12, 6, 30, "glowing")]}
 DYES = ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")
 PARASOLS = [n for n in RECIPES if n.endswith("parasol")]
 UMBRELLAS = [f"{MOD}:{n}" for n in RECIPES if n.endswith("brella")]
@@ -167,6 +175,7 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
 
     write(base, f"minecraft/tags/block{s}/mineable/axe.json", tag(*(f"{MOD}:{b}" for b in (*PARASOLS, "awning", "wind_chimes", "rain_sensor"))))
     write(base, f"minecraft/tags/block{s}/mineable/pickaxe.json", tag(f"{MOD}:umbrella_stand", f"{MOD}:rain_drum"))
+    write(base, "minecraft/tags/point_of_interest_type/acquirable_job_site.json", tag(f"{MOD}:brellasmith"))
     if newer:
         # Dyeing is a recipe like others now, and what the wandering trader sells is data too.
         write(base, f"{MOD}/recipe/umbrella_dyed.json", {"type": "minecraft:crafting_dye", "group": "dyed_umbrella", "target": f"{MOD}:umbrella",
@@ -182,6 +191,20 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
                 **({"given_item_modifier": {"type": f"{MOD}:rare_pattern"}} if newest else {"given_item_modifiers": [{"function": f"{MOD}:rare_pattern"}]}),
                 "max_uses": 1, "xp": 5, "reputation_discount": 0.05})
         write(base, "minecraft/tags/villager_trade/wandering_trader/uncommon.json", tag(*(f"{MOD}:{t}" for t in trades)))
+        for level in range(1, 6):
+            trades = {}
+            for item, count, uses, xp in SMITH_BUYS[level]:
+                trades[f"{item}_emerald"] = {"wants": {"id": f"minecraft:{item}", "count": count}, "gives": {"id": "minecraft:emerald"}, "max_uses": uses, "xp": xp}
+            for item, count, emeralds, uses, xp, finish in SMITH_SELLS[level]:
+                change = {} if not finish else {"given_item_modifier": {"type": f"{MOD}:smith_finish", "finish": finish}} if newest \
+                    else {"given_item_modifiers": [{"function": f"{MOD}:smith_finish", "finish": finish}]}
+                trades[f"emerald_{item}"] = {"wants": {"id": "minecraft:emerald", "count": emeralds}, "gives": {"id": f"{MOD}:{item}", "count": count}, **change,
+                                             "max_uses": uses, "xp": xp}
+            for name, trade in trades.items():
+                write(base, f"{MOD}/villager_trade/brellasmith/{level}/{name}.json", {**trade, "reputation_discount": 0.05})
+            write(base, f"{MOD}/tags/villager_trade/brellasmith/level_{level}.json", tag(*(f"{MOD}:brellasmith/{level}/{n}" for n in trades)))
+            write(base, f"{MOD}/trade_set/brellasmith/level_{level}.json", {
+                "trades": f"#{MOD}:brellasmith/level_{level}", "amount": 2, "random_sequence": f"{MOD}:trade_set/brellasmith/level_{level}"})
     elif new:
         write(base, "minecraft/tags/item/dyeable.json", tag(f"{MOD}:umbrella"))
     if new:

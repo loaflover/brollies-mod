@@ -12,6 +12,8 @@ import net\.minecraft\.world\.level\.block\.SoundType; => import net.minecraft.r
 PushReaction\.DESTROY => PushReaction.POPPED
 \bgetNormal\(\) => getUnitVec3i()
 
+net\.minecraft\.world\.entity\.npc\.VillagerProfession\b => net.minecraft.world.entity.npc.villager.VillagerProfession
+
 # Fields that became methods
 InteractionResult\.sidedSuccess\(level\.isClientSide\) => InteractionResult.SUCCESS
 \bisClientSide\b(?!\() => isClientSide()

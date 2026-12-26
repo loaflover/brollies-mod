@@ -1,6 +1,7 @@
 package io.github.loaflover.brollies;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
@@ -15,6 +16,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
@@ -89,6 +92,11 @@ public abstract class StandBlockBase extends BaseEntityBlock {
     //$     Containers.updateNeighboursAfterDestroy(state, level, pos);
     //$ }
     //#endif
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return state.is(Content.stand) && level instanceof ServerLevel ? (l, p, s, entity) -> ((StandBlockEntityBase) entity).tick((ServerLevel) l) : null;
+    }
 
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {

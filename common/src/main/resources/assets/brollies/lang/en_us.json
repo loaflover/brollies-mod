@@ -19,7 +19,7 @@
   "tooltip.brollies.patio_parasol.more": "Right-click it with a stick to make it taller, up to 4 blocks. A dye changes its colour",
   "tooltip.brollies.mushroom_parasol": "Shelters the 3x3 area beneath it. Land on top to bounce",
   "tooltip.brollies.mushroom_parasol.more": "Right-click to open or close. Use a stick on it to make it taller, up to 4 blocks",
-  "tooltip.brollies.umbrella_stand": "Holds up to four umbrellas",
+  "tooltip.brollies.umbrella_stand": "Holds up to four umbrellas. A villager who works at one becomes a Brellasmith",
   "block.brollies.rain_sensor": "Rain Sensor",
   "tooltip.brollies.rain_sensor": "Gives a redstone signal when rain falls on it. Right-click to reverse it",
   "block.brollies.crimson_mushroom_parasol": "Crimson Mushroom Parasol",
@@ -69,5 +69,8 @@
   "tooltip.brollies.rain_drum": "The rain plays it, and faster under the edge of a parasol, umbrella or awning. You can tap it too",
   "subtitles.brollies.block.wind_chimes.ring": "Wind chimes ring",
   "subtitles.brollies.block.rain_drum.note": "Rain drum plays",
-  "subtitles.brollies.block.mushroom_parasol.bounce": "Mushroom bounces"
+  "subtitles.brollies.block.mushroom_parasol.bounce": "Mushroom bounces",
+  "entity.minecraft.villager.brellasmith": "Brellasmith",
+  "entity.minecraft.villager.brollies.brellasmith": "Brellasmith",
+  "entity.brollies.villager.brellasmith": "Brellasmith"
 }

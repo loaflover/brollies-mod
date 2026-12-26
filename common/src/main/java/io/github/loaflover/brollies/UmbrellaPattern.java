@@ -19,6 +19,7 @@ public enum UmbrellaPattern {
     STRIPES, DOTS, RIM, CREEPER, FLOWERS, STARS, HEARTS, MOON, FISH, LIGHTNING;
 
     public static final List<UmbrellaPattern> RARE = List.of(HEARTS, MOON, FISH, LIGHTNING);
+    public static final List<UmbrellaPattern> CRAFTABLE = List.of(STRIPES, DOTS, RIM, CREEPER, FLOWERS, STARS);
 
     private static final String KEY = "brollies_pattern";
     private static final String COLOUR_KEY = "brollies_pattern_color";

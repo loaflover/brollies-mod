@@ -12,6 +12,8 @@ public class BrolliesFabric implements ModInitializer {
         Config.load(FabricLoader.getInstance().getConfigDir());
         Content.sounds((id, sound) -> Registry.register(BuiltInRegistries.SOUND_EVENT, id, sound));
         Content.blocks((id, block) -> Registry.register(BuiltInRegistries.BLOCK, id, block));
+        Brellasmith.jobSites((id, site) -> Registry.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, id, site));
+        Brellasmith.professions((id, profession) -> Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, id, profession));
         Content.items((id, item) -> Registry.register(BuiltInRegistries.ITEM, id, item));
         Content.blockEntities((id, type) -> Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, type));
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Brollies.id("umbrellas"), Content.tab(FabricItemGroup.builder()));

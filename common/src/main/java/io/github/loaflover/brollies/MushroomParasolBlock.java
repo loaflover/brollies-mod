@@ -93,7 +93,7 @@ public class MushroomParasolBlock extends ParasolBlock {
             return;
         }
         entity.setDeltaMovement(speed.x, -speed.y * (entity instanceof LivingEntity ? 1.0 : 0.8), speed.z);
-        entity.playSound(Content.bounceSound, 0.6F, 0.95F + 0.1F * entity.level().random.nextFloat());
+        entity.playSound(Content.bounceSound, 0.6F, 1.0F);
     }
     //#else
     //$ /** The same bounce as a slime block. The game does it by itself. Sneaking lands normally there, and here. */
@@ -104,7 +104,7 @@ public class MushroomParasolBlock extends ParasolBlock {
     //$
     //$ @Override
     //$ public void bounceOn(Level level, BlockState state, BlockPos pos, Entity entity, double distance) {
-    //$     entity.playSound(Content.bounceSound, 0.6F, 0.95F + 0.1F * entity.level().random.nextFloat());
+    //$     entity.playSound(Content.bounceSound, 0.6F, 1.0F);
     //$ }
     //#endif
 }

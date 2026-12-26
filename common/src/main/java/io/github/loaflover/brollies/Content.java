@@ -171,6 +171,7 @@ public final class Content {
     /** Call once everything is registered. */
     public static void afterRegistration() {
         Compat.washableUmbrella(UMBRELLAS.get(UmbrellaKind.WOOL));
+        Brellasmith.afterRegistration();
         //#if old
         // The wandering trader takes one thing from this list of eight, and two of them are ours.
         VillagerTrades.ItemListing rare = (trader, random) -> Compat.sold(UmbrellaPattern.rare(random), 8 + random.nextInt(7));

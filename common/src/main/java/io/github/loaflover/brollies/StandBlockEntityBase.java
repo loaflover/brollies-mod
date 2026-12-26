@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -27,6 +28,15 @@ public abstract class StandBlockEntityBase extends BlockEntity {
 
     protected StandBlockEntityBase(BlockPos pos, BlockState state) {
         super(Content.standEntity, pos, state);
+    }
+
+    /** Whether the game knows that this is a place to work at. Only asked once each time the stand is loaded. */
+    private boolean isJobSite;
+
+    void tick(ServerLevel level) {
+        if (isJobSite) return;
+        isJobSite = true;
+        Brellasmith.addJobSite(level, getBlockPos());
     }
 
     /** In the order they were put in. For reading only. */

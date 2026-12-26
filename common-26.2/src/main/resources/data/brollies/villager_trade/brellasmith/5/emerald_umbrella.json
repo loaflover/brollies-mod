@@ -1,0 +1,19 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 12
+  },
+  "gives": {
+    "id": "brollies:umbrella",
+    "count": 1
+  },
+  "given_item_modifiers": [
+    {
+      "function": "brollies:smith_finish",
+      "finish": "glowing"
+    }
+  ],
+  "max_uses": 6,
+  "xp": 30,
+  "reputation_discount": 0.05
+}

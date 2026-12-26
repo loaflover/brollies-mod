@@ -73,6 +73,10 @@ public final class Compat {
         return new MerchantOffer(new ItemCost(Items.EMERALD, emeralds), goods, 1, 5, 0.05F);
     }
 
+    public static MerchantOffer trade(Item wanted, int count, ItemStack goods, int uses, int xp) {
+        return new MerchantOffer(new ItemCost(wanted, count), goods, uses, xp, 0.05F);
+    }
+
     /** Data of our own on an item. For reading only. */
     public static CompoundTag extra(ItemStack stack) {
         return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();

@@ -579,6 +579,67 @@ def small_parts(tube, line):
     save("entity/small_parts", img)
 
 
+def brellasmith():
+    """A yellow raincoat and a sou'wester. 64x64, laid out like every villager: see VillagerModel in the game."""
+    coat = dict(o="8a5a10", d="c98a1c", m="e8b02c", l="f7cc4e", h="ffe58a")
+    button, umbrella = "3b4a66", ("b33a34", "f1e6d2", "5e3b1e")
+    for folder, arms in (("villager", 8), ("zombie_villager", 12)):
+        rnd = random.Random(5)
+        img = Image.new("RGBA", (64, 64), CLEAR)
+
+        def cloth(x0, y0, w, h, edge=True):
+            for y in range(y0, y0 + h):
+                for x in range(x0, x0 + w):
+                    side = x in (x0, x0 + w - 1)
+                    tone = "d" if edge and (side or y == y0 + h - 1) else rnd.choice("mmmmmml" if (x - x0) * 2 < w else "mmmmmmd")
+                    img.putpixel((x, y), rgb(coat[tone]))
+
+        def dot(colour, *points):
+            for x, y in points:
+                img.putpixel((x, y), rgb(colour))
+        # The hat: its top, a band around the head, longer at the back, and the wide brim.
+        cloth(40, 0, 8, 8, False)
+        for x0, low in ((32, 12), (40, 11), (48, 12), (56, 15)):
+            cloth(x0, 8, 8, low - 8, False)
+            dot(coat["d"], *((x, low - 1) for x in range(x0, x0 + 8)))
+            dot(coat["h"], *((x, 8) for x in range(x0 + 1, x0 + 7)))
+        cloth(31, 48, 16, 16)   # the brim from above, and from below
+        cloth(48, 48, 16, 16)
+        cloth(30, 48, 1, 16, False)
+        cloth(47, 48, 1, 16, False)
+        cloth(31, 47, 32, 1, False)
+        dot(coat["o"], *((x, y) for x in range(35, 43) for y in (52, 59)), *((x, y) for x in (35, 42) for y in range(52, 60)))
+        # The coat, over the body and the long robe.
+        for x0, w in ((16, 6), (22, 8), (30, 6), (36, 8)):
+            cloth(x0, 26, w, 12, False)
+        cloth(22, 20, 8, 6, False)
+        for x0, w in ((0, 6), (6, 8), (14, 6), (20, 8)):
+            cloth(x0, 44, w, 18, False)
+            dot(coat["o"], *((x, 61) for x in range(x0, x0 + w)))
+            dot(coat["d"], *((x, 60) for x in range(x0, x0 + w)))
+            dot(coat["h"], *((x, 44) for x in range(x0, x0 + w)))
+        cloth(6, 38, 8, 6, False)
+        dot(coat["o"], *((10, y) for y in range(45, 62)))        # where it closes
+        dot(button, (8, 47), (8, 51), (8, 55))
+        dot(coat["o"], (7, 57), (8, 57), (11, 57), (12, 57))     # pockets
+        # A small umbrella on the back.
+        red, white, wood = umbrella
+        dot(red, (23, 47), (24, 47), (22, 48), (25, 48), (21, 49), (24, 49), (22, 50), (26, 49), (25, 50), (21, 50))
+        dot(white, (23, 48), (24, 48), (22, 49), (23, 49), (25, 49), (23, 50), (24, 50), (26, 50))
+        dot(wood, (24, 51), (24, 52), (24, 53), (24, 54), (23, 55), (22, 54))
+        # The sleeves.
+        for x0 in (44, 48, 52, 56):
+            cloth(x0, 26, 4, arms, False)
+            dot(coat["o"], *((x, 25 + arms) for x in range(x0, x0 + 4)))
+        cloth(48, 22, 8, 4, False)
+        if folder == "villager":  # the part where the arms are crossed
+            for x0, w in ((40, 4), (44, 8), (52, 4), (56, 8)):
+                cloth(x0, 42, w, 4, False)
+            cloth(44, 38, 16, 4, False)
+        save(f"entity/{folder}/profession/brellasmith", img)
+        (TEX / f"entity/{folder}/profession/brellasmith.png.mcmeta").write_text('{\n  "villager": {\n    "hat": "full"\n  }\n}\n')
+
+
 def rain_drum():
     """A steel drum seen from above, with eight tongues around the middle, and its side."""
     steel = dict(O="22333a", D="3a5560", M="557a86", L="7aa3ad", H="a9cbd0", B="c98a4a", b="8f5a2c")
@@ -833,6 +894,7 @@ if __name__ == "__main__":
     mushroom_parasols()
     awning_and_chimes()
     rain_drum()
+    brellasmith()
     lines()
     blocks()
     mod_icon()
