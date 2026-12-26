@@ -68,3 +68,8 @@ ext.modern = { String... folders ->
     tasks.named('compileJava') { dependsOn adapt }
     tasks.named('processResources') { dependsOn adapt }
 }
+// Newer mixin libraries store the "at" of a @Redirect as a list. Older loaders crash on that, newer ones read both,
+// so every version is compiled with an old library. The game itself still runs with the one of its loader.
+configurations.named('compileClasspath') {
+    resolutionStrategy.force 'net.fabricmc:sponge-mixin:0.17.0+mixin.0.8.7'
+}
