@@ -1,0 +1,11 @@
+# What 26.3 and older still call by an older name. Comes after common-26.4/names.txt. See gradle/modern.gradle.
+
+# The sounds of a block are an object here, and not data
+import net\.minecraft\.world\.level\.block\.sounds\.BlockSoundSet; => import net.minecraft.world.level.block.SoundType;
+import net\.minecraft\.world\.level\.block\.sounds\.BlockSoundSets;\n => 
+\bResourceKey<BlockSoundSet> => SoundType
+\bBlockSoundSets\. => SoundType.
+
+import net\.minecraft\.util\.CommonColors;\n => 
+\bCommonColors\.TEXTURE_TINT_COLORS\.pick\(colour\) => colour.getTextureDiffuseColor()
+[StandBlockEntity.java] \bHolderGetter\b => HolderLookup

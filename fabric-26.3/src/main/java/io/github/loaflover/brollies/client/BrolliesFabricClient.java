@@ -1,0 +1,31 @@
+package io.github.loaflover.brollies.client;
+
+import io.github.loaflover.brollies.Brollies;
+import io.github.loaflover.brollies.Content;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.minecraft.client.color.item.ItemTintSources;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.entity.VillagerRenderer;
+import net.minecraft.client.renderer.entity.WanderingTraderRenderer;
+import net.minecraft.client.renderer.item.ItemModels;
+import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties;
+
+public class BrolliesFabricClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        ItemTintSources.ID_MAPPER.put(Brollies.id("cloth"), UmbrellaModels.ClothTint.CODEC);
+        ItemTintSources.ID_MAPPER.put(Brollies.id("pattern"), UmbrellaModels.PatternTint.CODEC);
+        ItemTintSources.ID_MAPPER.put(Brollies.id("stripes"), UmbrellaModels.StripesTint.CODEC);
+        SelectItemModelProperties.ID_MAPPER.put(Brollies.id("pattern"), UmbrellaModels.Pattern.TYPE);
+        ItemModels.ID_MAPPER.put(Brollies.id("glow_model"), GlowModel.Unbaked.CODEC);
+        BlockColorRegistry.register(UmbrellaModels.CLOTH, Content.parasol, Content.awning);
+        BlockColorRegistry.register(UmbrellaModels.BULBS, Content.lights);
+        BlockEntityRenderers.register(Content.standEntity, StandRenderer::new);
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (renderer instanceof VillagerRenderer villager) helper.register(new VillagerUmbrellaLayer<>(villager));
+            else if (renderer instanceof WanderingTraderRenderer trader) helper.register(new VillagerUmbrellaLayer<>(trader));
+        });
+    }
+}
