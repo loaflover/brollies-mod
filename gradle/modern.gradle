@@ -17,24 +17,25 @@ ext.modern = { String... folders ->
         outputs.dir javaOut
         outputs.dir resourcesOut
         doLast {
+            // What replaces a file, and the names to replace, count for the shared folder and every folder before their own.
             def rules = names.collectMany { file ->
+                def place = own.findIndexOf { it.parentFile.parentFile == file.parentFile }
                 file.readLines().findAll { it.contains(' => ') && !it.startsWith('#') }.collect { line ->
                     def only = null
                     def m = line =~ /^\[(\S+)\] (.*)$/
                     if (m.matches()) { only = m.group(1); line = m.group(2) }
                     def parts = line.split(' => ', 2)
-                    [only: only, from: java.util.regex.Pattern.compile(parts[0]), to: parts[1].replace('\\n', '\n'), line: line, used: false]
+                    [place: place, only: only, from: java.util.regex.Pattern.compile(parts[0]), to: parts[1].replace('\\n', '\n'), line: line, used: false]
                 }
             }
             [javaOut, resourcesOut].each { delete it.get().asFile }
-            // The later folders win.
-            (([shared] + own).collectEntries { root -> [(root): root == shared] }).each { root, adapted ->
+            ([shared] + own).eachWithIndex { root, place ->
                 root.eachFileRecurse(groovy.io.FileType.FILES) { file ->
                     def path = root.toPath().relativize(file.toPath()).toString()
-                    def later = own.drop(own.indexOf(root) + 1).any { new File(it, path).exists() }
+                    def later = own.drop(place).any { new File(it, path).exists() }
                     if (later) return
                     def out = layout.buildDirectory.file("adapted/$path").get().asFile
-                    if (!adapted || !path.endsWith('.java')) { out.parentFile.mkdirs(); out.bytes = file.bytes; return }
+                    if (!path.endsWith('.java')) { out.parentFile.mkdirs(); out.bytes = file.bytes; return }
                     def lines = []
                     def mode = 'both'
                     file.readLines().each { l ->
@@ -48,7 +49,7 @@ ext.modern = { String... folders ->
                     def text = lines.join('\n').trim() + '\n'
                     if (text.isBlank()) return // nothing of it is for the new versions
                     rules.each { r ->
-                        if (r.only && r.only != file.name) return
+                        if (r.place < place || r.only && r.only != file.name) return
                         def changed = r.from.matcher(text).replaceAll(r.to)
                         if (changed != text) { r.used = true; text = changed }
                     }

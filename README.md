@@ -105,10 +105,13 @@ The Fabric version also needs Fabric API.
 | 1.20.1 | Fabric, with Fabric API |
 | 1.21, 1.21.1 | NeoForge 21.0 or newer |
 | 1.21, 1.21.1 | Fabric, with Fabric API |
+| 26.4, 26.4.1 | NeoForge (there are only beta versions of it so far) |
+| 26.4, 26.4.1 | Fabric, with Fabric API |
 
 ## For developers
 
 - `common/` is shared by all versions, `common-1.20.1/` by the two 1.20.1 ones, `common-1.21.1/` by the two 1.21.1 ones.
+- For 26.4 and later, `gradle/modern.gradle` first makes a copy of `common/` in which old names are replaced with the new ones from `common-26.4/names.txt`.
 - `tools/make_data.py`, `make_models.py` and `draw_textures.py` write the recipes, models and pictures.
 - To change the art, see [ASSETS.md](ASSETS.md).
 
