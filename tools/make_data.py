@@ -192,6 +192,15 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
     write(base, "minecraft/tags/point_of_interest_type/acquirable_job_site.json", tag(f"{MOD}:brellasmith"))
     # The game would lay its snow in the block above, half inside the cloth. SnowLoad.java takes care of it instead.
     write(base, f"minecraft/tags/block{s}/{'cannot_support_snow_layer' if newer else 'snow_layer_cannot_survive_on'}.json", tag(*(f"{MOD}:{b}" for b in (*PARASOLS, "awning"))))
+    loot = {"type": "minecraft:chest", "pools": [
+        {"rolls": {"type": "minecraft:uniform", "min": 2, "max": 4}, "bonus_rolls": 0, "entries": [
+            {"type": "minecraft:item", "name": f"minecraft:{name}", "weight": weight,
+             "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": most}, "add": False}]}
+            for name, weight, most in (("paper", 4, 4), ("string", 3, 3), ("stick", 3, 4), ("white_wool", 3, 2), ("leather", 2, 2), ("bread", 2, 3))]},
+        {"rolls": 1, "bonus_rolls": 0, "entries": [
+            {"type": "minecraft:empty", "weight": 4}, {"type": "minecraft:item", "name": f"{MOD}:paper_umbrella", "weight": 3},
+            {"type": "minecraft:item", "name": "minecraft:emerald", "weight": 3}]}]}
+    write(base, f"{MOD}/loot_table{s}/chests/brellasmith.json", shorter(loot) if newest else loot)
     if newer:
         # Dyeing is a recipe like others now, and what the wandering trader sells is data too.
         write(base, f"{MOD}/recipe/umbrella_dyed.json", {"type": "minecraft:crafting_dye", "group": "dyed_umbrella", "target": f"{MOD}:umbrella",
