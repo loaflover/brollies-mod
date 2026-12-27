@@ -195,10 +195,21 @@ public class SeekShelterGoal extends Goal {
         return Math.sqrt(x * x + z * z);
     }
 
-    /** Dry places from near to far. The height map says what lies open to the sky, so few blocks have to be looked at. */
+    /** Dry places from near to far. */
     private List<BlockPos> around(BlockPos middle, Player owner) {
-        Level level = pet.level();
-        int reach = owner == null ? REACH : (int) OWNER;
+        List<BlockPos> dry = dry(pet.level(), middle, owner == null ? REACH : (int) OWNER, false);
+        dry.sort(Comparator.comparingDouble(p -> p.distSqr(pet.blockPosition())));
+        List<BlockPos> out = new ArrayList<>();
+        for (BlockPos place : dry) {
+            if (out.size() == PLACES) break;
+            if (owner != null && flatDistance(place, owner) < 0.7 || out.stream().anyMatch(o -> o.distManhattan(place) < 2) || isTaken(place)) continue;
+            out.add(place);
+        }
+        return out;
+    }
+
+    /** The height map says what lies open to the sky, so few blocks have to be looked at. */
+    static List<BlockPos> dry(Level level, BlockPos middle, int reach, boolean canopiesOnly) {
         List<BlockPos> dry = new ArrayList<>();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int wide = 2 * reach + 3;
@@ -214,23 +225,17 @@ public class SeekShelterGoal extends Goal {
             if (across == 0 || along == 0 || across == wide - 1 || along == wide - 1) continue;
             boolean below = false;
             for (int k = 0; k < 9 && !below; k++) below = canopy[i + k % 3 - 1 + (k / 3 - 1) * wide];
+            if (canopiesOnly && !below) continue;
             // Somewhere under a block, or out in the open but close to a canopy.
             int top = below ? middle.getY() + UP : Math.min(middle.getY() + UP, sky[i] - 1);
             for (int y = top; y >= middle.getY() - UP; y--) {
                 pos.set(middle.getX() - reach - 1 + across, y, middle.getZ() - reach - 1 + along);
                 if (!canStand(level, pos)) continue;
-                if (!below || !isWet(level, pos)) dry.add(pos.immutable());
+                if (canopiesOnly ? Shelter.covers(level, pos) : !below || !isWet(level, pos)) dry.add(pos.immutable());
                 break;
             }
         }
-        dry.sort(Comparator.comparingDouble(p -> p.distSqr(pet.blockPosition())));
-        List<BlockPos> out = new ArrayList<>();
-        for (BlockPos place : dry) {
-            if (out.size() == PLACES) break;
-            if (owner != null && flatDistance(place, owner) < 0.7 || out.stream().anyMatch(o -> o.distManhattan(place) < 2) || isTaken(place)) continue;
-            out.add(place);
-        }
-        return out;
+        return dry;
     }
 
     private BlockPos stand(BlockPos from, int reach) {
@@ -242,7 +247,7 @@ public class SeekShelterGoal extends Goal {
     }
 
     /** Room for a small animal, and something to stand on. Whether that is a good idea is for the path finder to say. */
-    private static boolean canStand(Level level, BlockPos pos) {
+    static boolean canStand(Level level, BlockPos pos) {
         BlockState here = level.getBlockState(pos);
         if (!here.getFluidState().isEmpty() || !isLow(here.getCollisionShape(level, pos))) return false;
         BlockPos below = pos.below();

@@ -30,13 +30,14 @@ public abstract class SeatEntityBase extends Entity {
     /** One seat, one player. Whoever comes second stays standing. */
     static void sit(Level level, BlockPos pos, Player player) {
         if (!(level.getBlockState(pos).getBlock() instanceof Seat) || taken(level, pos, null)) return;
+        Relax.makeRoom(level, pos);
         SeatEntity seat = new SeatEntity(Content.seatEntity, level);
         seat.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         level.addFreshEntity(seat);
         if (!player.startRiding(seat)) seat.discard();
     }
 
-    private static boolean taken(Level level, BlockPos pos, Entity except) {
+    static boolean taken(Level level, BlockPos pos, Entity except) {
         // A seat has no size, so one on the very edge of the box would be missed.
         return !level.getEntitiesOfClass(SeatEntityBase.class, new AABB(pos).inflate(0.5), s -> s != except && s.blockPosition().equals(pos) && s.isVehicle()).isEmpty();
     }
@@ -100,24 +101,27 @@ public abstract class SeatEntityBase extends Entity {
         rider.setYHeadRot(rider.getYRot());
     }
 
-    /** In front of a chair, or on the towel itself. Otherwise wherever there is room next to it. */
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity rider) {
-        BlockPos pos = blockPosition();
-        BlockState state = state();
+        return beside(rider, level(), blockPosition());
+    }
+
+    /** In front of a chair, or on the towel itself. Otherwise wherever there is room next to it. */
+    static Vec3 beside(LivingEntity rider, Level level, BlockPos middle) {
+        BlockPos pos = middle;
+        BlockState state = level.getBlockState(middle);
         Direction front = Direction.NORTH;
         if (state.getBlock() instanceof Seat seat) {
             front = seat.view(state);
             if (!seat.lying()) pos = pos.relative(front);
         }
-        BlockPos middle = blockPosition();
         for (BlockPos place : new BlockPos[]{pos, middle.relative(front), middle.relative(front.getClockWise()), middle.relative(front.getCounterClockWise()), middle.relative(front.getOpposite())}) {
             for (int up : new int[]{0, 1, -1}) {
-                Vec3 free = DismountHelper.findSafeDismountLocation(rider.getType(), level(), place.above(up), false);
+                Vec3 free = DismountHelper.findSafeDismountLocation(rider.getType(), level, place.above(up), false);
                 if (free != null) return free;
             }
         }
-        return new Vec3(getX(), getY() + 1, getZ());
+        return new Vec3(middle.getX() + 0.5, middle.getY() + 1, middle.getZ() + 0.5);
     }
 
     @Override
