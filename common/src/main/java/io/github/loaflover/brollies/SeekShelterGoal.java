@@ -38,6 +38,7 @@ public class SeekShelterGoal extends Goal {
     private static final double OWNER = 8;
     /** How many places one search tries to find a way to. They are not next to each other. */
     private static final int PLACES = 8;
+    private static final int WAYS = 3;
     private static final int AGAIN = 40;
     private static final int GIVE_UP = 200;
     /** With their owner near things change all the time, and the way is short. */
@@ -69,13 +70,19 @@ public class SeekShelterGoal extends Goal {
         return level.isRainingAt(pos) && !Shelter.covers(level, pos);
     }
 
+    /** On a chest, a slab or a field the feet are still inside that block, where no rain falls, so the head counts too. */
+    private boolean isWet() {
+        BlockPos feet = pet.blockPosition();
+        return isWet(pet.level(), feet) || isWet(pet.level(), BlockPos.containing(pet.getX(), pet.getBoundingBox().maxY, pet.getZ()));
+    }
+
     @Override
     public boolean canUse() {
         if (pet.tickCount < next) return false;
         next = pet.tickCount + AGAIN + pet.getRandom().nextInt(AGAIN);
         if (!free() || !pet.onGround()) return false;
         path = null;
-        if (!isWet(pet.level(), pet.blockPosition())) return rainIsNear();
+        if (!isWet()) return rainIsNear();
         path = search();
         if (path == null) next = pet.tickCount + pause() + pet.getRandom().nextInt(AGAIN);
         return path != null;
@@ -119,7 +126,7 @@ public class SeekShelterGoal extends Goal {
         // An umbrella in a hand moves, so on the way there they look again now and then.
         boolean there = pet.getNavigation().isDone();
         if (!there && (path == null || !isWet(pet.level(), path.getTarget()))) return;
-        if (there && !isWet(pet.level(), pet.blockPosition())) {
+        if (there && !isWet()) {
             dry += 10;
             if (dry >= SETTLED) failed = 0;
             return;
@@ -156,8 +163,14 @@ public class SeekShelterGoal extends Goal {
     private Path walk(List<BlockPos> places) {
         if (places.isEmpty()) return null;
         Set<BlockPos> goals = new HashSet<>(places);
-        Path found = pet.getNavigation().createPath(goals, 0);
-        return found != null && found.canReach() ? found : null;
+        for (int i = 0; i < WAYS && !goals.isEmpty(); i++) {
+            Path found = pet.getNavigation().createPath(goals, 0);
+            if (found == null || found.canReach()) return found;
+            // Looking for a way to a parasol behind a fence uses up the whole search, so try the others without it.
+            BlockPos closed = found.getTarget();
+            goals.removeIf(place -> place.distManhattan(closed) <= 4);
+        }
+        return null;
     }
 
     /** The dry blocks right beside the owner: not in front of their feet, and not on top of them. */
