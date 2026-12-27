@@ -85,6 +85,7 @@ New
 Changed
 
 - Snow no longer lies half inside the cloth of parasols and awnings.
+- Animals and monsters walk around parasols and umbrella stands and no longer get stuck at the pole.
 
 ## Categories
 

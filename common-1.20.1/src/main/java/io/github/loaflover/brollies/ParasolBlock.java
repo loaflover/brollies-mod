@@ -10,6 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class ParasolBlock extends ParasolBlockBase {
@@ -36,5 +37,11 @@ public class ParasolBlock extends ParasolBlockBase {
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         removeQuietly(level, pos, state, player);
         super.playerWillDestroy(level, pos, state, player);
+    }
+
+    /** The game takes everything that is not a full block for a free way, and then animals and monsters get stuck at the pole. */
+    @Override
+    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
+        return false;
     }
 }

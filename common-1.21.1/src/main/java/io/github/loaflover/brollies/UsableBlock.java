@@ -10,6 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** A plain block that reacts to a right click. The game asks this in a different way in each version. */
@@ -45,5 +46,15 @@ public abstract class UsableBlock extends Block {
     @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return picked(state);
+    }
+
+    /** Whether animals and monsters have to walk around it. If not, they may get stuck at anything higher than a step. */
+    protected boolean isInTheWay() {
+        return false;
+    }
+
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType type) {
+        return !isInTheWay() && super.isPathfindable(state, type);
     }
 }

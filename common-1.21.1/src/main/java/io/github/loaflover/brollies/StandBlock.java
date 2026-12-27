@@ -11,6 +11,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class StandBlock extends StandBlockBase {
@@ -43,5 +44,11 @@ public class StandBlock extends StandBlockBase {
         return interact(level, pos, player, hand).consumesAction()
                 ? ItemInteractionResult.sidedSuccess(level.isClientSide)
                 : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    /** Animals and monsters walk around a stand, but under a clothesline or a hanging umbrella. */
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType type) {
+        return !hasCollision;
     }
 }

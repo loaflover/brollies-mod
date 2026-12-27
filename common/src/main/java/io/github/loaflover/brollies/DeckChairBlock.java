@@ -60,4 +60,9 @@ public class DeckChairBlock extends BeachBlock {
     public double back() {
         return 0.12;
     }
+
+    @Override
+    protected boolean isInTheWay() {
+        return true;
+    }
 }
