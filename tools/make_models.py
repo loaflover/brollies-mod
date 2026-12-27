@@ -570,6 +570,10 @@ def beach():
         write(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"brollies:item/{name}", "layer1": f"brollies:item/{name}_stripes"}})
 
 
+def sky_lantern():
+    write("models/item/sky_lantern", {"parent": "minecraft:item/generated", "textures": {"layer0": "brollies:item/sky_lantern", "layer1": "brollies:item/sky_lantern_paper"}})
+
+
 def chimes():
     """The chimes themselves are drawn by ChimesRenderer. This is only for the bits that fly off when they break."""
     write("models/block/wind_chimes", {"textures": {"particle": "brollies:block/wind_chimes"}})
@@ -715,7 +719,7 @@ def item_files():
                                                          "firstperson_righthand", "head"], look("_open"))], look("")))
         for pose in ("_open", "_closed"):
             item(name + pose, look(pose))
-    for name in ("patio_parasol", "awning", "beach_towel", "deck_chair"):
+    for name in ("patio_parasol", "awning", "beach_towel", "deck_chair", "sky_lantern"):
         item(name, model(name, (white, {"type": "brollies:stripes"})))
     yellow = {"type": "minecraft:dye", "default": 0xF7C540 - 0x1000000}
     item("rain_hat", choose("minecraft:display_context", [("head", model("rain_hat_worn", (yellow,)))], model("rain_hat", (yellow,))))
@@ -737,6 +741,7 @@ if __name__ == "__main__":
     mushroom_parasols()
     awning()
     beach()
+    sky_lantern()
     chimes()
     rain_drum()
     lines()

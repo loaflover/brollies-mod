@@ -35,7 +35,12 @@ public final class Compat {
     }
 
     public static ItemStack dyed(List<DyeColor> colours) {
-        return DyeableLeatherItem.dyeArmor(Content.stackOf(UmbrellaKind.WOOL), colours.stream().map(DyeItem::byColor).toList());
+        return dye(Content.stackOf(UmbrellaKind.WOOL), colours);
+    }
+
+    /** Dyes anything that is dyed like leather. */
+    public static ItemStack dye(ItemStack stack, List<DyeColor> colours) {
+        return DyeableLeatherItem.dyeArmor(stack, colours.stream().map(DyeItem::byColor).toList());
     }
 
     /** Red is what a parasol or awning item is when nothing is written on it. */

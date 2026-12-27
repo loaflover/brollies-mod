@@ -85,6 +85,7 @@ public final class Brellasmith {
 
         public ItemStack apply(ItemStack plain, RandomSource random) {
             DyeColor colour = DyeColor.byId(random.nextInt(16));
+            if (plain.is(Content.petCoatItem)) return Compat.dye(plain, java.util.List.of(colour));
             if (!plain.is(Content.UMBRELLAS.get(UmbrellaKind.WOOL))) {
                 ItemStack out = Compat.coloured(plain.getItem(), colour);
                 out.setCount(plain.getCount());
@@ -111,7 +112,7 @@ public final class Brellasmith {
         out.put(2, new VillagerTrades.ItemListing[]{
                 buys(Items.BAMBOO, 32, 16, 10), buys(Items.RED_WOOL, 18, 16, 10), sells(Content.clotheslineItem, 8, 2, 12, 5, null),
                 sells(Content.lightsItem, 8, 3, 12, 5, null), sells(Content.awningItem, 2, 3, 12, 5, Finish.COLOURED),
-                sells(Content.towelItem, 1, 2, 12, 5, Finish.COLOURED)});
+                sells(Content.towelItem, 1, 2, 12, 5, Finish.COLOURED), sells(Content.lanternItem, 4, 2, 12, 5, Finish.COLOURED)});
         out.put(3, new VillagerTrades.ItemListing[]{
                 buys(Items.COPPER_INGOT, 12, 12, 20), sells(Content.chimesItem, 1, 4, 12, 10, null),
                 sells(Content.parasolItem, 1, 5, 12, 10, Finish.COLOURED), sells(umbrella, 1, 6, 12, 10, Finish.PATTERNED),
@@ -119,7 +120,7 @@ public final class Brellasmith {
                 sells(Content.chairItem, 1, 3, 12, 10, Finish.COLOURED)});
         out.put(4, new VillagerTrades.ItemListing[]{
                 buys(Items.BLUE_WOOL, 16, 12, 30), sells(umbrellas.get(UmbrellaKind.COPPER), 1, 9, 6, 15, null), sells(Content.sensorItem, 1, 6, 12, 15, null),
-                sells(outfit.get(RainOutfit.Piece.COAT), 1, 9, 12, 15, null)});
+                sells(outfit.get(RainOutfit.Piece.COAT), 1, 9, 12, 15, null), sells(Content.petCoatItem, 1, 6, 12, 15, Finish.COLOURED)});
         out.put(5, new VillagerTrades.ItemListing[]{
                 sells(Content.drumItem, 1, 10, 12, 30, null), sells(umbrella, 1, 12, 6, 30, Finish.GLOWING)});
         return out;

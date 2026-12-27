@@ -88,5 +88,9 @@
   "entity.brollies.villager.brellasmith": "Brellasmith",
   "item.brollies.pet_raincoat": "Pet Raincoat",
   "tooltip.brollies.pet_raincoat": "Right-click your grown cat or dog to put it on. It stays dry then",
-  "tooltip.brollies.pet_raincoat.more": "Take it off with shears, or sneak and use an empty hand"
+  "tooltip.brollies.pet_raincoat.more": "Take it off with shears, or sneak and use an empty hand",
+  "item.brollies.sky_lantern": "Sky Lantern",
+  "entity.brollies.sky_lantern": "Sky Lantern",
+  "tooltip.brollies.sky_lantern": "Right-click to light it and let it go",
+  "subtitles.brollies.entity.sky_lantern.release": "Sky lantern is lit"
 }

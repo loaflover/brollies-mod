@@ -5,9 +5,10 @@ import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 
-/** Coloured wool makes coloured umbrellas, parasols, awnings, towels and deck chairs. On umbrellas, mixed wool blends like dyes do. */
+/** Coloured wool makes coloured umbrellas, parasols, awnings, towels and deck chairs, and a dye coloured lanterns. On umbrellas, mixed wool blends like dyes do. */
 public final class WoolColour {
     private static final String SUFFIX = "_wool";
 
@@ -18,7 +19,7 @@ public final class WoolColour {
         if (!striped && !result.is(Content.UMBRELLAS.get(UmbrellaKind.WOOL))) return result;
         List<DyeColor> colours = new ArrayList<>();
         for (ItemStack stack : grid) {
-            DyeColor colour = of(stack);
+            DyeColor colour = result.is(Content.lanternItem) ? stack.getItem() instanceof DyeItem dye ? dye.getDyeColor() : null : of(stack);
             if (colour != null) colours.add(colour);
         }
         // Stripes cannot blend, so the wool in the middle decides.

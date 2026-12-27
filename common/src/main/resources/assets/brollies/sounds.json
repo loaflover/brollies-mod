@@ -38,5 +38,13 @@
       "brollies:boot_splash3",
       "brollies:boot_splash4"
     ]
+  },
+  "entity.sky_lantern.release": {
+    "subtitle": "subtitles.brollies.entity.sky_lantern.release",
+    "sounds": [
+      "brollies:sky_lantern1",
+      "brollies:sky_lantern2",
+      "brollies:sky_lantern3"
+    ]
   }
 }

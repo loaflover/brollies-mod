@@ -1,0 +1,17 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 6
+  },
+  "gives": {
+    "id": "brollies:pet_raincoat",
+    "count": 1
+  },
+  "given_item_modifier": {
+    "type": "brollies:smith_finish",
+    "finish": "coloured"
+  },
+  "max_uses": 12,
+  "xp": 15,
+  "reputation_discount": 0.05
+}

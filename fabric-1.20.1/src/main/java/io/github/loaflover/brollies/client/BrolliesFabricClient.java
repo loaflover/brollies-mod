@@ -30,12 +30,13 @@ public class BrolliesFabricClient implements ClientModInitializer {
         for (Item item : Content.OUTFIT.values()) ColorProviderRegistry.ITEM.register(UmbrellaModels::tint, item);
         ColorProviderRegistry.ITEM.register(UmbrellaModels::tint, Content.petCoatItem);
         ItemProperties.register(Content.UMBRELLAS.get(UmbrellaKind.WOOL), UmbrellaModels.PATTERN, (stack, level, entity, seed) -> UmbrellaModels.pattern(stack));
-        ColorProviderRegistry.ITEM.register(UmbrellaModels::parasolTint, Content.parasolItem, Content.awningItem, Content.towelItem, Content.chairItem);
+        ColorProviderRegistry.ITEM.register(UmbrellaModels::parasolTint, Content.parasolItem, Content.awningItem, Content.towelItem, Content.chairItem, Content.lanternItem);
         ColorProviderRegistry.BLOCK.register((state, level, pos, index) -> UmbrellaModels.parasolTint(state), Content.parasol, Content.awning, Content.towel, Content.chair);
         ColorProviderRegistry.BLOCK.register((state, level, pos, index) -> index == 0 ? UmbrellaModels.bulbTint(state) : -1, Content.lights);
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), Content.parasol, Content.awning, Content.chimes, Content.lights, Content.clothesline, Content.towel, Content.chair);
         for (Block mushroom : Content.MUSHROOM_PARASOLS.values()) BlockRenderLayerMap.INSTANCE.putBlock(mushroom, RenderType.cutout());
         EntityRendererRegistry.register(Content.seatEntity, NoopRenderer::new);
+        EntityRendererRegistry.register(Content.lanternEntity, SkyLanternRenderer::new);
         BlockEntityRenderers.register(Content.standEntity, StandRenderer::new);
         BlockEntityRenderers.register(Content.chimesEntity, ChimesRenderer::new);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {

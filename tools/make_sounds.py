@@ -87,6 +87,19 @@ def boot_splash(rnd):
     return out
 
 
+def lantern(rnd):
+    """A match on a wick and warm air in a paper bag: a short scratch, a soft low "fwoof", and the paper rustling as it fills."""
+    t = seconds(1.3)
+    n = len(t)
+    scratch = soft_noise(rnd, n, 5) * np.exp(-((t - 0.05) / 0.028) ** 2) * 0.16
+    air = np.clip(t - 0.1, 0, None)
+    fwoof = soft_noise(rnd, n, 75) * np.minimum(1, air / 0.05) * np.exp(-air / 0.23) * 0.8
+    hum = np.sin(2 * np.pi * np.cumsum(88 + 34 * np.exp(-air / 0.09)) / RATE) * np.minimum(1, air / 0.03) * np.exp(-air / 0.13) * 0.4
+    flutter = 0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(15 - 6 * t) / RATE + rnd.uniform(0, 6))
+    paper = soft_noise(rnd, n, 9) * flutter ** 3 * np.interp(t, [0, 0.25, 0.45, 0.9, 1.3], [0, 0, 0.13, 0.05, 0])
+    return scratch + fwoof + hum + paper
+
+
 def save(name, wave):
     fade = int(RATE * 0.03)
     wave = wave.copy()
@@ -100,7 +113,7 @@ def save(name, wave):
 
 SOUNDS = {"block.wind_chimes.ring": ("wind_chimes", chime, 3), "block.rain_drum.note": ("rain_drum", drum, 3),
           "block.mushroom_parasol.bounce": ("mushroom_bounce", bounce, 2), "block.canopy.snow": ("snow_slide", snow_slide, 3),
-          "item.rubber_boots.splash": ("boot_splash", boot_splash, 4)}
+          "item.rubber_boots.splash": ("boot_splash", boot_splash, 4), "entity.sky_lantern.release": ("sky_lantern", lantern, 3)}
 
 if __name__ == "__main__":
     events = {}

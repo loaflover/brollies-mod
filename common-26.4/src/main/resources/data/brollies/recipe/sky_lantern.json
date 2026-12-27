@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PDP",
+    " T "
+  ],
+  "key": {
+    "P": "minecraft:paper",
+    "D": "#brollies:dyes",
+    "T": "minecraft:torch"
+  },
+  "result": {
+    "id": "brollies:sky_lantern",
+    "count": 4
+  }
+}

@@ -50,6 +50,9 @@ RECIPES = {
     "raincoat": (["LHL", "LLL", "LLL"], {"L": LEATHER, "H": WAX}, WAX, "equipment"),
     "rubber_boots": (["LHL", "L L"], {"L": LEATHER, "H": WAX}, WAX, "equipment"),
     "pet_raincoat": (["LHL", "LLL"], {"L": LEATHER, "H": WAX}, WAX, "equipment"),
+    # The dye in the middle decides about the colour, see WoolColour.java.
+    "sky_lantern": (["PPP", "PDP", " T "], {"P": {"item": "minecraft:paper"}, "D": {"tag": f"{MOD}:dyes"}, "T": {"item": "minecraft:torch"}},
+                    {"item": "minecraft:paper"}, "misc", 4),
     "umbrella_stand": (["B B", "B B", "BBB"], {"B": {"item": "minecraft:brick"}}, {"item": "brollies:umbrella"}, "building"),
     "rain_sensor": (["GGG", "CCC", "SSS"], {"G": {"item": "minecraft:glass"}, "C": {"item": "minecraft:copper_ingot"},
                                             "S": {"tag": "minecraft:wooden_slabs"}}, {"item": "minecraft:copper_ingot"}, "redstone"),
@@ -62,10 +65,10 @@ SMITH_BUYS = {1: [("white_wool", 18, 16, 2), ("paper", 24, 16, 2)], 2: [("bamboo
               4: [("blue_wool", 16, 12, 30)], 5: []}
 SMITH_SELLS = {1: [("paper_umbrella", 1, 2, 12, 1, None), ("umbrella", 1, 4, 12, 2, "coloured")],
                2: [("clothesline", 8, 2, 12, 5, None), ("string_lights", 8, 3, 12, 5, None), ("awning", 2, 3, 12, 5, "coloured"),
-                   ("beach_towel", 1, 2, 12, 5, "coloured")],
+                   ("beach_towel", 1, 2, 12, 5, "coloured"), ("sky_lantern", 4, 2, 12, 5, "coloured")],
                3: [("wind_chimes", 1, 4, 12, 10, None), ("patio_parasol", 1, 5, 12, 10, "coloured"), ("umbrella", 1, 6, 12, 10, "patterned"),
                    ("rain_hat", 1, 5, 12, 10, None), ("rubber_boots", 1, 5, 12, 10, None), ("deck_chair", 1, 3, 12, 10, "coloured")],
-               4: [("copper_umbrella", 1, 9, 6, 15, None), ("rain_sensor", 1, 6, 12, 15, None), ("raincoat", 1, 9, 12, 15, None)],
+               4: [("copper_umbrella", 1, 9, 6, 15, None), ("rain_sensor", 1, 6, 12, 15, None), ("raincoat", 1, 9, 12, 15, None), ("pet_raincoat", 1, 6, 12, 15, "coloured")],
                5: [("rain_drum", 1, 10, 12, 30, None), ("umbrella", 1, 12, 6, 30, "glowing")]}
 DYES = ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")
 PARASOLS = [n for n in RECIPES if n.endswith("parasol")]

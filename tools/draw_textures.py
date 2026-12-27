@@ -823,6 +823,65 @@ def pet_coats():
     coat("cat", [(20, 0, 4, 16, 6, {5: "K", 10: "W"}, True), (0, 32, 4, 1, 6, {0: "K"}, False), (8, 13, 2, 2, 2, {}, True), (40, 0, 2, 5, 2, {}, True)])
 
 
+# ---------------------------------------------------------------- sky lanterns
+def sky_lanterns():
+    """Grey paper that the game tints, and on top of that the hoop and the light of the flame. See client/SkyLanternModel.java for what is where."""
+    paper, flame = dict(o="8c8c8c", d="bcbcbc", m="dcdcdc", l="f0f0f0", h="ffffff"), dict(H="6b4a26", F="ffe28a", f="ffb23e", Y="fff6cf")
+    rows = [
+        "................",
+        ".....oooooo.....",
+        "....olllmmdo....",
+        "...ollhlmmmdo...",
+        "..ollhllmmmmdo..",
+        "..olhllllmmmdo..",
+        "..olhllllmmmdo..",
+        "..olllFFFFmmdo..",
+        "..ollFFYYFFmdo..",
+        "..odlFYYYYFmdo..",
+        "...odFYYYYFdo...",
+        "....oFFYYFFo....",
+        "....HHHHHHHH....",
+        ".......fF.......",
+        ".......Ff.......",
+        "................",
+    ]
+    art("item/sky_lantern", ["".join(c if c in flame else "." for c in row) for row in rows], flame)
+    art("item/sky_lantern_paper", ["".join("l" if c in "FY" and y < 12 else c if c in paper else "." for c in row) for y, row in enumerate(rows)], paper)
+    rnd = random.Random(23)
+    bag, light = Image.new("RGBA", (64, 64), CLEAR), Image.new("RGBA", (64, 64), CLEAR)
+    # Width, height and corner of each step in the picture, from the hoop up, and how high above the hoop it starts.
+    for size, high, v, low in ((8, 2, 0, 0), (10, 3, 10, 2), (12, 8, 23, 5), (9, 2, 43, 13)):
+        for y in range(v, v + size):  # its top, and its open underside with the flame
+            for x in range(size, 3 * size):
+                under = x >= 2 * size
+                a, b = x - (2 * size if under else size) - (size - 1) / 2, y - v - (size - 1) / 2
+                if under and v == 0:
+                    r = max(abs(a), abs(b))
+                    if r > size / 2 - 1:
+                        light.putpixel((x, y), rgb(flame["H"]))
+                    else:
+                        light.putpixel((x, y), rgb(flame["Y" if r < 1 else "F" if r < 2 else "f"]))
+                bag.putpixel((x, y), rgb(paper["l" if (a + b) % 3 else "h"]))
+        for y in range(high):
+            up = low + high - 1 - y
+            for x in range(4 * size):
+                along = x % size
+                edge = along in (0, size - 1)
+                tone = "d" if edge and size > 8 else "m" if up > 11 or edge else rnd.choice("lllh")
+                if up in (5, 13) and high > 2:
+                    tone = "d"
+                bag.putpixel((x, v + size + y), rgb(paper[tone]))
+                if low == 0 and y == high - 1:
+                    light.putpixel((x, v + size + y), rgb(flame["H"]))
+                else:  # the flame shines through the paper, most of all low down in the middle
+                    from_middle = abs(along - (size - 1) / 2) / (size / 2)
+                    glow = max(0, 1 - up / 15 - 0.45 * from_middle ** 2)
+                    if glow > 0:
+                        light.putpixel((x, v + size + y), rgb("ffdc86", int(235 * glow)))
+    save("entity/sky_lantern", bag)
+    save("entity/sky_lantern_flame", light)
+
+
 # ---------------------------------------------------------------- beach towel and deck chair
 def beach():
     """White cloth, and on top of it what takes the colour. The towel is 14 wide and 30 long, with a fringe at both ends."""
@@ -1192,6 +1251,7 @@ if __name__ == "__main__":
     snow_cover()
     outfit()
     pet_coats()
+    sky_lanterns()
     beach()
     brellasmith()
     lines()

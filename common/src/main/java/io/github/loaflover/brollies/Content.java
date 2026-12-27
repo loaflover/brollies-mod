@@ -49,17 +49,20 @@ public final class Content {
     public static Item towelItem;
     public static Item chairItem;
     public static Item petCoatItem;
+    public static Item lanternItem;
     public static final Map<UmbrellaKind, Item> UMBRELLAS = new EnumMap<>(UmbrellaKind.class);
     public static final Map<RainOutfit.Piece, Item> OUTFIT = new EnumMap<>(RainOutfit.Piece.class);
     public static BlockEntityType<StandBlockEntity> standEntity;
     public static BlockEntityType<ChimesBlockEntity> chimesEntity;
     public static BlockEntityType<RainDrumBlockEntity> drumEntity;
     public static EntityType<SeatEntity> seatEntity;
+    public static EntityType<SkyLantern> lanternEntity;
     public static SoundEvent chimeSound;
     public static SoundEvent drumSound;
     public static SoundEvent bounceSound;
     public static SoundEvent snowSound;
     public static SoundEvent splashSound;
+    public static SoundEvent lanternSound;
 
     private Content() {}
 
@@ -90,6 +93,7 @@ public final class Content {
         bounceSound = sound(out, "block.mushroom_parasol.bounce");
         snowSound = sound(out, "block.canopy.snow");
         splashSound = sound(out, "item.rubber_boots.splash");
+        lanternSound = sound(out, "entity.sky_lantern.release");
     }
 
     private static SoundEvent sound(BiConsumer<ResourceLocation, SoundEvent> out, String name) {
@@ -122,6 +126,7 @@ public final class Content {
         out.accept(Brollies.id("rain_drum"), drumItem = new DescribedBlockItem(drum, "tooltip.brollies.rain_drum"));
         out.accept(Brollies.id("beach_towel"), towelItem = new DescribedBlockItem(towel, "tooltip.brollies.beach_towel"));
         out.accept(Brollies.id("deck_chair"), chairItem = new DescribedBlockItem(chair, "tooltip.brollies.deck_chair"));
+        out.accept(Brollies.id("sky_lantern"), lanternItem = new SkyLanternItem());
     }
 
     public static void blockEntities(BiConsumer<ResourceLocation, BlockEntityType<?>> out) {
@@ -148,11 +153,13 @@ public final class Content {
     public static void entities(BiConsumer<ResourceLocation, EntityType<?>> out) {
         out.accept(Brollies.id("seat"), seatEntity = Compat.build(EntityType.Builder.<SeatEntity>of(SeatEntity::new, MobCategory.MISC)
                 .sized(0, 0).fireImmune().noSummon().clientTrackingRange(10).updateInterval(20), "seat"));
+        out.accept(Brollies.id("sky_lantern"), lanternEntity = Compat.build(EntityType.Builder.<SkyLantern>of(SkyLantern::new, MobCategory.MISC)
+                .sized(0.7F, 0.9F).fireImmune().noSummon().noSave().clientTrackingRange(10).updateInterval(20), "sky_lantern"));
     }
 
-    /** Everything whose stripes come in 16 colours. Red is the one that has nothing written on it. */
+    /** Everything whose stripes or paper come in 16 colours. Red is the one that has nothing written on it. */
     public static boolean isStriped(ItemStack stack) {
-        return stack.is(parasolItem) || stack.is(awningItem) || stack.is(towelItem) || stack.is(chairItem);
+        return stack.is(parasolItem) || stack.is(awningItem) || stack.is(towelItem) || stack.is(chairItem) || stack.is(lanternItem);
     }
 
     /** Every block that keeps something, and so shares the block entity of the stand. */
@@ -192,6 +199,7 @@ public final class Content {
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.coloured(awningItem, colour));
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.coloured(towelItem, colour));
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.coloured(chairItem, colour));
+                    for (DyeColor colour : DyeColor.values()) output.accept(Compat.coloured(lanternItem, colour));
                     output.accept(chimesItem);
                     output.accept(lightsItem);
                     output.accept(clotheslineItem);
