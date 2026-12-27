@@ -1,0 +1,15 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "dyeable": {
+          "color_when_undyed": -539328
+        },
+        "texture": "brollies:raincoat"
+      },
+      {
+        "texture": "brollies:raincoat_overlay"
+      }
+    ]
+  }
+}

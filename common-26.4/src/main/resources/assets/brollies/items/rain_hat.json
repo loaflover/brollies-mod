@@ -1,0 +1,31 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "head",
+        "model": {
+          "type": "minecraft:model",
+          "model": "brollies:item/rain_hat_worn",
+          "tints": [
+            {
+              "type": "minecraft:dye",
+              "default": -539328
+            }
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "brollies:item/rain_hat",
+      "tints": [
+        {
+          "type": "minecraft:dye",
+          "default": -539328
+        }
+      ]
+    }
+  }
+}

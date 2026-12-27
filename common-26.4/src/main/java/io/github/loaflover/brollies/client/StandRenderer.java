@@ -2,6 +2,7 @@ package io.github.loaflover.brollies.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import io.github.loaflover.brollies.Canopy;
 import io.github.loaflover.brollies.Content;
 import io.github.loaflover.brollies.HangingUmbrellaBlock;
 import io.github.loaflover.brollies.Lamp;
@@ -49,7 +50,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Draws the stored umbrellas: closed and leaning slightly inside the stand, open and swaying when hung up. Also armour, banners, and the lanterns on parasols. */
+/** Draws the stored umbrellas: closed and leaning slightly inside the stand, open and swaying when hung up. Also armour, banners, and what is on parasols and awnings: lanterns and snow. */
 public class StandRenderer implements BlockEntityRenderer<StandBlockEntity, StandRenderer.State> {
     /** Once in 100 ticks. That and twice that fit a day exactly and nothing jumps at midnight. */
     private static final float SWAY_SPEED = Mth.TWO_PI / 100;
@@ -84,6 +85,7 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity, Stan
         private BannerPatternLayers patterns;
         private final Map<Direction, BlockModelRenderState> lamps = new EnumMap<>(Direction.class);
         private float lampDistance;
+        private int snow;
         private float time;
         private float rain;
         /** Makes each one turn and sway a little differently. */
@@ -111,8 +113,10 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity, Stan
         state.clothes = null;
         state.banner = null;
         state.lamps.clear();
-        if (state.block.getBlock() instanceof ParasolBlockBase parasol) {
-            if (!ParasolBlockBase.hasLamp(state.block)) return;
+        state.snow = 0;
+        if (state.block.getBlock() instanceof Canopy) {
+            state.snow = stand.snow();
+            if (!(state.block.getBlock() instanceof ParasolBlockBase parasol) || !ParasolBlockBase.hasLamp(state.block)) return;
             state.lampDistance = parasol.lampDistance(state.block);
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 Lamp lamp = stand.lamp(side);
@@ -165,7 +169,8 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity, Stan
     @Override
     public void submit(State state, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
         pose.pushPose();
-        if (!state.lamps.isEmpty()) lamps(state, pose, out);
+        if (state.snow > 0) SnowCover.draw(state.block, state.snow, pose, part -> out.submitModelPart(part, pose, RenderTypes.entityCutout(SnowCover.TEXTURE), state.lightCoords, OverlayTexture.NO_OVERLAY, null));
+        if (state.block.getBlock() instanceof Canopy) lamps(state, pose, out);
         else if (state.clothes != null) clothes(state, pose, out, camera);
         else if (state.banner != null) banner(state, pose, out);
         else if (!state.block.is(Content.hanging)) standing(state, pose, out);
@@ -232,6 +237,12 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity, Stan
         pose.rotateDegrees(Axis.YP, state.own % 31 - 15);
         pose.translate(0, -TIP, 0);
         state.umbrellas.get(0).submit(pose, out, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+    }
+
+    /** Snow should not vanish from an awning that is still in plain view. */
+    @Override
+    public int getViewDistance() {
+        return 128;
     }
 
     /** NeoForge asks this to know when it is out of view. A hanging umbrella is bigger than its block. */

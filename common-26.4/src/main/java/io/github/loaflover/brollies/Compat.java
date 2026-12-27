@@ -5,13 +5,17 @@ import java.util.List;
 import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.CommonColors;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.DyeColor;
@@ -61,7 +65,7 @@ public final class Compat {
 
     public static int colour(ItemStack stack) {
         boolean wool = stack.getItem() instanceof UmbrellaItemBase umbrella && umbrella.kind == UmbrellaKind.WOOL;
-        return DyedItemColor.getOrDefault(stack, wool ? UNDYED : 0xFFFFFF);
+        return DyedItemColor.getOrDefault(stack, wool ? UNDYED : stack.getItem() instanceof RainwearItem ? RainOutfit.YELLOW : 0xFFFFFF);
     }
 
     /** The colour of a dye. */
@@ -71,6 +75,14 @@ public final class Compat {
 
     public static void damageHeld(LivingEntity holder, InteractionHand hand) {
         holder.getItemInHand(hand).hurtAndBreak(1, holder, hand);
+    }
+
+    public static void damageWorn(LivingEntity wearer, EquipmentSlot slot) {
+        wearer.getItemBySlot(slot).hurtAndBreak(1, wearer, slot);
+    }
+
+    public static <T extends Entity> EntityType<T> build(EntityType.Builder<T> type, String id) {
+        return type.build(ResourceKey.create(Registries.ENTITY_TYPE, Brollies.id(id)));
     }
 
     /** Helmets, chestplates, leggings and boots, from any mod. Not elytra or pumpkins, which protect from nothing. */
@@ -102,6 +114,18 @@ public final class Compat {
             if (!level.isClientSide()) {
                 if (pattern) UmbrellaPattern.wash(stack);
                 else stack.remove(DataComponents.DYED_COLOR);
+                LayeredCauldronBlock.lowerFillLevel(state, level, pos);
+            }
+            return InteractionResult.SUCCESS;
+        });
+    }
+
+    /** Lets a cauldron take the dye off. */
+    public static void washable(Item item) {
+        ((CauldronDispatcherAccessor) CauldronInteractions.WATER).brollies$put(item, (state, level, pos, player, hand, stack) -> {
+            if (!stack.has(DataComponents.DYED_COLOR)) return InteractionResult.TRY_WITH_EMPTY_HAND;
+            if (!level.isClientSide()) {
+                stack.remove(DataComponents.DYED_COLOR);
                 LayeredCauldronBlock.lowerFillLevel(state, level, pos);
             }
             return InteractionResult.SUCCESS;

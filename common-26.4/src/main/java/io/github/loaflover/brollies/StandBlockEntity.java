@@ -22,6 +22,7 @@ public class StandBlockEntity extends StandBlockEntityBase {
         input.read(OLD_KEY, ItemStack.OPTIONAL_CODEC).ifPresent(umbrellas::add);
         umbrellas.removeIf(ItemStack::isEmpty);
         lamps = checkedLamps(input.getStringOr(LAMPS_KEY, ""));
+        snow = Math.min(input.getIntOr(SNOW_KEY, 0), SnowLoad.MOST);
     }
 
     @Override
@@ -31,6 +32,7 @@ public class StandBlockEntity extends StandBlockEntityBase {
         ValueOutput.TypedOutputList<ItemStack> list = output.list(LIST_KEY, ItemStack.CODEC);
         for (ItemStack umbrella : umbrellas) list.add(umbrella);
         if (!lamps.isEmpty()) output.putString(LAMPS_KEY, lamps);
+        if (snow > 0) output.putInt(SNOW_KEY, snow);
     }
 
     @Override

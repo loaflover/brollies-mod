@@ -59,3 +59,16 @@ SoundEvents\.LEASH_KNOT_PLACE\b => SoundEvents.LEAD_TIED
 
 # The pose is turned with an axis and an angle
 [SmallParts.java] pose\.mulPose\(Axis\.(\w+)\.rotationDegrees\((.*)\)\); => pose.rotateDegrees(Axis.$1, $2);
+
+# Snow, pets and shops
+level\.getGameRules\(\)\.getInt\(net\.minecraft\.world\.level\.GameRules\.RULE_SNOW_ACCUMULATION_HEIGHT\) => ((ServerLevel) level).getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MAX_SNOW_ACCUMULATION_HEIGHT)
+[VillageShops.java] registryOrThrow\( => lookupOrThrow(
+[VillageShops.java] pools\.get\( => pools.getValue(
+[BeachTowelBlock.java] super\.updateShape\(state, side, neighbour, level, pos, neighbourPos\) => super.updateShape(state, level, ticks, pos, side, neighbourPos, neighbour, random)
+MobEffects\.MOVEMENT_SLOWDOWN => MobEffects.SLOWNESS
+net\.minecraft\.world\.entity\.animal\.Cat\b => net.minecraft.world.entity.animal.feline.Cat
+net\.minecraft\.world\.entity\.animal\.Wolf\b => net.minecraft.world.entity.animal.wolf.Wolf
+\bFarmBlock\b => FarmlandBlock
+[FarmBlockMixin.java] float distance => double distance
+[SnowCover.java] pose\.mulPose\(Axis\.(\w+)\.rotationDegrees\((.*)\)\); => pose.rotateDegrees(Axis.$1, $2);
+[SeatEntityBase.java] PushReaction\.IGNORE\b => PushReaction.IGNORE_ENTITY

@@ -3,9 +3,12 @@ package io.github.loaflover.brollies.client;
 import io.github.loaflover.brollies.Brollies;
 import io.github.loaflover.brollies.ChimesBlockEntity;
 import io.github.loaflover.brollies.Content;
+import io.github.loaflover.brollies.SeatEntity;
 import io.github.loaflover.brollies.StandBlockEntity;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.renderer.entity.WanderingTraderRenderer;
 import net.minecraft.world.entity.EntityTypes;
@@ -34,11 +37,13 @@ public final class BrolliesNeoForgeClient {
         event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, helper -> helper.register(Brollies.id("umbrella_stand"), stand));
         BlockEntityRendererProvider<ChimesBlockEntity, ChimesRenderer.State> chimes = ChimesRenderer::new;
         event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, helper -> helper.register(Brollies.id("wind_chimes"), chimes));
+        EntityRendererProvider<SeatEntity> seat = NoopRenderer::new;
+        event.register(ClientRegistries.ENTITY_RENDERER, helper -> helper.register(Brollies.id("seat"), seat));
     }
 
     @SubscribeEvent
     static void blockColours(RegisterColorHandlersEvent.BlockTintSources event) {
-        event.register(UmbrellaModels.CLOTH, Content.parasol, Content.awning);
+        event.register(UmbrellaModels.CLOTH, Content.parasol, Content.awning, Content.towel, Content.chair);
         event.register(UmbrellaModels.BULBS, Content.lights);
     }
 

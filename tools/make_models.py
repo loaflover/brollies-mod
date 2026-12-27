@@ -716,6 +716,12 @@ def item_files():
             item(name + pose, look(pose))
     for name in ("patio_parasol", "awning", "beach_towel", "deck_chair"):
         item(name, model(name, (white, {"type": "brollies:stripes"})))
+    yellow = {"type": "minecraft:dye", "default": 0xF7C540 - 0x1000000}
+    item("rain_hat", choose("minecraft:display_context", [("head", model("rain_hat_worn", (yellow,)))], model("rain_hat", (yellow,))))
+    for name in ("raincoat", "rubber_boots"):
+        item(name, model(name, (yellow,)))
+        write(f"equipment/{name}", {"layers": {"humanoid": [{"dyeable": {"color_when_undyed": 0xF7C540 - 0x1000000}, "texture": f"brollies:{name}"},
+                                                            {"texture": f"brollies:{name}_overlay"}]}}, NEW)
     for name in ("wind_chimes", "string_lights", "clothesline", "umbrella_stand", "rain_sensor", "rain_drum",
                  *(f"{c}_mushroom_parasol" for c in ("red", "brown", "crimson", "warped"))):
         item(name, model(name))

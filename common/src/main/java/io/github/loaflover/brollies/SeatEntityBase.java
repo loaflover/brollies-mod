@@ -94,7 +94,7 @@ public abstract class SeatEntityBase extends Entity {
         BlockState state = state();
         if (!(state.getBlock() instanceof Seat seat)) return;
         float away = Mth.wrapDegrees(rider.getYRot() - seat.view(state).toYRot());
-        float off = Mth.clamp(away, -TURN, TURN) - away;
+        float off = Math.max(-TURN, Math.min(TURN, away)) - away;
         rider.yRotO += off;
         rider.setYRot(rider.getYRot() + off);
         rider.setYHeadRot(rider.getYRot());

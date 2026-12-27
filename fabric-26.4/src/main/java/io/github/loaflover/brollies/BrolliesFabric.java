@@ -2,6 +2,7 @@ package io.github.loaflover.brollies;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,9 +17,11 @@ public class BrolliesFabric implements ModInitializer {
         Brellasmith.professions((id, profession) -> Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, id, profession));
         Content.items((id, item) -> Registry.register(BuiltInRegistries.ITEM, id, item));
         Content.blockEntities((id, type) -> Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, type));
+        Content.entities((id, type) -> Registry.register(BuiltInRegistries.ENTITY_TYPE, id, type));
         Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, Brollies.id(RareUmbrella.ID), RareUmbrella.CODEC);
         Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, Brollies.id(SmithFinish.ID), SmithFinish.CODEC);
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Brollies.id("umbrellas"), Content.tab(FabricCreativeModeTab.builder()));
         Content.afterRegistration();
+        ServerLifecycleEvents.SERVER_STARTING.register(VillageShops::add);
     }
 }
