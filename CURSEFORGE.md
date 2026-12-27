@@ -2,7 +2,7 @@
 
 ## Summary (under 250 characters)
 
-Umbrellas that really keep the rain and sun off: hold them, hang them over a street or glide with one. Adds parasols, awnings, string lights, clotheslines, giant mushrooms, wind chimes, a drum the rain plays, and a villager who sells it all.
+Umbrellas that really keep the rain and sun off: hold them, hang them up or glide with one. Adds parasols, awnings, string lights, clotheslines, a rain outfit, beach chairs, wind chimes, a drum the rain plays, and a villager who sells it all.
 
 ## Description
 
@@ -33,7 +33,15 @@ Umbrellas that really keep the rain and sun off: hold them, hang them over a str
 - **Rain Sensor**: like a daylight detector, but for rain. Connect one to a parasol or awning with redstone and it opens itself when it rains. Keep the sensor out from under it, or it stays dry.
 - **Umbrella Stand**: holds up to four umbrellas and shows them. Works with comparators.
 
-**The Brellasmith**: a villager who works at an umbrella stand. Sells umbrellas in every colour, some with patterns, and most of the blocks above. Buys wool, paper, bamboo and copper.
+- **Beach Towel** and **Deck Chair**: lie down in the sun, or sit under a parasol. In 16 colours. They are not beds.
+
+**Rain outfit**: a rain hat, a raincoat and rubber boots, yellow or dyed like leather. Hat and coat together keep you dry with both hands free. The boots do not trample fields, and they splash when you jump in the rain. That puts out anyone who burns next to you.
+
+**The Brellasmith**: a villager who works at an umbrella stand. Sells umbrellas in every colour, some with patterns, most of the blocks above and the rain outfit. Buys wool, paper, bamboo and copper. Some new villages have a Brellasmith's shop.
+
+**Snow piles up** on open parasols and awnings. Close one and it slides off with a fwump, onto whoever stands below. It does not hurt.
+
+**Cats and dogs look for shelter** when it rains, also next to you under your umbrella. Pets that sit stay where they are.
 
 **The mushroom items need mycelium**, so you have to find a mushroom island first (and bring Silk Touch).
 
@@ -45,44 +53,38 @@ Umbrellas that really keep the rain and sun off: hold them, hang them over a str
 
 **Some zombies and skeletons** that spawn in the rain bring an umbrella too. They do not burn in daylight while they hold it, and sometimes drop it when you kill them.
 
-Ten settings in `config/brollies.properties` turn off villager umbrellas, monster umbrellas, lightning, wear, slow falling, the campfire lift, the ringing of wind chimes, their Christmas tunes and the dripping, and allow all armor on clotheslines.
+Twelve settings in `config/brollies.properties` turn off villager umbrellas, monster umbrellas, lightning, wear, slow falling, the campfire lift, the ringing of wind chimes, their Christmas tunes, the dripping, pets looking for shelter and the village shops, and allow all armor on clotheslines.
 
 **Limits**
 
 - It must be installed on both the server and the player's game.
-- An umbrella in your hand shelters only you, not the horse you ride or the friend next to you.
-- Only rain and sunlight are blocked. Snow falls as usual, and lightning can still hit you.
+- An umbrella in your hand shelters only you and the cats and dogs beside you, not the horse you ride or the friend next to you.
+- Only rain and sunlight are blocked. Lightning can still hit you.
 - Rain is drawn stopping at parasols, awnings, hanging umbrellas and players' umbrellas. Shader or performance mods that replace the rain may still draw it falling through. The shelter itself still works.
 - Awnings go around corners that stick out, not ones that go in.
 - String lights and clotheslines hang in a straight line, not diagonally.
 - With some performance mods, glowing patterns may look like normal ones.
+- Village shops only appear in villages that are new. Villages in chunks you have already visited stay as they are.
 - Patterns go on the wool umbrella only. Parasols and awnings always have stripes.
 - The parasol's canopy is wider than its block, so it will poke through walls and blocks placed right next to it. Two parasols keep their distance.
 - The glowing shroombrellas light up themselves, but not the ground around you. On a clothesline they do.
 - Villager umbrellas are only a picture. They cannot be traded for, stolen or dropped, and they do not shelter the villager.
 - Villagers with a changed model from another mod may not show an umbrella.
 
-## Changelog: 1.7.0
+## Changelog: 1.8.0
 
 New
 
-- **Brellasmith**, a villager who works at an umbrella stand. Stands that are already in your world count too.
-- **Rain Drum**: rain plays soft notes on it, faster under the edge of a parasol, awning or hanging umbrella.
-- **Crimson and Warped Shroombrella**: they glow and do not burn.
-- Up to four lanterns on a parasol, one per side.
-- Wind chimes sway in the wind, and their tubes swing when they ring. In December they sometimes find a Christmas tune. The setting `christmas` turns that off.
-- Our own soft sounds for the wind chimes and for bouncing on a mushroom.
+- **Snow piles up** on open parasols and awnings. Close one and it slides off, onto whoever stands below.
+- **Rain outfit**: rain hat, raincoat and rubber boots, dyeable like leather. Hat and coat keep you dry like an umbrella. The boots spare your fields, and splash when you jump in the rain, which puts out anyone burning next to you.
+- **Beach towels** to lie on and **deck chairs** to sit in, in 16 colours.
+- **Brellasmith's shops** in some new villages, one for each kind of village. The setting `village_shops` turns them off.
+- **Cats and dogs look for shelter in the rain**, also under the umbrella you hold. The setting `pets` turns that off.
+- The Brellasmith also sells the rain outfit, beach towels and deck chairs.
 
 Changed
 
-- Umbrellas hang from clotheslines only. Those that hang from blocks or strings in your world stay up, and you can take them down.
-- A new parasol has to keep clear of the ones next to it. Those that overlap in your world stay.
-- After placing a parasol, the game tells you how to make it taller.
-
-Fixed
-
-- Wind chimes stay close to the pole when a parasol closes, and hang from the cloth of an awning, open or rolled up.
-- Closed shroombrellas in the stand look like small mushrooms, and no longer stick through each other.
+- Snow no longer lies half inside the cloth of parasols and awnings.
 
 ## Categories
 
@@ -92,18 +94,18 @@ Main: Cosmetic. Also: Armor, Tools, and Weapons; Adventure and RPG.
 
 | File | Minecraft | Loader | Needs |
 |---|---|---|---|
-| `brollies-forge-1.20.1-1.7.0.jar` | 1.20.1 | Forge (tested on 47.4.32) | nothing else |
-| `brollies-fabric-1.20.1-1.7.0.jar` | 1.20.1 | Fabric (tested on loader 0.16.14 and 0.20.1) | Fabric API |
-| `brollies-neoforge-1.21.1-1.7.0.jar` | 1.21, 1.21.1 | NeoForge (tested on 21.0.167 and 21.1.268) | nothing else |
-| `brollies-fabric-1.21.1-1.7.0.jar` | 1.21, 1.21.1 | Fabric (tested on loader 0.16.14) | Fabric API |
-| `brollies-neoforge-26.1-1.7.0.jar` | 26.1.2 | NeoForge (tested on 26.1.2.71 and 26.1.2.130) | nothing else |
-| `brollies-fabric-26.1-1.7.0.jar` | 26.1, 26.1.1, 26.1.2 | Fabric (tested on loader 0.18.4 and 0.20.1) | Fabric API |
-| `brollies-neoforge-26.2-1.7.0.jar` | 26.2 | NeoForge (tested on 26.2.0.57 and 26.2.0.95) | nothing else |
-| `brollies-fabric-26.2-1.7.0.jar` | 26.2 | Fabric (tested on loader 0.18.4 and 0.20.1) | Fabric API |
-| `brollies-neoforge-26.3-1.7.0.jar` | 26.3 | NeoForge (tested on 26.3.0.76 and 26.3.0.119) | nothing else |
-| `brollies-fabric-26.3-1.7.0.jar` | 26.3 | Fabric (tested on loader 0.19.3 and 0.20.1) | Fabric API |
-| `brollies-neoforge-26.4-1.7.0.jar` | 26.4, 26.4.1 | NeoForge (tested on 26.4.0.0-beta, 26.4.0.34-beta and 26.4.1.5-beta, there are only betas so far) | nothing else |
-| `brollies-fabric-26.4-1.7.0.jar` | 26.4, 26.4.1 | Fabric (tested on loader 0.20.0 and 0.20.1) | Fabric API |
+| `brollies-forge-1.20.1-1.8.0.jar` | 1.20.1 | Forge (tested on 47.4.32) | nothing else |
+| `brollies-fabric-1.20.1-1.8.0.jar` | 1.20.1 | Fabric (tested on loader 0.16.14 and 0.20.1) | Fabric API |
+| `brollies-neoforge-1.21.1-1.8.0.jar` | 1.21, 1.21.1 | NeoForge (tested on 21.0.167 and 21.1.268) | nothing else |
+| `brollies-fabric-1.21.1-1.8.0.jar` | 1.21, 1.21.1 | Fabric (tested on loader 0.16.14) | Fabric API |
+| `brollies-neoforge-26.1-1.8.0.jar` | 26.1.2 | NeoForge (tested on 26.1.2.71 and 26.1.2.130) | nothing else |
+| `brollies-fabric-26.1-1.8.0.jar` | 26.1, 26.1.1, 26.1.2 | Fabric (tested on loader 0.18.4 and 0.20.1) | Fabric API |
+| `brollies-neoforge-26.2-1.8.0.jar` | 26.2 | NeoForge (tested on 26.2.0.57 and 26.2.0.95) | nothing else |
+| `brollies-fabric-26.2-1.8.0.jar` | 26.2 | Fabric (tested on loader 0.18.4 and 0.20.1) | Fabric API |
+| `brollies-neoforge-26.3-1.8.0.jar` | 26.3 | NeoForge (tested on 26.3.0.76 and 26.3.0.119) | nothing else |
+| `brollies-fabric-26.3-1.8.0.jar` | 26.3 | Fabric (tested on loader 0.19.3 and 0.20.1) | Fabric API |
+| `brollies-neoforge-26.4-1.8.0.jar` | 26.4, 26.4.1 | NeoForge (tested on 26.4.0.0-beta, 26.4.0.34-beta and 26.4.1.5-beta, there are only betas so far) | nothing else |
+| `brollies-fabric-26.4-1.8.0.jar` | 26.4, 26.4.1 | Fabric (tested on loader 0.20.0 and 0.20.1) | Fabric API |
 
 ## Pictures
 

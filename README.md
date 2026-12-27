@@ -21,6 +21,11 @@ Umbrellas that really keep the rain and sun off.
 | Rain Drum | 5 iron ingots, note block | A steel tongue drum. Rain falling on it plays soft notes, and it plays faster under the edge of an open parasol, awning or hanging umbrella, where the water runs off. Silent when it is dry or has a roof. Right-click to tap it yourself. |
 | Umbrella Stand | 7 bricks | Holds four umbrellas. Right-click with one to put it in, or with anything else to take the last one out. |
 | Rain Sensor | 3 glass, 3 copper ingots, 3 wooden slabs | Like a daylight detector, but for rain: gives a redstone signal while rain falls on it. Right-click to reverse it. |
+| Rain Hat | 5 leather, honeycomb | With the raincoat it keeps you dry, just like an umbrella in your hand. No shade from the sun. |
+| Raincoat | 7 leather, honeycomb | The other half. Hat and coat share the wear, about as fast as an umbrella. |
+| Rubber Boots | 4 leather, honeycomb | You do not trample fields. Jump or land in the rain and it splashes, which puts out anyone burning next to you. |
+| Beach Towel | 3 wool, 2 string | Two blocks long. Right-click it to lie down, sneak to get up. Takes the colour of its middle wool, and can be dyed in place. |
+| Deck Chair | 2 wool, 5 sticks | Right-click it to sit down, sneak to get up. In 16 colours, and can be dyed in place. |
 
 **Hang up any umbrella:** right-click a clothesline with it. It hangs there open and
 keeps the space below it dry, and a little on each side. Take it down again with an empty hand.
@@ -45,7 +50,15 @@ Hearts, a moon, a fish and lightning cannot be made. About one in four wandering
 
 **The Brellasmith** is a villager who works at an umbrella stand, in a yellow raincoat. Buys wool, paper, bamboo and copper.
 Sells umbrellas in all colours, later with patterns that also glow, paper and copper umbrellas, parasols, awnings, string lights,
-clotheslines, wind chimes, rain drums and rain sensors. Mushroom and phantom things you still have to make yourself.
+clotheslines, wind chimes, rain drums, rain sensors, beach towels, deck chairs and the rain outfit. Mushroom and phantom things you still have to make yourself.
+
+About one in three villages that are new in your world has a **Brellasmith's shop**, and so a Brellasmith from the start. Villages that are already there do not change.
+
+**Snow piles up** on open parasols and awnings when it snows. Close one, by hand or with redstone, and it all slides off: *fwump*.
+Whoever stands below gets it on the head. It does not hurt, but they are slow and cold for a few seconds, unless they hold an umbrella.
+
+**Cats and dogs look for shelter when it rains.** They come and stand next to you if you hold an umbrella or are somewhere dry. Otherwise they go to the nearest
+dry place. A pet that you told to sit stays where it is. Stray cats and calm wolves look for a dry place too.
 
 Villagers and wandering traders put up umbrellas when it rains on them.
 
@@ -67,6 +80,11 @@ Kill one yourself and there is about a one in four chance that it drops.
 - Dyes mix the same way as on leather armour, and so does wool of different colours. White wool gives the plain
   umbrella. Wash the colour out in a cauldron to start again.
 - An umbrella has one pattern at a time, and a new one replaces it. A cauldron washes off the pattern and its glow first, then the colour.
+- The rain outfit protects like leather, and is dyed, washed, repaired and hung on a clothesline like leather. While you hold an umbrella, the outfit does not wear.
+- Snow comes down as a thin layer, or as snowballs where there is no room. It never gives you more snow than falls from the sky, so you cannot farm it.
+- Snow on a parasol melts near a lantern, and in rain. A parasol with lanterns and the glowing Nether ones stay free of it.
+- Beach towels and deck chairs are not beds: they do not skip the night, set your spawn point or heal you.
+- Pets go to a dry place up to about 10 blocks away. If there is none they can walk to, they stay in the rain. Fighting, a lead, and an owner who walks away come first.
 - Hanging umbrellas do not wear out. If the clothesline goes, the umbrella drops.
 - Before version 1.7.0, umbrellas could hang from blocks and strings too. Those stay up until you take them down.
 - Parasols need three blocks from pole to pole, so that their canopies do not run into each other. At heights that differ by two or more they may stand closer.
@@ -101,6 +119,8 @@ Kill one yourself and there is about a one in four chance that it drops.
 | `chimes` | each player | wind chimes ringing by themselves |
 | `drips` | each player | drops falling from the edges of umbrellas, parasols and awnings |
 | `christmas` | each player | Christmas tunes on wind chimes in December |
+| `pets` | the server | cats and wolves looking for shelter in the rain |
+| `village_shops` | the server | Brellasmith's shops in new villages |
 
 One more setting is off until you set it to `true`: `any_armor`, on the server, lets clotheslines hold all armor and not just leather.
 
@@ -129,7 +149,7 @@ The Fabric version also needs Fabric API.
 - `common/` is shared by all versions, `common-1.20.1/` by the two 1.20.1 ones, `common-1.21.1/` by the two 1.21.1 ones.
 - For 26.4, `gradle/modern.gradle` first makes a copy of `common/` in which old names are replaced with the new ones from `common-26.4/names.txt`.
 - Each version before that builds on the one after it: `common-26.3/` holds only what 26.3 does differently from 26.4, and so on.
-- `tools/make_data.py`, `make_models.py`, `draw_textures.py` and `make_sounds.py` write the recipes, models, pictures and sounds. The last one needs numpy and ffmpeg.
+- `tools/make_data.py`, `make_models.py`, `draw_textures.py`, `make_shops.py` and `make_sounds.py` write the recipes, models, pictures, village shops and sounds. The last one needs numpy and ffmpeg.
 - To hear the Christmas tunes at any time of the year, start the game with `-Dbrollies.date=2026-12-24 -Dbrollies.tune_pause=20`.
 - To change the art, see [ASSETS.md](ASSETS.md).
 

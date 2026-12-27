@@ -33,6 +33,10 @@ Folder: `assets/brollies/textures/item/`
 | `wind_chimes.png` | Wind chimes icon | |
 | `string_lights.png`, `clothesline.png` | String lights and clothesline icons | |
 | `pattern_stripes_icon.png` and the other `pattern_..._icon.png` | Patterns on the wool umbrella icon | **Use only greys**, and stay inside the shape of `umbrella_canopy.png` |
+| `rain_hat.png`, `raincoat.png`, `rubber_boots.png` | Rain outfit icons | **Use only greys.** The game adds the dye colour |
+| `rain_hat_overlay.png` and the other two `_overlay.png` | The parts that keep their own colour, laid over the icon | |
+| `beach_towel.png`, `deck_chair.png` | Towel and chair icons without their stripes | |
+| `beach_towel_stripes.png`, `deck_chair_stripes.png` | Their stripes | Draw in grey: the game colours them. Leave no pixel filled in both pictures |
 | `umbrella_handle.png` | Handle and tip of the wool umbrella icon | Drawn on top of the canopy below |
 | `umbrella_canopy.png` | Cloth of the wool umbrella icon | **Use only greys.** The game adds the dye colour |
 
@@ -58,6 +62,9 @@ Folder: `assets/brollies/textures/block/`
 | `rain_sensor_top.png`, `rain_sensor_wet_top.png` | Rain sensor from above, dry and wet | |
 | `rain_sensor_inverted_top.png`, `rain_sensor_inverted_wet_top.png` | The same when reversed | |
 | `rain_sensor_side.png` | Rain sensor from the side | Only the bottom 6 rows show |
+| `beach_towel.png`, `deck_chair.png` and their `_stripes.png` | Cloth of the towel and the chair | Draw the stripes in grey: the game colours them |
+| `deck_chair_wood.png` | Frame of the deck chair | |
+| `snow_cover.png` | The snow on parasols and awnings | |
 
 ## 3. Medium: cloth and poles for the 3D umbrellas (16x16)
 
@@ -101,6 +108,10 @@ These cover the open umbrella in your hand and the closed one in the stand.
 | Left, rows 65 to 80 | The sides of the cap |
 | Columns 65 to 80, rows 65 to 80 | The sides of the closed cap |
 | Columns 92 to 101, rows 65 to 94 | The stem, with its ends below row 84 |
+
+**The rain outfit when worn**: the hat is `rain_hat_worn.png` in `textures/item/`. Coat and boots are laid out like leather armor and are there three times, because the game keeps moving the folder:
+`common-1.20.1/src/main/resources/assets/minecraft/textures/models/armor/`, `common-1.21.1/src/main/resources/assets/brollies/textures/models/armor/` and
+`common-26.4/src/main/resources/assets/brollies/textures/entity/equipment/humanoid/`. **Use only greys** in the ones without `_overlay`.
 
 **Things that move** and the villager use 64x64 pictures in `assets/brollies/textures/entity/`.
 
@@ -147,15 +158,17 @@ Open these in [Blockbench](https://www.blockbench.net) (free) with *File > Open 
 
 ## 6. Sounds
 
-Three sounds are our own. `tools/make_sounds.py` makes them from sine waves and noise, so there are no recordings in them:
+Five sounds are our own. `tools/make_sounds.py` makes them from sine waves and noise, so there are no recordings in them:
 
 | Files in `assets/brollies/sounds/` | Sound |
 |---|---|
 | `wind_chimes1.ogg` to `3` | One tube of the wind chimes, on the note F. The game plays it higher or lower for the others |
 | `rain_drum1.ogg` to `3` | One tongue of the rain drum, also on F, one octave lower |
 | `mushroom_bounce1.ogg`, `2` | Bouncing on a mushroom parasol |
+| `snow_slide1.ogg` to `3` | Snow sliding off a parasol or an awning |
+| `boot_splash1.ogg` to `4` | Rubber boots on wet ground |
 
-Keep them on F when you replace them, or the drum and the chimes no longer fit together. Use mono `.ogg` files.
+Keep the chimes and the drum on F when you replace them, or the drum and the chimes no longer fit together. Use mono `.ogg` files.
 
 For everything else Brollies uses the game's own sounds:
 
@@ -167,7 +180,8 @@ For everything else Brollies uses the game's own sounds:
 | Parasol placed, broken or walked on | Wool |
 | Mushroom parasol placed, broken or walked on | Wood |
 | Nether mushroom parasol placed, broken or walked on | Nether wood |
-| Awning or hanging umbrella | Wool |
+| Awning, hanging umbrella or beach towel | Wool |
+| Deck chair placed, broken or walked on | Wood |
 | Armor hung on a clothesline or taken off, banner hung on a parasol | Wool |
 | String lights or clothesline hung up | Lead tied to a fence |
 | String lights switched | Lever |
