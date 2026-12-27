@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
@@ -40,6 +41,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -61,6 +63,9 @@ public class AwningBlock extends UsableBlock implements Canopy, EntityBlock {
 
     // Steps from the wall outwards: near, far, bottom and top. The first two are inside the block itself.
     private static final double[][] STEPS = {{0, 8, 11, 15.5}, {8, 16, 8, 12.5}, {16, 24, 4.5, 9}, {24, 30, 1.5, 6}};
+
+    /** From one of these steps to the next one up, and a bit. */
+    private static final double STEP_UP = 3.6;
 
     public AwningBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.8F).sound(SoundType.WOOL)
@@ -128,12 +133,12 @@ public class AwningBlock extends UsableBlock implements Canopy, EntityBlock {
         return way.getAxisDirection() == Direction.AxisDirection.POSITIVE ? low : 16 - high;
     }
 
-    private static VoxelShape shape(BlockState state, int steps) {
+    private static VoxelShape shape(BlockState state, int first, int steps) {
         Direction out = state.getValue(FACING);
         boolean corner = state.getValue(CORNER);
         if (!state.getValue(OPEN)) return part(out, 0, 5, 0, corner ? 5 : 16, 10.5, 15.5);
         VoxelShape all = Shapes.empty();
-        for (int i = 0; i < steps; i++) {
+        for (int i = first; i < steps; i++) {
             double near = STEPS[i][0], far = STEPS[i][1], bottom = STEPS[i][2], top = STEPS[i][3];
             all = Shapes.or(all, part(out, near, far, 0, corner ? far : 16, bottom, top));
             if (corner && near > 0) all = Shapes.or(all, part(out, 0, near, near, far, bottom, top));
@@ -143,12 +148,20 @@ public class AwningBlock extends UsableBlock implements Canopy, EntityBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return shape(state, 2);
+        return shape(state, 0, 2);
     }
 
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return shape(state, STEPS.length);
+        // Animals, villagers and monsters below it push the cloth aside. The game thinks of the space it hangs over as free, so
+        // they would walk into its low edge and stay there for good. From above it holds them, as it does everybody.
+        if (context instanceof EntityCollisionContext who && who.getEntity() instanceof Mob mob) {
+            double feet = 16 * (mob.getY() - pos.getY()) + STEP_UP;
+            int first = 0;
+            while (first < STEPS.length && STEPS[first][3] > feet) first++;
+            return first == 0 ? shape(state, 0, STEPS.length) : state.getValue(OPEN) ? shape(state, first, STEPS.length) : Shapes.empty();
+        }
+        return shape(state, 0, STEPS.length);
     }
 
     @Override
