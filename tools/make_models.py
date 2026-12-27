@@ -283,6 +283,7 @@ def outfit():
     for name in ("rain_hat", "raincoat", "rubber_boots"):
         write(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"brollies:item/{name}", "layer1": f"brollies:item/{name}_overlay"},
                                       **({"overrides": [{"predicate": {"brollies:pose": 0.5}, "model": "brollies:item/rain_hat_worn"}]} if name == "rain_hat" else {})})
+    write("models/item/pet_raincoat", {"parent": "minecraft:item/generated", "textures": {"layer0": "brollies:item/pet_raincoat", "layer1": "brollies:item/pet_raincoat_overlay"}})
     p = 1.6
 
     def part(a, b, texture=0, tint=0, turn=None):
@@ -718,6 +719,7 @@ def item_files():
         item(name, model(name, (white, {"type": "brollies:stripes"})))
     yellow = {"type": "minecraft:dye", "default": 0xF7C540 - 0x1000000}
     item("rain_hat", choose("minecraft:display_context", [("head", model("rain_hat_worn", (yellow,)))], model("rain_hat", (yellow,))))
+    item("pet_raincoat", model("pet_raincoat", (yellow,)))
     for name in ("raincoat", "rubber_boots"):
         item(name, model(name, (yellow,)))
         write(f"equipment/{name}", {"layers": {"humanoid": [{"dyeable": {"color_when_undyed": 0xF7C540 - 0x1000000}, "texture": f"brollies:{name}"},

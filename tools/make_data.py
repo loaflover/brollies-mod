@@ -49,6 +49,7 @@ RECIPES = {
     "rain_hat": (["LLL", "LHL"], {"L": LEATHER, "H": WAX}, WAX, "equipment"),
     "raincoat": (["LHL", "LLL", "LLL"], {"L": LEATHER, "H": WAX}, WAX, "equipment"),
     "rubber_boots": (["LHL", "L L"], {"L": LEATHER, "H": WAX}, WAX, "equipment"),
+    "pet_raincoat": (["LHL", "LLL"], {"L": LEATHER, "H": WAX}, WAX, "equipment"),
     "umbrella_stand": (["B B", "B B", "BBB"], {"B": {"item": "minecraft:brick"}}, {"item": "brollies:umbrella"}, "building"),
     "rain_sensor": (["GGG", "CCC", "SSS"], {"G": {"item": "minecraft:glass"}, "C": {"item": "minecraft:copper_ingot"},
                                             "S": {"tag": "minecraft:wooden_slabs"}}, {"item": "minecraft:copper_ingot"}, "redstone"),
@@ -230,11 +231,11 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
             write(base, f"{MOD}/tags/villager_trade/brellasmith/level_{level}.json", tag(*(f"{MOD}:brellasmith/{level}/{n}" for n in trades)))
             write(base, f"{MOD}/trade_set/brellasmith/level_{level}.json", {
                 "trades": f"#{MOD}:brellasmith/level_{level}", "amount": 2, "random_sequence": f"{MOD}:trade_set/brellasmith/level_{level}"})
-        for piece in OUTFIT:
+        for piece in (*OUTFIT, "pet_raincoat"):
             write(base, f"{MOD}/recipe/{piece}_dyed.json", {"type": "minecraft:crafting_dye", "group": "dyed_outfit", "target": f"{MOD}:{piece}",
                                                             "dye": "#minecraft:dyes", "result": {"id": f"{MOD}:{piece}"}})
     elif new:
-        write(base, "minecraft/tags/item/dyeable.json", tag(f"{MOD}:umbrella", *(f"{MOD}:{p}" for p in OUTFIT)))
+        write(base, "minecraft/tags/item/dyeable.json", tag(f"{MOD}:umbrella", *(f"{MOD}:{p}" for p in (*OUTFIT, "pet_raincoat"))))
     if new:
         # Unbreaking and Mending. 1.20.1 allows these on anything with durability already.
         write(base, "minecraft/tags/item/enchantable/durability.json", tag(*UMBRELLAS))

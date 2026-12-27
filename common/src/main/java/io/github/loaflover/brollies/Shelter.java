@@ -63,7 +63,7 @@ public final class Shelter {
     }
 
     public static boolean isSheltered(Entity entity) {
-        return entity instanceof LivingEntity living && (handWithAny(living) != null || RainOutfit.keepsDry(living)) || isUnderParasol(entity)
+        return entity instanceof LivingEntity living && (handWithAny(living) != null || RainOutfit.keepsDry(living)) || isUnderParasol(entity) || PetCoat.isWorn(entity)
                 || entity instanceof TamableAnimal pet && covers(pet.level(), pet.blockPosition()); // there is room for a pet under it too
     }
 

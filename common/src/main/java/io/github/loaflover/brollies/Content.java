@@ -48,6 +48,7 @@ public final class Content {
     public static Item drumItem;
     public static Item towelItem;
     public static Item chairItem;
+    public static Item petCoatItem;
     public static final Map<UmbrellaKind, Item> UMBRELLAS = new EnumMap<>(UmbrellaKind.class);
     public static final Map<RainOutfit.Piece, Item> OUTFIT = new EnumMap<>(RainOutfit.Piece.class);
     public static BlockEntityType<StandBlockEntity> standEntity;
@@ -109,6 +110,7 @@ public final class Content {
             OUTFIT.put(piece, item);
             out.accept(Brollies.id(piece.id), item);
         }
+        out.accept(Brollies.id("pet_raincoat"), petCoatItem = new PetRaincoatItem());
         out.accept(Brollies.id("patio_parasol"), parasolItem = new DescribedBlockItem(parasol, "tooltip.brollies.patio_parasol"));
         MUSHROOM_PARASOLS.forEach((id, block) -> out.accept(Brollies.id(id), new DescribedBlockItem(block, isBouncy(block) ? "tooltip.brollies.mushroom_parasol" : "tooltip.brollies.nether_parasol")));
         out.accept(Brollies.id("awning"), awningItem = new DescribedBlockItem(awning, "tooltip.brollies.awning"));
@@ -184,6 +186,7 @@ public final class Content {
                     output.accept(UMBRELLAS.get(UmbrellaKind.CRIMSON_FUNGUS));
                     output.accept(UMBRELLAS.get(UmbrellaKind.WARPED_FUNGUS));
                     OUTFIT.values().forEach(output::accept);
+                    output.accept(petCoatItem);
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.parasol(colour));
                     MUSHROOM_PARASOLS.values().forEach(output::accept);
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.coloured(awningItem, colour));
@@ -206,6 +209,7 @@ public final class Content {
     public static void afterRegistration() {
         Compat.washableUmbrella(UMBRELLAS.get(UmbrellaKind.WOOL));
         OUTFIT.values().forEach(Compat::washable);
+        Compat.washable(petCoatItem);
         Brellasmith.afterRegistration();
         //#if old
         // The wandering trader takes one thing from this list of eight, and two of them are ours.

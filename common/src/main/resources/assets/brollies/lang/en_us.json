@@ -85,5 +85,8 @@
   "subtitles.brollies.item.rubber_boots.splash": "Boots splash",
   "entity.minecraft.villager.brellasmith": "Brellasmith",
   "entity.minecraft.villager.brollies.brellasmith": "Brellasmith",
-  "entity.brollies.villager.brellasmith": "Brellasmith"
+  "entity.brollies.villager.brellasmith": "Brellasmith",
+  "item.brollies.pet_raincoat": "Pet Raincoat",
+  "tooltip.brollies.pet_raincoat": "Right-click your grown cat or dog to put it on. It stays dry then",
+  "tooltip.brollies.pet_raincoat.more": "Take it off with shears, or sneak and use an empty hand"
 }

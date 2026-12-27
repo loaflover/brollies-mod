@@ -10,9 +10,11 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.entity.CatRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.renderer.entity.WanderingTraderRenderer;
+import net.minecraft.client.renderer.entity.WolfRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -26,6 +28,7 @@ public class BrolliesFabricClient implements ClientModInitializer {
         }
         ItemProperties.register(RainOutfit.Piece.HAT.item(), UmbrellaModels.PROPERTY, (stack, level, entity, seed) -> UmbrellaModels.currentPose());
         for (Item item : Content.OUTFIT.values()) ColorProviderRegistry.ITEM.register(UmbrellaModels::tint, item);
+        ColorProviderRegistry.ITEM.register(UmbrellaModels::tint, Content.petCoatItem);
         ItemProperties.register(Content.UMBRELLAS.get(UmbrellaKind.WOOL), UmbrellaModels.PATTERN, (stack, level, entity, seed) -> UmbrellaModels.pattern(stack));
         ColorProviderRegistry.ITEM.register(UmbrellaModels::parasolTint, Content.parasolItem, Content.awningItem, Content.towelItem, Content.chairItem);
         ColorProviderRegistry.BLOCK.register((state, level, pos, index) -> UmbrellaModels.parasolTint(state), Content.parasol, Content.awning, Content.towel, Content.chair);
@@ -38,6 +41,8 @@ public class BrolliesFabricClient implements ClientModInitializer {
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof VillagerRenderer villager) helper.register(new VillagerUmbrellaLayer<>(villager));
             else if (renderer instanceof WanderingTraderRenderer trader) helper.register(new VillagerUmbrellaLayer<>(trader));
+            else if (renderer instanceof WolfRenderer wolf) helper.register(PetCoatLayer.wolf(wolf));
+            else if (renderer instanceof CatRenderer cat) helper.register(PetCoatLayer.cat(cat));
         });
     }
 }

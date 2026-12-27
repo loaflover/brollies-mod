@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LHL",
+    "LLL"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "H": "minecraft:honeycomb"
+  },
+  "result": {
+    "id": "brollies:pet_raincoat",
+    "count": 1
+  }
+}

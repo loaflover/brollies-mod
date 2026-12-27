@@ -779,6 +779,50 @@ def outfit():
     save("item/rain_hat_worn", img)
 
 
+# ---------------------------------------------------------------- raincoats for cats and wolves
+def pet_coats():
+    """The icon, and what is seen on the animal: see client/PetCoatModel.java for what is where. Two pictures each, like the rain outfit."""
+    rows = [
+        "................",
+        "................",
+        "................",
+        "...........OOO..",
+        "..OOOOOOOOOlmdO.",
+        ".OlhhWllllKmmdO.",
+        ".OhllWlmmmKmddO.",
+        ".OlllWmmmmKmmdO.",
+        ".OllmWmmmmKmddO.",
+        ".OlmmWmmmmKmdO..",
+        ".OdddOOdddOOdO..",
+        ".OlmO.OOOOOlmO..",
+        ".OdmO.....OdmO..",
+        "..OO.......OO...",
+        "................",
+        "................",
+    ]
+    art("item/pet_raincoat", ["".join("m" if c in "WK" else c for c in row) for row in rows], RUBBER)
+    art("item/pet_raincoat_overlay", ["".join(c if c in TRIM else "." for c in row) for row in rows], TRIM)
+    rnd = random.Random(19)
+
+    def coat(name, boxes):
+        """boxes: (u, v, width, length, depth, bands, hem). Bands are rows, counted from the front, that go all the way round."""
+        cloth, trim = Image.new("RGBA", (64, 64), CLEAR), Image.new("RGBA", (64, 64), CLEAR)
+        for u, v, w, h, d, bands, hem in boxes:
+            for y in range(v, v + d):
+                for x in range(u + d, u + d + 2 * w):
+                    cloth.putpixel((x, y), rgb(RUBBER["d"]))
+            for y in range(h):
+                for x in range(2 * (w + d)):
+                    tone = "O" if hem and y == h - 1 else "d" if hem and y == h - 2 and x % 5 else rnd.choice("mmmmmlld")
+                    cloth.putpixel((u + x, v + d + y), rgb(RUBBER[tone]))
+                    if y in bands:
+                        trim.putpixel((u + x, v + d + y), rgb(TRIM[bands[y]] if bands[y] in TRIM else bands[y]))
+        save(f"entity/raincoat_{name}", cloth)
+        save(f"entity/raincoat_{name}_trim", trim)
+    coat("wolf", [(18, 14, 6, 9, 6, {2: "W"}, True), (21, 0, 8, 6, 7, {4: "K"}, False), (0, 32, 8, 1, 7, {0: "K"}, False), (0, 18, 2, 4, 2, {}, True)])
+    coat("cat", [(20, 0, 4, 16, 6, {5: "K", 10: "W"}, True), (0, 32, 4, 1, 6, {0: "K"}, False), (8, 13, 2, 2, 2, {}, True), (40, 0, 2, 5, 2, {}, True)])
+
+
 # ---------------------------------------------------------------- beach towel and deck chair
 def beach():
     """White cloth, and on top of it what takes the colour. The towel is 14 wide and 30 long, with a fringe at both ends."""
@@ -1147,6 +1191,7 @@ if __name__ == "__main__":
     rain_drum()
     snow_cover()
     outfit()
+    pet_coats()
     beach()
     brellasmith()
     lines()

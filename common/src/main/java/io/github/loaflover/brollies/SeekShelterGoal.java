@@ -62,7 +62,7 @@ public class SeekShelterGoal extends Goal {
 
     private boolean free() {
         return pet.level().isRaining() && !pet.isOrderedToSit() && !pet.isInSittingPose() && !pet.isLeashed() && !pet.isPassenger() && !pet.isVehicle()
-                && pet.getTarget() == null && !pet.isInLove() && !pet.isInWater();
+                && pet.getTarget() == null && !pet.isInLove() && !pet.isInWater() && !PetCoat.isWorn(pet);
     }
 
     /** Rain falls here, and nothing of ours is in the way. */
