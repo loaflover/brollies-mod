@@ -96,7 +96,8 @@ def shop(style, new):
             for y in (1, 2, 3):
                 put(x, y, z, s["corner"] if x in (1, 7) and z in (1, 6) else s["low"] if y == 1 else s["wall"])
     for x, z in ((2, 6), (6, 6), (1, 4), (7, 3), (7, 4), (4, 1)):
-        put(x, 2, z, "glass_pane")
+        along = z in (1, 6)
+        put(x, 2, z, "glass_pane", north=not along, south=not along, east=along, west=along, waterlogged=False)  # villages do not join panes by themselves
     for y, half in ((1, "lower"), (2, "upper")):
         put(4, y, 6, s["door"], facing="north", half=half, hinge="left", open=False, powered=False)
     # roof

@@ -2,6 +2,8 @@ package io.github.loaflover.brollies;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -16,6 +18,7 @@ public class BrolliesForge {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         bus.addListener(this::register);
         bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(Content::afterRegistration));
+        MinecraftForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> VillageShops.add(event.getServer()));
     }
 
     private void register(RegisterEvent event) {

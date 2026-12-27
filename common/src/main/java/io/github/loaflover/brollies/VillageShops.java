@@ -40,7 +40,7 @@ public final class VillageShops {
         for (Map.Entry<String, Integer> entry : new TreeMap<>(SHARES).entrySet()) {
             String style = entry.getKey();
             int share = entry.getValue();
-            StructureTemplatePool houses = pools.get(new ResourceLocation("minecraft", "village/" + style + "/houses"));
+            StructureTemplatePool houses = pools.get(ResourceLocation.tryParse("minecraft:village/" + style + "/houses"));
             if (houses == null || houses.size() == 0) continue;
             StructurePoolElement shop = StructurePoolElement.legacy(Brollies.id("village/" + style + "_brellasmith").toString()).apply(StructureTemplatePool.Projection.RIGID);
             TemplatePoolAccessor list = (TemplatePoolAccessor) houses;

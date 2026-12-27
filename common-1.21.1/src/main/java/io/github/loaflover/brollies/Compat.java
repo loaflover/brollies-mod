@@ -6,6 +6,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
@@ -68,6 +71,19 @@ public final class Compat {
         holder.getItemInHand(hand).hurtAndBreak(1, holder, LivingEntity.getSlotForHand(hand));
     }
 
+    public static void damageWorn(LivingEntity wearer, EquipmentSlot slot) {
+        wearer.getItemBySlot(slot).hurtAndBreak(1, wearer, slot);
+    }
+
+    public static <T extends Entity> EntityType<T> build(EntityType.Builder<T> type, String id) {
+        return type.build(id);
+    }
+
+    /** Lets a cauldron take the dye off. */
+    public static void washable(Item item) {
+        CauldronInteraction.WATER.map().put(item, CauldronInteraction.DYED_ITEM);
+    }
+
     /** Something the wandering trader sells once. */
     public static MerchantOffer sold(ItemStack goods, int emeralds) {
         return new MerchantOffer(new ItemCost(Items.EMERALD, emeralds), goods, 1, 5, 0.05F);
@@ -97,5 +113,4 @@ public final class Compat {
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         });
     }
-
 }

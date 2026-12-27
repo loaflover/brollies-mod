@@ -6,6 +6,7 @@ import io.github.loaflover.brollies.RainOutfit;
 import io.github.loaflover.brollies.UmbrellaKind;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.item.ItemPropertyFunction;
 import net.minecraft.world.entity.EntityType;
@@ -37,17 +38,18 @@ public final class BrolliesForgeClient {
     static void colours(RegisterColorHandlersEvent.Item event) {
         for (Item item : Content.UMBRELLAS.values()) event.register(UmbrellaModels::tint, item);
         for (Item item : Content.OUTFIT.values()) event.register(UmbrellaModels::tint, item);
-        event.register(UmbrellaModels::parasolTint, Content.parasolItem, Content.awningItem);
+        event.register(UmbrellaModels::parasolTint, Content.parasolItem, Content.awningItem, Content.towelItem, Content.chairItem);
     }
 
     @SubscribeEvent
     static void blockColours(RegisterColorHandlersEvent.Block event) {
-        event.register((state, level, pos, index) -> UmbrellaModels.parasolTint(state), Content.parasol, Content.awning);
+        event.register((state, level, pos, index) -> UmbrellaModels.parasolTint(state), Content.parasol, Content.awning, Content.towel, Content.chair);
         event.register((state, level, pos, index) -> index == 0 ? UmbrellaModels.bulbTint(state) : -1, Content.lights);
     }
 
     @SubscribeEvent
     static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(Content.seatEntity, NoopRenderer::new);
         event.registerBlockEntityRenderer(Content.standEntity, StandRenderer::new);
         event.registerBlockEntityRenderer(Content.chimesEntity, ChimesRenderer::new);
     }
