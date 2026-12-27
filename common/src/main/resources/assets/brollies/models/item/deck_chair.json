@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "brollies:item/deck_chair",
+    "layer1": "brollies:item/deck_chair_stripes"
+  }
+}

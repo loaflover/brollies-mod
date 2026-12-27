@@ -1,0 +1,79 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "brollies:beach_towel",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "brollies:beach_towel",
+              "properties": {
+                "color": "red"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "brollies:beach_towel",
+              "properties": {
+                "head": "true"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "brollies:beach_towel",
+          "conditions": [
+            {
+              "condition": "minecraft:inverted",
+              "term": {
+                "condition": "minecraft:block_state_property",
+                "block": "brollies:beach_towel",
+                "properties": {
+                  "color": "red"
+                }
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "brollies:beach_towel",
+              "properties": {
+                "head": "true"
+              }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "brollies:beach_towel",
+              "properties": [
+                "color"
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

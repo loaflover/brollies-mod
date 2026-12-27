@@ -7,14 +7,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 
-/** Coloured wool makes coloured umbrellas, parasols and awnings. On umbrellas, mixed wool blends like dyes do. */
+/** Coloured wool makes coloured umbrellas, parasols, awnings, towels and deck chairs. On umbrellas, mixed wool blends like dyes do. */
 public final class WoolColour {
     private static final String SUFFIX = "_wool";
 
     private WoolColour() {}
 
     public static ItemStack apply(ItemStack result, Iterable<ItemStack> grid) {
-        boolean striped = result.is(Content.parasolItem) || result.is(Content.awningItem);
+        boolean striped = Content.isStriped(result);
         if (!striped && !result.is(Content.UMBRELLAS.get(UmbrellaKind.WOOL))) return result;
         List<DyeColor> colours = new ArrayList<>();
         for (ItemStack stack : grid) {

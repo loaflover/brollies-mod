@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "brollies:item/beach_towel",
+    "layer1": "brollies:item/beach_towel_stripes"
+  }
+}

@@ -10,6 +10,8 @@ import java.util.function.BiConsumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 //#if old
 import net.minecraft.world.entity.npc.VillagerTrades;
 //#endif
@@ -34,6 +36,8 @@ public final class Content {
     public static Block stand;
     public static Block drum;
     public static Block sensor;
+    public static Block towel;
+    public static Block chair;
     public static Item parasolItem;
     public static Item awningItem;
     public static Item chimesItem;
@@ -42,11 +46,14 @@ public final class Content {
     public static Item sensorItem;
     public static Item standItem;
     public static Item drumItem;
+    public static Item towelItem;
+    public static Item chairItem;
     public static final Map<UmbrellaKind, Item> UMBRELLAS = new EnumMap<>(UmbrellaKind.class);
     public static final Map<RainOutfit.Piece, Item> OUTFIT = new EnumMap<>(RainOutfit.Piece.class);
     public static BlockEntityType<StandBlockEntity> standEntity;
     public static BlockEntityType<ChimesBlockEntity> chimesEntity;
     public static BlockEntityType<RainDrumBlockEntity> drumEntity;
+    public static EntityType<SeatEntity> seatEntity;
     public static SoundEvent chimeSound;
     public static SoundEvent drumSound;
     public static SoundEvent bounceSound;
@@ -71,6 +78,8 @@ public final class Content {
         out.accept(Brollies.id("umbrella_stand"), stand = new StandBlock());
         out.accept(Brollies.id("rain_sensor"), sensor = new RainSensorBlock());
         out.accept(Brollies.id("rain_drum"), drum = new RainDrumBlock());
+        out.accept(Brollies.id("beach_towel"), towel = new BeachTowelBlock());
+        out.accept(Brollies.id("deck_chair"), chair = new DeckChairBlock());
     }
 
     /** Made by tools/make_sounds.py. */
@@ -109,6 +118,8 @@ public final class Content {
         out.accept(Brollies.id("umbrella_stand"), standItem = new DescribedBlockItem(stand, "tooltip.brollies.umbrella_stand"));
         out.accept(Brollies.id("rain_sensor"), sensorItem = new DescribedBlockItem(sensor, "tooltip.brollies.rain_sensor"));
         out.accept(Brollies.id("rain_drum"), drumItem = new DescribedBlockItem(drum, "tooltip.brollies.rain_drum"));
+        out.accept(Brollies.id("beach_towel"), towelItem = new DescribedBlockItem(towel, "tooltip.brollies.beach_towel"));
+        out.accept(Brollies.id("deck_chair"), chairItem = new DescribedBlockItem(chair, "tooltip.brollies.deck_chair"));
     }
 
     public static void blockEntities(BiConsumer<ResourceLocation, BlockEntityType<?>> out) {
@@ -130,6 +141,16 @@ public final class Content {
                 //#else
                 //$ drumEntity = new BlockEntityType<>(RainDrumBlockEntity::new, java.util.Set.of(drum)));
                 //#endif
+    }
+
+    public static void entities(BiConsumer<ResourceLocation, EntityType<?>> out) {
+        out.accept(Brollies.id("seat"), seatEntity = Compat.build(EntityType.Builder.<SeatEntity>of(SeatEntity::new, MobCategory.MISC)
+                .sized(0, 0).fireImmune().noSummon().clientTrackingRange(10).updateInterval(20), "seat"));
+    }
+
+    /** Everything whose stripes come in 16 colours. Red is the one that has nothing written on it. */
+    public static boolean isStriped(ItemStack stack) {
+        return stack.is(parasolItem) || stack.is(awningItem) || stack.is(towelItem) || stack.is(chairItem);
     }
 
     /** Every block that keeps something, and so shares the block entity of the stand. */
@@ -166,6 +187,8 @@ public final class Content {
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.parasol(colour));
                     MUSHROOM_PARASOLS.values().forEach(output::accept);
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.coloured(awningItem, colour));
+                    for (DyeColor colour : DyeColor.values()) output.accept(Compat.coloured(towelItem, colour));
+                    for (DyeColor colour : DyeColor.values()) output.accept(Compat.coloured(chairItem, colour));
                     output.accept(chimesItem);
                     output.accept(lightsItem);
                     output.accept(clotheslineItem);

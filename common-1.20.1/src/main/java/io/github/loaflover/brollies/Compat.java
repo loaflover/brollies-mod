@@ -5,6 +5,8 @@ import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
@@ -99,6 +101,10 @@ public final class Compat {
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         });
+    }
+
+    public static <T extends Entity> EntityType<T> build(EntityType.Builder<T> type, String id) {
+        return type.build(id);
     }
 
     /** Lets a cauldron take the dye off. */

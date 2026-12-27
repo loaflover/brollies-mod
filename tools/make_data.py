@@ -37,6 +37,8 @@ RECIPES = {
                                                           "T": {"item": f"minecraft:{c}_stem"}, "Y": MYCELIUM}, MYCELIUM, "building")
        for c, b in (("crimson", "nether_wart_block"), ("warped", "warped_wart_block"))},
     "awning": (["WWW", "S S"], {"W": WOOL, "S": STICK}, WOOL, "building", 2),
+    "beach_towel": (["WWW", "T T"], {"W": WOOL, "T": {"item": "minecraft:string"}}, WOOL, "building"),
+    "deck_chair": (["W S", "SWS", "S S"], {"W": WOOL, "S": STICK}, WOOL, "building"),
     "string_lights": (["SSS", "GDG"], {"S": {"item": "minecraft:string"}, "G": {"item": "minecraft:glass"}, "D": {"item": "minecraft:glowstone_dust"}},
                       {"item": "minecraft:glowstone_dust"}, "building", 8),
     "clothesline": (["SSS", "K K"], {"S": {"item": "minecraft:string"}, "K": STICK}, {"item": "minecraft:string"}, "building", 8),
@@ -58,9 +60,11 @@ PATTERNS = {"stripes": {"item": "minecraft:string"}, "dots": {"item": "minecraft
 SMITH_BUYS = {1: [("white_wool", 18, 16, 2), ("paper", 24, 16, 2)], 2: [("bamboo", 32, 16, 10), ("red_wool", 18, 16, 10)], 3: [("copper_ingot", 12, 12, 20)],
               4: [("blue_wool", 16, 12, 30)], 5: []}
 SMITH_SELLS = {1: [("paper_umbrella", 1, 2, 12, 1, None), ("umbrella", 1, 4, 12, 2, "coloured")],
-               2: [("clothesline", 8, 2, 12, 5, None), ("string_lights", 8, 3, 12, 5, None), ("awning", 2, 3, 12, 5, "coloured")],
-               3: [("wind_chimes", 1, 4, 12, 10, None), ("patio_parasol", 1, 5, 12, 10, "coloured"), ("umbrella", 1, 6, 12, 10, "patterned")],
-               4: [("copper_umbrella", 1, 9, 6, 15, None), ("rain_sensor", 1, 6, 12, 15, None)],
+               2: [("clothesline", 8, 2, 12, 5, None), ("string_lights", 8, 3, 12, 5, None), ("awning", 2, 3, 12, 5, "coloured"),
+                   ("beach_towel", 1, 2, 12, 5, "coloured")],
+               3: [("wind_chimes", 1, 4, 12, 10, None), ("patio_parasol", 1, 5, 12, 10, "coloured"), ("umbrella", 1, 6, 12, 10, "patterned"),
+                   ("rain_hat", 1, 5, 12, 10, None), ("rubber_boots", 1, 5, 12, 10, None), ("deck_chair", 1, 3, 12, 10, "coloured")],
+               4: [("copper_umbrella", 1, 9, 6, 15, None), ("rain_sensor", 1, 6, 12, 15, None), ("raincoat", 1, 9, 12, 15, None)],
                5: [("rain_drum", 1, 10, 12, 30, None), ("umbrella", 1, 12, 6, 30, "glowing")]}
 DYES = ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")
 PARASOLS = [n for n in RECIPES if n.endswith("parasol")]
@@ -149,7 +153,7 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
             "rewards": {"recipes": [f"{MOD}:{name}"]},
         })
 
-    for block in (*PARASOLS, "awning", "wind_chimes", "string_lights", "clothesline", "umbrella_stand", "rain_sensor", "rain_drum"):
+    for block in (*PARASOLS, "awning", "beach_towel", "deck_chair", "wind_chimes", "string_lights", "clothesline", "umbrella_stand", "rain_sensor", "rain_drum"):
         entry = {"type": "minecraft:item", "name": f"{MOD}:{block}"}
         entries = [entry]
         stick = {"type": "minecraft:item", "name": "minecraft:stick"}
@@ -164,10 +168,13 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
                 e["conditions"] = [state(half="lower", middle=middle)]
             entry["conditions"].append(state(color="red"))
             painted["conditions"].append({"condition": "minecraft:inverted", "term": state(color="red")})
-        elif block == "awning":
+        elif block in ("awning", "deck_chair", "beach_towel"):
             entries += [{**entry, "conditions": [{"condition": "minecraft:inverted", "term": state(color="red")}],
                          "functions": [{"function": "minecraft:copy_state", "block": f"{MOD}:{block}", "properties": ["color"]}]}]
             entry["conditions"] = [state(color="red")]
+            if block == "beach_towel":  # the half for the feet drops nothing
+                for e in entries:
+                    e["conditions"].append(state(head="true"))
         elif block.endswith("parasol"):
             entries += [stick]
             for e, middle in zip(entries, ("false", "true")):
@@ -180,7 +187,7 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
         }
         write(base, f"{MOD}/loot_table{s}/blocks/{block}.json", shorter(loot) if newest else loot)
 
-    write(base, f"minecraft/tags/block{s}/mineable/axe.json", tag(*(f"{MOD}:{b}" for b in (*PARASOLS, "awning", "wind_chimes", "rain_sensor"))))
+    write(base, f"minecraft/tags/block{s}/mineable/axe.json", tag(*(f"{MOD}:{b}" for b in (*PARASOLS, "awning", "wind_chimes", "rain_sensor", "deck_chair"))))
     write(base, f"minecraft/tags/block{s}/mineable/pickaxe.json", tag(f"{MOD}:umbrella_stand", f"{MOD}:rain_drum"))
     write(base, "minecraft/tags/point_of_interest_type/acquirable_job_site.json", tag(f"{MOD}:brellasmith"))
     # The game would lay its snow in the block above, half inside the cloth. SnowLoad.java takes care of it instead.

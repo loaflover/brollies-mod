@@ -24,6 +24,15 @@ public abstract class UsableBlock extends Block {
         return new ItemStack(this);
     }
 
+    /** Just before a player breaks it. */
+    protected void brokenBy(Level level, BlockPos pos, BlockState state, Player player) {}
+
+    @Override
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        brokenBy(level, pos, state, player);
+        super.playerWillDestroy(level, pos, state, player);
+    }
+
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         return clicked(state, level, pos, player, hand);

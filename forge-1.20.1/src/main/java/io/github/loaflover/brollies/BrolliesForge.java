@@ -25,6 +25,7 @@ public class BrolliesForge {
         event.register(Registries.VILLAGER_PROFESSION, helper -> Brellasmith.professions(helper::register));
         event.register(Registries.ITEM, helper -> Content.items(helper::register));
         event.register(Registries.BLOCK_ENTITY_TYPE, helper -> Content.blockEntities(helper::register));
+        event.register(Registries.ENTITY_TYPE, helper -> Content.entities(helper::register));
         event.register(Registries.CREATIVE_MODE_TAB,
                 helper -> helper.register(Brollies.id("umbrellas"), Content.tab(CreativeModeTab.builder())));
     }

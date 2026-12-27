@@ -779,6 +779,83 @@ def outfit():
     save("item/rain_hat_worn", img)
 
 
+# ---------------------------------------------------------------- beach towel and deck chair
+def beach():
+    """White cloth, and on top of it what takes the colour. The towel is 14 wide and 30 long, with a fringe at both ends."""
+    rnd = random.Random(4)
+    white, tint = {"l": "fffaf0", "m": "f4ecdd", "d": "e2d7c3"}, {"l": "ffffff", "m": "ececec", "d": "cfcfcf"}
+
+    def weave(img, x, y, shades, edge):
+        img.putpixel((x, y), rgb(shades["d" if edge else rnd.choice("lmmmm")]))
+    towel, stripes = Image.new("RGBA", (32, 32), CLEAR), Image.new("RGBA", (32, 32), CLEAR)
+    for y in range(32):
+        end = min(y, 31 - y)
+        for x in range(1, 15):
+            if end == 0:
+                if x % 2:
+                    towel.putpixel((x, y), rgb(white["m"]))
+                continue
+            weave(towel, x, y, white, x in (1, 14) or end == 1)
+            if end not in (3, 5, 6, 8):
+                weave(stripes, x, y, tint, x in (1, 14) or end == 1)
+    save("block/beach_towel", towel)
+    save("block/beach_towel_stripes", stripes)
+    canvas, stripes = Image.new("RGBA", (32, 32), CLEAR), Image.new("RGBA", (32, 32), CLEAR)
+    for y in range(32):
+        for x in range(12):
+            weave(canvas, x, y, white, x in (0, 11))
+            if x not in (3, 4, 7, 8):
+                weave(stripes, x, y, tint, x in (0, 11))
+    save("block/deck_chair", canvas)
+    save("block/deck_chair_stripes", stripes)
+    wood = Image.new("RGBA", (16, 16), CLEAR)
+    for y in range(16):
+        shade = ("c79a5f", "b98a50", "d2a76c", "ab7d46")[y % 4]
+        for x in range(16):
+            wood.putpixel((x, y), rgb("a27540" if rnd.random() < 0.07 else shade))
+    save("block/deck_chair_wood", wood)
+    icon = [
+        "....f.f.f.f.....",
+        "...oRRRRRRRRo...",
+        "...oRRRRRRRSo...",
+        "...ohhhhhhhwo...",
+        "...oRRRRRRRSo...",
+        "...ohhhhhhhwo...",
+        "...oRRRRRRRSo...",
+        "...oRRRRRRRSo...",
+        "...oRRRRRRRSo...",
+        "...oRRRRRRRSo...",
+        "...oRRRRRRRSo...",
+        "...ohhhhhhhwo...",
+        "...oRRRRRRRSo...",
+        "...ohhhhhhhwo...",
+        "...oSSSSSSSSo...",
+        "....f.f.f.f.....",
+    ]
+    chair = [
+        "...KKKKKKKKKK...",
+        "...LRRhRRhRRL...",
+        "...LRRhRRhRRL...",
+        "...LRRhRRhRRL...",
+        "...LRRhRRhRRL...",
+        "...LRRhRRhRRL...",
+        "...LRRhRRhRRL...",
+        "..LoSSwSSwSSoL..",
+        "..LRRRhRRhRRRL..",
+        "..LRRRhRRhRRRL..",
+        "..KKKKKKKKKKKK..",
+        "..DL........LD..",
+        "...DL......LD...",
+        "..LD........DL..",
+        "..LD........DL..",
+        "..D..........D..",
+    ]
+    timber = dict(K="8a6134", L="c79a5f", D="8a6134")
+    for name, rows in (("beach_towel", icon), ("deck_chair", chair)):
+        art(f"item/{name}", ["".join("." if c in "oRS" else c for c in row) for row in rows], dict(h="fffaf0", w="dfd3c0", f="f4ecdd"), timber)
+        art(f"item/{name}_stripes", ["".join(c if c in "oRS" else "." for c in row) for row in rows], dict(o="7c7c7c", R="ffffff", S="d2d2d2"))
+
+
 # ---------------------------------------------------------------- snow on parasols and awnings
 def snow_cover():
     """256x256. client/SnowCover.java says what is where: the parts are laid out like those of creatures, a top with its four sides below it."""
@@ -1070,6 +1147,7 @@ if __name__ == "__main__":
     rain_drum()
     snow_cover()
     outfit()
+    beach()
     brellasmith()
     lines()
     blocks()

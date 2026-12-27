@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,head=true": {
+      "model": "brollies:block/beach_towel_head"
+    },
+    "facing=north,head=false": {
+      "model": "brollies:block/beach_towel_foot"
+    },
+    "facing=east,head=true": {
+      "model": "brollies:block/beach_towel_head",
+      "y": 90
+    },
+    "facing=east,head=false": {
+      "model": "brollies:block/beach_towel_foot",
+      "y": 90
+    },
+    "facing=south,head=true": {
+      "model": "brollies:block/beach_towel_head",
+      "y": 180
+    },
+    "facing=south,head=false": {
+      "model": "brollies:block/beach_towel_foot",
+      "y": 180
+    },
+    "facing=west,head=true": {
+      "model": "brollies:block/beach_towel_head",
+      "y": 270
+    },
+    "facing=west,head=false": {
+      "model": "brollies:block/beach_towel_foot",
+      "y": 270
+    }
+  }
+}

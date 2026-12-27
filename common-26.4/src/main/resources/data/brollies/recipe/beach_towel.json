@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WWW",
+    "T T"
+  ],
+  "key": {
+    "W": "#minecraft:wool",
+    "T": "minecraft:string"
+  },
+  "result": {
+    "id": "brollies:beach_towel",
+    "count": 1
+  }
+}

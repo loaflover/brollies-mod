@@ -1,5 +1,6 @@
 package io.github.loaflover.brollies.mixin.client;
 
+import io.github.loaflover.brollies.SeatEntityBase;
 import io.github.loaflover.brollies.Shelter;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -19,6 +20,12 @@ abstract class HumanoidModelMixin<T extends LivingEntity> {
     @Shadow public ModelPart rightArm;
     @Shadow public ModelPart leftArm;
     @Shadow public float swimAmount;
+
+    /** Whoever lies on a beach towel is a passenger, but does not sit. */
+    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("HEAD"))
+    private void brollies$lie(T entity, float walk, float speed, float age, float yaw, float pitch, CallbackInfo ci) {
+        if (SeatEntityBase.lies(entity) != null) ((HumanoidModel<?>) (Object) this).riding = false;
+    }
 
     @Inject(method = "poseRightArm", at = @At("TAIL"))
     private void brollies$rightArm(T entity, CallbackInfo ci) {

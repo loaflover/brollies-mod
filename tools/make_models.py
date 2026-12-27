@@ -504,6 +504,71 @@ def awning():
         "layer0": "brollies:item/awning", "layer1": "brollies:item/awning_stripes"}})
 
 
+def beach():
+    """The towel lies with its head to the north. Somebody in the chair looks north."""
+    layers = (("", None), ("_stripes", 0))
+    turns = (("north", 0), ("east", 90), ("south", 180), ("west", 270))
+    for half, z0, z1, fringe, row in (("head", 1, 16, 0, 0), ("foot", 0, 15, 15, 16)):
+        parts = []
+        for layer, tint in layers:
+            cloth = f"#cloth{layer}"
+            uv = lambda x0, y0, x1, y1: (cloth, (x0 / 2, (row + y0) / 2, x1 / 2, (row + y1) / 2))
+            end = {"head": "north", "foot": "south"}[half]
+            parts.append(box((1, 0, z0), (15, 0.8, z1), {"up": uv(1, z0, 15, z1), "down": uv(1, z0, 15, z1), end: uv(1, 1 if half == "head" else 14, 15, 2 if half == "head" else 15),
+                                                       "west": (cloth, (0.5, row / 2, 1, row / 2 + 0.4)), "east": (cloth, (7, row / 2 + 2, 7.5, row / 2 + 2.4))}, tint))
+            if not layer:
+                parts.append(box((1, 0.3, fringe), (15, 0.3, fringe + 1), {"up": uv(1, fringe, 15, fringe + 1), "down": uv(1, fringe, 15, fringe + 1)}))
+        for part in parts:  # the long sides show the colour next to them
+            for side in ("west", "east"):
+                if side in part["faces"]:
+                    part["faces"][side]["uv"] = [0.5, 8 + 2, 8 - 0.5, 8 + 2.4]
+        write(f"models/block/beach_towel_{half}", {"parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout", "textures": {
+            "particle": "brollies:block/beach_towel", **{f"cloth{l}": f"brollies:block/beach_towel{l}" for l, _ in layers}}, "elements": parts})
+    write("blockstates/beach_towel", {"variants": {f"facing={f},head={h}": {"model": f"brollies:block/beach_towel_{m}", **({"y": y} if y else {})}
+                                                   for f, y in turns for h, m in (("true", "head"), ("false", "foot"))}})
+
+    def beam(a, b, row=0, turn=None):
+        """Wood with the grain along the longest side. turn: (y, z, angle) around the x axis."""
+        size = [b[i] - a[i] for i in range(3)]
+        long = size.index(max(size))
+        n = min(size[long], 16)
+        faces = {}
+        for side, (u, v) in {"north": (0, 1), "south": (0, 1), "west": (2, 1), "east": (2, 1), "up": (0, 2), "down": (0, 2)}.items():
+            face = {"texture": "#wood"}
+            if u == long:
+                face["uv"] = [0, row, R(n), R(row + size[v])]
+            elif v == long:
+                face.update(uv=[0, row, R(n), R(row + size[u])], rotation=90)
+            else:
+                face["uv"] = [0, row, R(size[u]), R(row + size[v])]
+            faces[side] = face
+        out = {"from": [R(n) for n in a], "to": [R(n) for n in b], "faces": faces}
+        if turn:
+            out["rotation"] = {"origin": [8, R(turn[0]), R(turn[1])], "axis": "x", "angle": turn[2]}
+        return out
+
+    back = (5.6, 12.4, 22.5)  # where seat and back meet
+    parts = []
+    for x in (1, 13.8):
+        inner = x + 1.3 if x < 8 else x - 1.1
+        parts += [beam((x, -0.4, 12.4), (x + 1.2, 20.6, 13.6), 0, back),             # from the floor up along the back
+                  beam((x + 0.05, 0, 0.6), (x + 1.15, 1.2, 16.6), 4, (0, 15.6, 22.5)),  # and the two that cross under the seat
+                  beam((inner, 0, 0), (inner + 1.1, 1.2, 14.4), 8, (0, 0.8, -22.5))]
+    parts += [beam((1.4, 5.2, 0.4), (14.6, 6.4, 1.6), 2), beam((1.6, 19.2, 12.3), (14.4, 20.4, 13.5), 6, back), beam((2.2, 0.6, 14), (13.8, 1.6, 15), 10)]
+    for layer, tint in layers:
+        cloth = f"#cloth{layer}"
+        uv = lambda y0, y1: (cloth, (0, y0 / 2, 6, y1 / 2))
+        parts += [box((2.3, 5.6, 1), (13.7, 5.6, 12.4), {"up": uv(16, 27), "down": uv(16, 27)}, tint),
+                  box((2.3, 4.8, 0.3), (13.7, 6.5, 1.7), {"up": uv(27, 28), "down": uv(29, 30), "north": uv(28, 30), "south": uv(28, 30)}, tint),
+                  {**box((2.3, 5.6, 12.4), (13.7, 20, 12.4), {"north": uv(2, 16), "south": uv(2, 16)}, tint), "rotation": {"origin": [8, 5.6, 12.4], "axis": "x", "angle": 22.5}},
+                  {**box((2.3, 19, 12.2), (13.7, 20.5, 13.6), {"up": uv(0, 1), "down": uv(0, 1), "north": uv(0, 2), "south": uv(0, 2)}, tint), "rotation": {"origin": [8, 5.6, 12.4], "axis": "x", "angle": 22.5}}]
+    write("models/block/deck_chair", {"parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout", "textures": {
+        "particle": "brollies:block/deck_chair_wood", "wood": "brollies:block/deck_chair_wood", **{f"cloth{l}": f"brollies:block/deck_chair{l}" for l, _ in layers}}, "elements": parts})
+    write("blockstates/deck_chair", {"variants": {f"facing={f}": {"model": "brollies:block/deck_chair", **({"y": y} if y else {})} for f, y in turns}})
+    for name in ("beach_towel", "deck_chair"):
+        write(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"brollies:item/{name}", "layer1": f"brollies:item/{name}_stripes"}})
+
+
 def chimes():
     """The chimes themselves are drawn by ChimesRenderer. This is only for the bits that fly off when they break."""
     write("models/block/wind_chimes", {"textures": {"particle": "brollies:block/wind_chimes"}})
@@ -649,7 +714,7 @@ def item_files():
                                                          "firstperson_righthand", "head"], look("_open"))], look("")))
         for pose in ("_open", "_closed"):
             item(name + pose, look(pose))
-    for name in ("patio_parasol", "awning"):
+    for name in ("patio_parasol", "awning", "beach_towel", "deck_chair"):
         item(name, model(name, (white, {"type": "brollies:stripes"})))
     for name in ("wind_chimes", "string_lights", "clothesline", "umbrella_stand", "rain_sensor", "rain_drum",
                  *(f"{c}_mushroom_parasol" for c in ("red", "brown", "crimson", "warped"))):
@@ -663,6 +728,7 @@ if __name__ == "__main__":
     parasol()
     mushroom_parasols()
     awning()
+    beach()
     chimes()
     rain_drum()
     lines()
