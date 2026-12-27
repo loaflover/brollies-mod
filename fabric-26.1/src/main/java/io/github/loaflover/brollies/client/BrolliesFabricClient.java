@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.minecraft.client.color.item.ItemTintSources;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.renderer.entity.WanderingTraderRenderer;
 import net.minecraft.client.renderer.item.ItemModels;
@@ -20,8 +22,9 @@ public class BrolliesFabricClient implements ClientModInitializer {
         ItemTintSources.ID_MAPPER.put(Brollies.id("stripes"), UmbrellaModels.StripesTint.CODEC);
         SelectItemModelProperties.ID_MAPPER.put(Brollies.id("pattern"), UmbrellaModels.Pattern.TYPE);
         ItemModels.ID_MAPPER.put(Brollies.id("glow_model"), GlowModel.Unbaked.CODEC);
-        BlockColorRegistry.register(UmbrellaModels.CLOTH, Content.parasol, Content.awning);
+        BlockColorRegistry.register(UmbrellaModels.CLOTH, Content.parasol, Content.awning, Content.towel, Content.chair);
         BlockColorRegistry.register(UmbrellaModels.BULBS, Content.lights);
+        EntityRenderers.register(Content.seatEntity, NoopRenderer::new);
         BlockEntityRenderers.register(Content.standEntity, StandRenderer::new);
         BlockEntityRenderers.register(Content.chimesEntity, ChimesRenderer::new);
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {

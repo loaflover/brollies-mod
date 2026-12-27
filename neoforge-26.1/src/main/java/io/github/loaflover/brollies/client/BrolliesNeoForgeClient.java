@@ -2,6 +2,7 @@ package io.github.loaflover.brollies.client;
 
 import io.github.loaflover.brollies.Brollies;
 import io.github.loaflover.brollies.Content;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.renderer.entity.WanderingTraderRenderer;
 import net.minecraft.world.entity.EntityType;
@@ -37,13 +38,14 @@ public final class BrolliesNeoForgeClient {
 
     @SubscribeEvent
     static void blockEntities(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(Content.seatEntity, NoopRenderer::new);
         event.registerBlockEntityRenderer(Content.standEntity, StandRenderer::new);
         event.registerBlockEntityRenderer(Content.chimesEntity, ChimesRenderer::new);
     }
 
     @SubscribeEvent
     static void blockColours(RegisterColorHandlersEvent.BlockTintSources event) {
-        event.register(UmbrellaModels.CLOTH, Content.parasol, Content.awning);
+        event.register(UmbrellaModels.CLOTH, Content.parasol, Content.awning, Content.towel, Content.chair);
         event.register(UmbrellaModels.BULBS, Content.lights);
     }
 
