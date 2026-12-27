@@ -29,12 +29,17 @@ public class VillagerUmbrellaLayer<M extends EntityModel<VillagerRenderState>> e
             pose.scale(0.5F, 0.5F, 0.5F);
             pose.translate(0, -1.501F, 0);
         }
-        // Gripped by the crossed arms, off to one side so the pole misses the nose, and leaning
-        // back over the head. Model space here is upside down, hence the half turn.
+        draw(umbrella, pose, out, light, villager.outlineColor);
+        pose.popPose();
+    }
+
+    /** Gripped by the crossed arms, off to one side so the pole misses the nose, and leaning back over the head. */
+    static void draw(ItemStackRenderState umbrella, PoseStack pose, SubmitNodeCollector out, int light, int outline) {
+        pose.pushPose();
         pose.translate(-0.2F, -0.2F, -0.44F);
-        pose.rotateDegrees(Axis.XP, 188);
+        pose.rotateDegrees(Axis.XP, 188); // model space here is upside down, hence the half turn
         pose.rotateDegrees(Axis.ZP, -8);
-        umbrella.submit(pose, out, light, OverlayTexture.NO_OVERLAY, villager.outlineColor);
+        umbrella.submit(pose, out, light, OverlayTexture.NO_OVERLAY, outline);
         pose.popPose();
     }
 }

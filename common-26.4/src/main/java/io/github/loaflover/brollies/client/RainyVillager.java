@@ -15,6 +15,11 @@ public interface RainyVillager {
     /** Empty when it has none. */
     ItemStackRenderState brollies$umbrella();
 
+    /** Whether it is drawn sitting in a deck chair. */
+    boolean brollies$sits();
+
+    void brollies$sit(boolean sits);
+
     /** Decides whether this villager has an umbrella up now. */
     default void brollies$look(AbstractVillager villager) {
         ItemStackRenderState umbrella = brollies$umbrella();

@@ -18,6 +18,11 @@ public class DescribedBlockItem extends BlockItem {
     }
 
     @Override
+    public Component getName(ItemStack stack) {
+        return Patina.name(stack, super.getName(stack));
+    }
+
+    @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, display, lines, flag);
         lines.accept(Component.translatable(description).withStyle(ChatFormatting.GRAY));

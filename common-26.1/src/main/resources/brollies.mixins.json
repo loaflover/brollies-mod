@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "io.github.loaflover.brollies.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["BlockCollisionsMixin", "CatSitOnBlockGoalMixin", "CauldronDispatcherAccessor", "EntityMixin", "FarmBlockMixin", "HeightmapMixin", "JigsawPlacerMixin", "LithiumCollisionsMixin", "LivingEntityMixin", "MobMixin", "MonsterSpawnMixin", "PetMixin", "PlayerMixin", "ServerLevelMixin", "PoiTypesAccessor", "TemplatePoolAccessor", "TemplatePoolMixin", "ShapedRecipeMixin", "ShapelessRecipeMixin"],
-  "client": ["client.HumanoidArmorLayerMixin", "client.HumanoidMobRendererMixin", "client.HumanoidModelMixin", "client.LevelChunkMixin", "client.VillagerRendererMixin", "client.VillagerRenderStateMixin", "client.WanderingTraderRendererMixin", "client.WeatherEffectRendererMixin"],
+  "mixins": ["BlockCollisionsMixin", "CatSitOnBlockGoalMixin", "CauldronDispatcherAccessor", "EntityMixin", "FarmBlockMixin", "HeightmapMixin", "JigsawPlacerMixin", "LightningBoltMixin", "LithiumCollisionsMixin", "LivingEntityMixin", "MobMixin", "MobSpawnMixin", "PetMixin", "PlayerMixin", "ServerLevelMixin", "PoiTypesAccessor", "TemplatePoolAccessor", "TemplatePoolMixin", "ShapedRecipeMixin", "ShapelessRecipeMixin", "VillagerGoalPackagesMixin", "VillagerMixin"],
+  "client": ["client.HumanoidArmorLayerMixin", "client.HumanoidMobRendererMixin", "client.HumanoidModelMixin", "client.IllagerModelMixin", "client.LevelChunkMixin", "client.LivingEntityRendererMixin", "client.LivingEntityRenderStateMixin", "client.VillagerModelMixin", "client.VillagerRendererMixin", "client.VillagerRenderStateMixin", "client.WanderingTraderRendererMixin", "client.WeatherEffectRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }

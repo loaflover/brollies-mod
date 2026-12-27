@@ -72,3 +72,23 @@ net\.minecraft\.world\.entity\.animal\.Wolf\b => net.minecraft.world.entity.anim
 [FarmBlockMixin.java] float distance => double distance
 [SnowCover.java] pose\.mulPose\(Axis\.(\w+)\.rotationDegrees\((.*)\)\); => pose.rotateDegrees(Axis.$1, $2);
 [SeatEntityBase.java] PushReaction\.IGNORE\b => PushReaction.IGNORE_ENTITY
+
+# Villagers, monsters and pets in 1.9
+net\.minecraft\.world\.entity\.npc\.Villager\b => net.minecraft.world.entity.npc.villager.Villager
+net\.minecraft\.world\.entity\.monster\.AbstractIllager\b => net.minecraft.world.entity.monster.illager.AbstractIllager
+net\.minecraft\.world\.entity\.monster\.WitherSkeleton\b => net.minecraft.world.entity.monster.skeleton.WitherSkeleton
+net\.minecraft\.world\.entity\.monster\.ZombifiedPiglin\b => net.minecraft.world.entity.monster.zombie.ZombifiedPiglin
+\blevel\.getDayTime\(\) => level.getOverworldClockTime()
+[PetCoatModel.java] (texOffs\(40, 0\)[\s\S]*?)LayerDefinition\.create\(mesh, 64, 64\)\.bakeRoot\(\) => $1LayerDefinition.create(mesh, 64, 64).apply(net.minecraft.client.model.animal.feline.AdultCatModel.CAT_TRANSFORMER).bakeRoot()
+[SkyLanternModel.java] pose\.mulPose\(Axis\.(\w+)\.rotationDegrees\((.*)\)\); => pose.rotateDegrees(Axis.$1, $2);
+[VaneModel.java] pose\.mulPose\(Axis\.(\w+)\.rotationDegrees\((.*)\)\); => pose.rotateDegrees(Axis.$1, $2);
+[LightningParasolBlock.java] Blocks\.LIGHTNING_ROD\.defaultBlockState\(\) => Blocks.LIGHTNING_ROD.weathering().unaffected().defaultBlockState()
+\bMth\.clamp\( => Math.clamp(
+[SkyLanternBase.java] PushReaction\.IGNORE\b => PushReaction.IGNORE_ENTITY
+player\.drop\(old, false\) => player.drop(old, false, net.minecraft.util.Prediction.SERVER_ONLY)
+InteractionResult\.sidedSuccess\(pet\.level\(\)\.isClientSide\(\)\) => InteractionResult.SUCCESS
+BlockPos\.withinManhattan\(pos, REACH, REACH, REACH\) => BlockPos.withinManhattan(pos, REACH)
+[Patina.java] SoundEvents\.HONEYCOMB_WAX_ON => Compat.sound("item.honeycomb.wax_on")
+[Patina.java] SoundEvents\.AXE_WAX_OFF => Compat.sound("item.axe.wax_off")
+[Patina.java] SoundEvents\.AXE_SCRAPE => Compat.sound("item.axe.scrape")
+[Forecast.java] level\.getLevelData\(\)\.isRaining\(\) => level.getWeatherData().isRaining()

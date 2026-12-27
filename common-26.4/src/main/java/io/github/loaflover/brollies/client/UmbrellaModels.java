@@ -7,6 +7,7 @@ import io.github.loaflover.brollies.Compat;
 import io.github.loaflover.brollies.Content;
 import io.github.loaflover.brollies.ParasolBlockBase;
 import io.github.loaflover.brollies.ParasolColours;
+import io.github.loaflover.brollies.Patina;
 import io.github.loaflover.brollies.StringLightsBlock;
 import io.github.loaflover.brollies.UmbrellaItemBase;
 import io.github.loaflover.brollies.UmbrellaKind;
@@ -155,6 +156,27 @@ public final class UmbrellaModels {
 
         @Override
         public SelectItemModelProperty.Type<Pattern, String> type() {
+            return TYPE;
+        }
+    }
+
+    /** "brollies:weathering" as a choice between models: how green a thing of copper is, or nothing while it is new. */
+    public record Weathering() implements SelectItemModelProperty<String> {
+        public static final SelectItemModelProperty.Type<Weathering, String> TYPE = SelectItemModelProperty.Type.create(MapCodec.unit(new Weathering()), Codec.STRING);
+
+        @Override
+        public String get(ItemStack stack, ClientLevel level, LivingEntity holder, int seed, ItemDisplayContext context) {
+            Patina.Stage stage = Patina.stage(stack);
+            return stage == Patina.Stage.UNAFFECTED ? null : stage.getSerializedName();
+        }
+
+        @Override
+        public Codec<String> valueCodec() {
+            return Codec.STRING;
+        }
+
+        @Override
+        public SelectItemModelProperty.Type<Weathering, String> type() {
             return TYPE;
         }
     }

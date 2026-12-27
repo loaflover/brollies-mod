@@ -15,4 +15,17 @@ abstract class VillagerRenderStateMixin implements RainyVillager {
     public ItemStackRenderState brollies$umbrella() {
         return brollies$umbrella;
     }
+
+    @Unique
+    private boolean brollies$sits;
+
+    @Override
+    public boolean brollies$sits() {
+        return brollies$sits;
+    }
+
+    @Override
+    public void brollies$sit(boolean sits) {
+        brollies$sits = sits;
+    }
 }

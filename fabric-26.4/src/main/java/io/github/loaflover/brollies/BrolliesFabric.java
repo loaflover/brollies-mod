@@ -22,6 +22,6 @@ public class BrolliesFabric implements ModInitializer {
         Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, Brollies.id(SmithFinish.ID), SmithFinish.CODEC);
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Brollies.id("umbrellas"), Content.tab(FabricCreativeModeTab.builder()));
         Content.afterRegistration();
-        ServerLifecycleEvents.SERVER_STARTING.register(VillageShops::add);
+        ServerLifecycleEvents.SERVER_STARTING.register(Content::beforeWorlds);
     }
 }

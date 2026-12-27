@@ -8,3 +8,4 @@ BlockItemTags\.SMALL_FLOWERS\.item\(\) => ItemTags.SMALL_FLOWERS
 # Bouncing is up to the block
 [MushroomParasolBlock.java] The game does it by itself\.  => 
 [MushroomParasolBlock.java] public float getBounceRestitution\(\) \{\n        return bouncy \? 1 : 0;\n => public void updateEntityMovementAfterFallOn(BlockGetter level, Entity entity) {\n        Vec3 speed = entity.getDeltaMovement();\n        if (!bouncy || entity.isSuppressingBounce() || speed.y > -SOFTEST_BOUNCE) super.updateEntityMovementAfterFallOn(level, entity);\n        else entity.setDeltaMovement(speed.x, -speed.y * (entity instanceof LivingEntity ? 1.0 : 0.8), speed.z);\n
+Blocks\.LIGHTNING_ROD\.weathering\(\)\.unaffected\(\) => Blocks.LIGHTNING_ROD

@@ -2,10 +2,16 @@ package io.github.loaflover.brollies.client;
 
 import io.github.loaflover.brollies.Brollies;
 import io.github.loaflover.brollies.Content;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.entity.CatRenderer;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.renderer.entity.WanderingTraderRenderer;
+import net.minecraft.client.renderer.entity.WolfRenderer;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -29,6 +35,7 @@ public final class BrolliesNeoForgeClient {
     @SubscribeEvent
     static void itemChoices(RegisterSelectItemModelPropertyEvent event) {
         event.register(Brollies.id("pattern"), UmbrellaModels.Pattern.TYPE);
+        event.register(Brollies.id("weathering"), UmbrellaModels.Weathering.TYPE);
     }
 
     @SubscribeEvent
@@ -39,8 +46,10 @@ public final class BrolliesNeoForgeClient {
     @SubscribeEvent
     static void blockEntities(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(Content.seatEntity, NoopRenderer::new);
+        event.registerEntityRenderer(Content.lanternEntity, SkyLanternRenderer::new);
         event.registerBlockEntityRenderer(Content.standEntity, StandRenderer::new);
         event.registerBlockEntityRenderer(Content.chimesEntity, ChimesRenderer::new);
+        event.registerBlockEntityRenderer(Content.vaneEntity, VaneRenderer::new);
     }
 
     @SubscribeEvent
@@ -55,5 +64,18 @@ public final class BrolliesNeoForgeClient {
         if (villager != null) villager.addLayer(new VillagerUmbrellaLayer<>(villager));
         WanderingTraderRenderer trader = event.getRenderer(EntityType.WANDERING_TRADER);
         if (trader != null) trader.addLayer(new VillagerUmbrellaLayer<>(trader));
+        addHeld(event.getRenderer(EntityType.WITCH));
+        addHeld(event.getRenderer(EntityType.PILLAGER));
+        addHeld(event.getRenderer(EntityType.VINDICATOR));
+        addHeld(event.getRenderer(EntityType.EVOKER));
+        addHeld(event.getRenderer(EntityType.ILLUSIONER));
+        WolfRenderer wolf = event.getRenderer(EntityType.WOLF);
+        if (wolf != null) wolf.addLayer(PetCoatLayer.wolf(wolf));
+        CatRenderer cat = event.getRenderer(EntityType.CAT);
+        if (cat != null) cat.addLayer(PetCoatLayer.cat(cat));
+    }
+
+    private static <T extends LivingEntity, S extends LivingEntityRenderState, M extends EntityModel<S>> void addHeld(LivingEntityRenderer<T, S, M> renderer) {
+        if (renderer != null) renderer.addLayer(new HeldUmbrellaLayer<>(renderer));
     }
 }

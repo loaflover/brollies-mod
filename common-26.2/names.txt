@@ -1,6 +1,6 @@
 # What 26.2 and older still call by an older name. Comes after common-26.4/names.txt and common-26.3/names.txt.
 
-player\.drop\(out, false, net\.minecraft\.util\.Prediction\.SERVER_ONLY\) => player.drop(out, false)
+player\.drop\((\w+), false, net\.minecraft\.util\.Prediction\.SERVER_ONLY\) => player.drop($1, false)
 \bPushReaction\.POPPED\b => PushReaction.DESTROY
 
 # The pose is turned with a rotation, not with an axis and an angle
@@ -23,3 +23,6 @@ player\.drop\(out, false, net\.minecraft\.util\.Prediction\.SERVER_ONLY\) => pla
 [StandRenderer.java] Sheets\.BANNER_BASE, sprites, 0\) => Sheets.BANNER_BASE, sprites, 0, null)
 [StandRenderer.java] state\.banner, state\.patterns\) => state.banner, state.patterns, null)
 \bPushReaction\.IGNORE_ENTITY\b => PushReaction.IGNORE
+BlockPos\.withinManhattan\(pos, REACH\) => BlockPos.withinManhattan(pos, REACH, REACH, REACH)
+[PetCoatLayer.java] null, pet\.outlineColor\) => null, pet.outlineColor, null)
+[SkyLanternRenderer.java] OverlayTexture\.NO_OVERLAY, null, (.*)\); => OverlayTexture.NO_OVERLAY, null, $1, null);
