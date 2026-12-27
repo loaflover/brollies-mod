@@ -24,7 +24,10 @@ Folder: `assets/brollies/textures/item/`
 | `patio_parasol.png` | Parasol icon without its stripes | |
 | `patio_parasol_stripes.png` | The stripes and outline of the icon | Draw in grey: the game colours it. Leave no pixel filled in both pictures |
 | `paper_umbrella.png` | Paper umbrella icon | |
-| `copper_umbrella.png` | Copper umbrella icon | |
+| `copper_umbrella.png` | Copper umbrella icon | `exposed_`, `weathered_` and `oxidized_copper_umbrella.png` are the greener ones |
+| `weather_vane.png`, `lightning_parasol.png` | Weather vane and lightning parasol icons | The greener ones have the same three words in front |
+| `sky_lantern.png`, `sky_lantern_paper.png` | Sky lantern icon: what keeps its own colour, and the paper | Draw the paper in grey: the game colours it |
+| `pet_raincoat.png`, `pet_raincoat_overlay.png` | Pet raincoat icon, and the parts that keep their own colour | **Use only greys** in the first |
 | `phantom_umbrella.png` | Phantom umbrella icon | |
 | `red_shroombrella.png`, `brown_`, `crimson_` and `warped_shroombrella.png` | Shroombrella icons | |
 | `red_mushroom_parasol.png`, `brown_`, `crimson_` and `warped_mushroom_parasol.png` | Mushroom parasol icons | |
@@ -57,6 +60,9 @@ Folder: `assets/brollies/textures/block/`
 | `wind_chimes.png` | The bits that fly off when wind chimes break | |
 | `rain_drum_top.png` | Rain drum from above | The middle 10x10 is the raised part with the tongues |
 | `rain_drum_side.png` | Rain drum from the side | Only the top 8 rows show |
+| `lightning_parasol_cloth.png`, `_corner.png`, `_fringe.png`, `_pole.png` | Lightning parasol | Cut like the parasol's. The greener ones have `exposed_`, `weathered_` or `oxidized_` in front |
+| `lightning_parasol_rod_on.png` | Its rod in the moment it is hit | |
+| `weather_vane.png` | Foot and pole of the weather vane | The rooster itself is `textures/entity/weather_vane_....png` |
 | `string_lights.png` | String lights | Top left: the glass of a bulb, **only greys**. The 2x2 to its right: the socket. The bottom rows: the wire |
 | `clothesline.png` | Clothesline | Top half: the rope. Bottom half: the pegs |
 | `rain_sensor_top.png`, `rain_sensor_wet_top.png` | Rain sensor from above, dry and wet | |
@@ -77,7 +83,7 @@ These cover the open umbrella in your hand and the closed one in the stand.
 | `umbrella_open_cloth.png` | Wool canopy. **Use only greys**, the game adds the dye colour |
 | `pattern_stripes.png`, `pattern_dots.png` and so on | Patterns on the wool canopy, laid over the picture above. **Use only greys**, and stay inside its shape |
 | `paper_umbrella_open_cloth.png` | Paper canopy |
-| `copper_umbrella_open_cloth.png` | Copper canopy |
+| `copper_umbrella_open_cloth.png` | Copper canopy. The greener ones have `exposed_`, `weathered_` or `oxidized_` in front, and so do their poles |
 | `phantom_umbrella_open_cloth.png` | Phantom canopy, with a ragged edge |
 | `umbrella_pole.png` | Wooden pole and grip |
 | `paper_umbrella_pole.png` | Bamboo pole and grip |
@@ -118,6 +124,9 @@ These cover the open umbrella in your hand and the closed one in the stand.
 | File | What it is |
 |---|---|
 | `small_parts.png` | Wind chimes, and the arms that hold them and the lanterns. Top left: the wooden disc. Below it: a tube, the string, the clapper and its sail. Lower half: the arm of the chimes. Top right: the arm of a lantern |
+| `weather_vane_unaffected.png`, `_exposed.png`, `_weathered.png`, `_oxidized.png` | The rooster and the arrow of the weather vane, in its four steps |
+| `sky_lantern.png`, `sky_lantern_flame.png` | The flying lantern: its paper, **only greys**, and the light in it |
+| `raincoat_cat.png`, `raincoat_wolf.png` and their `_trim.png` | The pet raincoats, laid out like the cat and the wolf. **Use only greys** in the ones without `_trim` |
 | `villager/profession/brellasmith.png` | The clothes of the Brellasmith, laid out like every villager |
 | `zombie_villager/profession/brellasmith.png` | The same for the zombie, whose sleeves are longer |
 

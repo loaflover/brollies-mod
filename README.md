@@ -19,11 +19,15 @@ Umbrellas that really keep the rain and sun off.
 | Clothesline (makes 8) | 3 string, 2 sticks | Hung up the same way. Right-click it with leather armor to hang that on it, one piece per block, and with an empty hand to take it off. Umbrellas hang from it too. |
 | Wind Chimes | 3 copper ingots, 3 string, stick | Hang them from a ceiling, a wall or a parasol pole. They sway in the wind and ring now and then, more in rain and wildly in a thunderstorm. In December they now and then find a Christmas tune. |
 | Rain Drum | 5 iron ingots, note block | A steel tongue drum. Rain falling on it plays soft notes, and it plays faster under the edge of an open parasol, awning or hanging umbrella, where the water runs off. Silent when it is dry or has a roof. Right-click to tap it yourself. |
+| Lightning Parasol | patio parasol, lightning rod, 2 copper ingots | A copper parasol that catches lightning like a lightning rod, so nothing near it is hit or burns. Gives a strong redstone pulse when it is hit. Shelters like the parasol, and is made taller and opened by hand in the same way. |
+| Weather Vane | 4 copper ingots, compass | A copper rooster that turns with the wind. One minute before rain it starts to spin, and gives a redstone signal until the rain is there. |
 | Umbrella Stand | 7 bricks | Holds four umbrellas. Right-click with one to put it in, or with anything else to take the last one out. |
 | Rain Sensor | 3 glass, 3 copper ingots, 3 wooden slabs | Like a daylight detector, but for rain: gives a redstone signal while rain falls on it. Right-click to reverse it. |
 | Rain Hat | 5 leather, honeycomb | With the raincoat it keeps you dry, just like an umbrella in your hand. No shade from the sun. |
 | Raincoat | 7 leather, honeycomb | The other half. Hat and coat share the wear, about as fast as an umbrella. |
 | Rubber Boots | 4 leather, honeycomb | You do not trample fields. Jump or land in the rain and it splashes, which puts out anyone burning next to you. |
+| Pet Raincoat | 5 leather, honeycomb | For grown cats and dogs, yellow or dyed like leather. Right-click your pet to put it on. It stays dry then, and does not run for shelter. Take it off with shears, or sneak and use an empty hand. |
+| Sky Lantern (makes 4) | 5 paper, dye, torch | Right-click to light it and let it go. It floats up slowly and is gone after a minute. In 16 colours. Never sets anything on fire. |
 | Beach Towel | 3 wool, 2 string | Two blocks long. Right-click it to lie down, sneak to get up. Takes the colour of its middle wool, and can be dyed in place. |
 | Deck Chair | 2 wool, 5 sticks | Right-click it to sit down, sneak to get up. In 16 colours, and can be dyed in place. |
 
@@ -50,7 +54,7 @@ Hearts, a moon, a fish and lightning cannot be made. About one in four wandering
 
 **The Brellasmith** is a villager who works at an umbrella stand, in a yellow raincoat. Buys wool, paper, bamboo and copper.
 Sells umbrellas in all colours, later with patterns that also glow, paper and copper umbrellas, parasols, awnings, string lights,
-clotheslines, wind chimes, rain drums, rain sensors, beach towels, deck chairs and the rain outfit. Mushroom and phantom things you still have to make yourself.
+clotheslines, sky lanterns, wind chimes, rain drums, rain sensors, beach towels, deck chairs, the rain outfit and pet raincoats. Mushroom and phantom things, the weather vane and the lightning parasol you still have to make yourself.
 
 About one in three villages that are new in your world has a **Brellasmith's shop**, and so usually a Brellasmith from the start. Villages that are already there do not change.
 
@@ -60,9 +64,17 @@ Whoever stands below gets it on the head. It does not hurt, but they are slow an
 **Cats and dogs look for shelter when it rains.** They come and stand next to you if you hold an umbrella or are somewhere dry. Otherwise they go to the nearest
 dry place. A pet that you told to sit stays where it is. Stray cats and calm wolves look for a dry place too.
 
+**Copper turns green.** Copper umbrellas, lightning parasols and weather vanes age in the four steps you know from copper blocks. Blocks take as long as
+those do. An umbrella only ages while it keeps rain off you: one step in about 15 minutes of rain, and all green after about 45. Honeycomb stops it, an axe scrapes it off again.
+For an umbrella, hold the honeycomb or axe in your other hand and right-click.
+
 Villagers and wandering traders put up umbrellas when it rains on them.
 
-About one in ten zombies and skeletons that spawn in the rain hold an umbrella, and do not burn when the sun comes back.
+**Villagers relax.** Around midday they sit down in a deck chair near by for a while, and when it rains they go under parasols and awnings. Work and trade come first, and a villager who has
+your chair gets up when you click it.
+
+About one in ten monsters that spawn out in the rain or snow hold an umbrella: every kind of zombie and skeleton, witches, and all illagers, also in raids and patrols.
+Those that burn in the sun do not burn while they hold it.
 Kill one yourself and there is about a one in four chance that it drops.
 
 ## Good to know
@@ -72,6 +84,7 @@ Kill one yourself and there is about a one in four chance that it drops.
   or about 27 with a hay bale under the fire. Anything solid above the fire stops it. Sneak to let go.
 - Sneak when you land on a mushroom parasol to land normally, which hurts as usual. A closed one bounces too, but is smaller.
 - Hold the umbrella in either hand. A zombie or skeleton holding one does not burn in daylight.
+- Monsters hold it in their other hand, and still use their weapon, bow, potions or spells. Nothing in the Nether has one.
 - "Dry" counts for the whole game. While you hold an umbrella, rain does not put out your fire,
   and a Riptide trident does not work from rain alone.
 - Umbrellas only wear out while they are really keeping off rain or sun. In steady rain an umbrella
@@ -84,13 +97,18 @@ Kill one yourself and there is about a one in four chance that it drops.
 - Snow comes down as a thin layer, or as snowballs where there is no room. It never gives you more snow than falls from the sky, so you cannot farm it.
 - Snow on a parasol melts near a lantern, and in rain. A parasol with lanterns and the glowing Nether ones stay free of it.
 - Beach towels and deck chairs are not beds: they do not skip the night, set your spawn point or heal you.
+- A pet raincoat fits over wolf armour. If the pet dies, the coat drops. Puppies and kittens are too small for one.
+- At most about a hundred sky lanterns fly at a time. The oldest fade early when there are more. They are not saved, so none are left when you come back.
+- The weather vane knows the real weather of the world. `/weather rain` comes without a warning. It warns of snow too, and stays quiet in deserts, where nothing falls.
+- A copper umbrella still attracts lightning, however green it is. Copper umbrellas from before version 1.9.0 start out new.
+- Villagers look for chairs up to 24 blocks away and for parasols and awnings up to 16. They sit once a day, for less than a minute.
 - Pets go to a dry place up to about 10 blocks away. If there is none they can walk to, they stay in the rain. Fighting, a lead, and an owner who walks away come first.
 - Hanging umbrellas do not wear out. If the clothesline goes, the umbrella drops.
 - Before version 1.7.0, umbrellas could hang from blocks and strings too. Those stay up until you take them down.
 - Parasols need three blocks from pole to pole, so that their canopies do not run into each other. At heights that differ by two or more they may stand closer.
 - Several rain drums always sound good together, and they do not get louder and louder.
 - Under an umbrella, a parasol or an awning, rain sounds muffled and drops tap on the cloth.
-- A lightning rod nearby still takes the strike before a copper umbrella does.
+- A lightning rod or lightning parasol nearby still takes the strike before a copper umbrella does.
 - The rain sensor gives 10 in rain and 15 in a thunderstorm. Reversed, it gives 15 when dry. Blocks, an open parasol or awning,
   a hanging umbrella or the umbrella of someone standing next to it keep it dry, and so do deserts and snow, where no rain falls.
 - Redstone opens a parasol and closes it again when the power goes off. With a rain sensor it opens itself when it
@@ -115,12 +133,14 @@ Kill one yourself and there is about a one in four chance that it drops.
 | `durability` | the server | all umbrella wear |
 | `slow_falling` | the server | the phantom umbrella's slow falling |
 | `campfire_lift` | the server | rising on campfire smoke with a phantom umbrella |
-| `monsters` | the server | zombies and skeletons that spawn with umbrellas |
+| `monsters` | the server | monsters that spawn with umbrellas |
 | `chimes` | each player | wind chimes ringing by themselves |
 | `drips` | each player | drops falling from the edges of umbrellas, parasols and awnings |
 | `christmas` | each player | Christmas tunes on wind chimes in December |
 | `pets` | the server | cats and wolves looking for shelter in the rain |
 | `village_shops` | the server | Brellasmith's shops in new villages |
+| `villagers_relax` | the server | villagers sitting in deck chairs and going under parasols and awnings |
+| `copper_ageing` | the server | copper umbrellas, lightning parasols and weather vanes turning green |
 
 One more setting is off until you set it to `true`: `any_armor`, on the server, lets clotheslines hold all armor and not just leather.
 

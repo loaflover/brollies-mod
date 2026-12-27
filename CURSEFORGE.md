@@ -2,7 +2,7 @@
 
 ## Summary (under 250 characters)
 
-Umbrellas that really keep the rain and sun off: hold them, hang them up or glide with one. Adds parasols, awnings, string lights, clotheslines, a rain outfit, beach chairs, wind chimes, a drum the rain plays, and a villager who sells it all.
+Umbrellas that really keep the rain and sun off: hold them, hang them up or glide with one. Adds parasols, awnings, string lights, clotheslines, a rain outfit, beach chairs, sky lanterns, raincoats for pets, and a villager who sells it all.
 
 ## Description
 
@@ -12,7 +12,7 @@ Umbrellas that really keep the rain and sun off: hold them, hang them up or glid
 
 - **Umbrella** (wool and sticks): takes the colour of the wool you use. Dye it later, or mix your own colour.
 - **Paper Umbrella** (paper and bamboo): cheap, but it wears out fast.
-- **Copper Umbrella**: attracts lightning to whoever holds it in a thunderstorm. You have been warned.
+- **Copper Umbrella**: attracts lightning to whoever holds it in a thunderstorm. You have been warned. It slowly turns green in the rain.
 - **Phantom Umbrella** (phantom membrane): slows your fall while you hold it. Jump over a campfire and the smoke lifts you up; put a hay bale under the fire to go twice as high.
 - **Shroombrella** (mushrooms, mycelium and a stick): a giant mushroom to stand under. The red one is a tall spotted dome, the brown one is wide and flat. The crimson and warped ones glow and do not burn.
 
@@ -31,13 +31,20 @@ Umbrellas that really keep the rain and sun off: hold them, hang them up or glid
 - **Wind Chimes**: they sway and tinkle in the wind, more in rain, and go wild in a thunderstorm. In December you may hear a Christmas tune in them.
 - **Rain Drum**: a steel tongue drum that the rain plays. Put it under the edge of a parasol or awning and it plays faster.
 - **Rain Sensor**: like a daylight detector, but for rain. Connect one to a parasol or awning with redstone and it opens itself when it rains. Keep the sensor out from under it, or it stays dry.
+- **Weather Vane**: a copper rooster that turns with the wind. One minute before rain it spins and gives a redstone signal, so your parasols can open in time.
+- **Lightning Parasol**: catches lightning like a lightning rod, so nothing near it is hit or burns, and gives a strong redstone pulse. Shelters like a parasol.
 - **Umbrella Stand**: holds up to four umbrellas and shows them. Works with comparators.
-
 - **Beach Towel** and **Deck Chair**: lie down in the sun, or sit under a parasol. In 16 colours. They are not beds.
 
 **Rain outfit**: a rain hat, a raincoat and rubber boots, yellow or dyed like leather. Hat and coat together keep you dry with both hands free. The boots do not trample fields, and they splash when you jump in the rain. That puts out anyone who burns next to you.
 
-**The Brellasmith**: a villager who works at an umbrella stand. Sells umbrellas in every colour, some with patterns, most of the blocks above and the rain outfit. Buys wool, paper, bamboo and copper. Some new villages have a Brellasmith's shop.
+**Sky lanterns**, in 16 colours: light one and let go. It floats up slowly and fades after a minute. They never set anything on fire.
+
+**Raincoats for cats and dogs**, yellow or dyed like leather. A pet that wears one is dry and does not run for shelter. It fits over wolf armour.
+
+**Copper turns green** like copper blocks do: umbrellas, lightning parasols and weather vanes. Honeycomb stops it, an axe scrapes it off.
+
+**The Brellasmith**: a villager who works at an umbrella stand. Sells umbrellas in every colour, some with patterns, most of the blocks above, sky lanterns, the rain outfit and raincoats for pets. Buys wool, paper, bamboo and copper. Some new villages have a Brellasmith's shop.
 
 **Snow piles up** on open parasols and awnings. Close one and it slides off with a fwump, onto whoever stands below. It does not hurt.
 
@@ -51,9 +58,11 @@ Umbrellas that really keep the rain and sun off: hold them, hang them up or glid
 
 **Villagers and wandering traders** put up an umbrella when it rains on them and put it away afterwards.
 
-**Some zombies and skeletons** that spawn in the rain bring an umbrella too. They do not burn in daylight while they hold it, and sometimes drop it when you kill them.
+**Villagers relax**: they sit down in your deck chairs around midday, and go under parasols and awnings when it rains. Click a villager who has your chair, and it gets up.
 
-Twelve settings in `config/brollies.properties` turn off villager umbrellas, monster umbrellas, lightning, wear, slow falling, the campfire lift, the ringing of wind chimes, their Christmas tunes, the dripping, pets looking for shelter and the village shops, and allow all armor on clotheslines.
+**Some monsters** that spawn in the rain or snow bring an umbrella too: every kind of zombie and skeleton, witches and all illagers. Zombies and skeletons do not burn in daylight while they hold it. Sometimes they drop it when you kill them.
+
+Fourteen settings in `config/brollies.properties` turn off villager umbrellas, monster umbrellas, lightning, wear, slow falling, the campfire lift, the ringing of wind chimes, their Christmas tunes, the dripping, pets looking for shelter, the village shops, villagers in deck chairs and copper turning green, and allow all armor on clotheslines.
 
 **Limits**
 
@@ -68,24 +77,27 @@ Twelve settings in `config/brollies.properties` turn off villager umbrellas, mon
 - Patterns go on the wool umbrella only. Parasols and awnings always have stripes.
 - The parasol's canopy is wider than its block, so it will poke through walls and blocks placed right next to it. Two parasols keep their distance.
 - The glowing shroombrellas light up themselves, but not the ground around you. On a clothesline they do.
+- The weather vane reads the weather of the world. When someone uses the weather command, rain comes without a warning.
 - Villager umbrellas are only a picture. They cannot be traded for, stolen or dropped, and they do not shelter the villager.
 - Villagers with a changed model from another mod may not show an umbrella.
 
-## Changelog: 1.8.0
+## Changelog: 1.9.0
 
 New
 
-- **Snow piles up** on open parasols and awnings. Close one and it slides off, onto whoever stands below.
-- **Rain outfit**: rain hat, raincoat and rubber boots, dyeable like leather. Hat and coat keep you dry like an umbrella. The boots spare your fields, and splash when you jump in the rain, which puts out anyone burning next to you.
-- **Beach towels** to lie on and **deck chairs** to sit in, in 16 colours.
-- **Brellasmith's shops** in some new villages, one for each kind of village. The setting `village_shops` turns them off.
-- **Cats and dogs look for shelter in the rain**, also under the umbrella you hold. The setting `pets` turns that off.
-- The Brellasmith also sells the rain outfit, beach towels and deck chairs.
+- **Raincoats for cats and dogs**, in any colour. Right-click your pet to put one on. It stays dry and no longer runs for shelter.
+- **Sky lanterns** in 16 colours. Light one and let go: it floats up slowly and fades. They never set anything on fire.
+- **Weather vane**: a copper rooster that turns with the wind. One minute before rain it spins, and gives a redstone signal.
+- **Lightning parasol**: catches lightning like a lightning rod, protects everything near it, and gives a strong redstone pulse when it is hit.
+- **Copper turns green**: copper umbrellas, lightning parasols and weather vanes age like copper blocks. Honeycomb stops it, an axe scrapes it off. The setting `copper_ageing` turns it off.
+- **Villagers relax**: they sit in deck chairs around midday, and go under parasols and awnings when it rains. The setting `villagers_relax` turns it off.
+- **More monsters with umbrellas**: every kind of zombie and skeleton, witches, and all illagers, also in raids and patrols, and in snow as well as rain.
+- The Brellasmith also sells pet raincoats and sky lanterns.
 
 Changed
 
-- Snow no longer lies half inside the cloth of parasols and awnings.
-- Animals and monsters walk around parasols and umbrella stands and no longer get stuck at the pole.
+- A new copper umbrella is clean orange copper. It only has green on it when it gets older.
+- Animals, villagers and monsters no longer get stuck at an awning close to the ground.
 
 ## Categories
 
@@ -95,18 +107,18 @@ Main: Cosmetic. Also: Armor, Tools, and Weapons; Adventure and RPG.
 
 | File | Minecraft | Loader | Needs |
 |---|---|---|---|
-| `brollies-forge-1.20.1-1.8.0.jar` | 1.20.1 | Forge (tested on 47.4.32) | nothing else |
-| `brollies-fabric-1.20.1-1.8.0.jar` | 1.20.1 | Fabric (tested on loader 0.16.14 and 0.20.1) | Fabric API |
-| `brollies-neoforge-1.21.1-1.8.0.jar` | 1.21, 1.21.1 | NeoForge (tested on 21.0.167 and 21.1.268) | nothing else |
-| `brollies-fabric-1.21.1-1.8.0.jar` | 1.21, 1.21.1 | Fabric (tested on loader 0.16.14) | Fabric API |
-| `brollies-neoforge-26.1-1.8.0.jar` | 26.1.2 | NeoForge (tested on 26.1.2.71 and 26.1.2.130) | nothing else |
-| `brollies-fabric-26.1-1.8.0.jar` | 26.1, 26.1.1, 26.1.2 | Fabric (tested on loader 0.18.4 and 0.20.1) | Fabric API |
-| `brollies-neoforge-26.2-1.8.0.jar` | 26.2 | NeoForge (tested on 26.2.0.57 and 26.2.0.95) | nothing else |
-| `brollies-fabric-26.2-1.8.0.jar` | 26.2 | Fabric (tested on loader 0.18.4 and 0.20.1) | Fabric API |
-| `brollies-neoforge-26.3-1.8.0.jar` | 26.3 | NeoForge (tested on 26.3.0.76 and 26.3.0.119) | nothing else |
-| `brollies-fabric-26.3-1.8.0.jar` | 26.3 | Fabric (tested on loader 0.19.3 and 0.20.1) | Fabric API |
-| `brollies-neoforge-26.4-1.8.0.jar` | 26.4, 26.4.1 | NeoForge (tested on 26.4.0.0-beta, 26.4.0.34-beta and 26.4.1.5-beta, there are only betas so far) | nothing else |
-| `brollies-fabric-26.4-1.8.0.jar` | 26.4, 26.4.1 | Fabric (tested on loader 0.20.0 and 0.20.1) | Fabric API |
+| `brollies-forge-1.20.1-1.9.0.jar` | 1.20.1 | Forge (tested on 47.4.32) | nothing else |
+| `brollies-fabric-1.20.1-1.9.0.jar` | 1.20.1 | Fabric (tested on loader 0.16.14 and 0.20.1) | Fabric API |
+| `brollies-neoforge-1.21.1-1.9.0.jar` | 1.21, 1.21.1 | NeoForge (tested on 21.0.167 and 21.1.268) | nothing else |
+| `brollies-fabric-1.21.1-1.9.0.jar` | 1.21, 1.21.1 | Fabric (tested on loader 0.16.14) | Fabric API |
+| `brollies-neoforge-26.1-1.9.0.jar` | 26.1.2 | NeoForge (tested on 26.1.2.71 and 26.1.2.130) | nothing else |
+| `brollies-fabric-26.1-1.9.0.jar` | 26.1, 26.1.1, 26.1.2 | Fabric (tested on loader 0.18.4 and 0.20.1) | Fabric API |
+| `brollies-neoforge-26.2-1.9.0.jar` | 26.2 | NeoForge (tested on 26.2.0.57 and 26.2.0.95) | nothing else |
+| `brollies-fabric-26.2-1.9.0.jar` | 26.2 | Fabric (tested on loader 0.18.4 and 0.20.1) | Fabric API |
+| `brollies-neoforge-26.3-1.9.0.jar` | 26.3 | NeoForge (tested on 26.3.0.76 and 26.3.0.119) | nothing else |
+| `brollies-fabric-26.3-1.9.0.jar` | 26.3 | Fabric (tested on loader 0.19.3 and 0.20.1) | Fabric API |
+| `brollies-neoforge-26.4-1.9.0.jar` | 26.4, 26.4.1 | NeoForge (tested on 26.4.0.0-beta, 26.4.0.34-beta and 26.4.1.5-beta, there are only betas so far) | nothing else |
+| `brollies-fabric-26.4-1.9.0.jar` | 26.4, 26.4.1 | Fabric (tested on loader 0.20.0 and 0.20.1) | Fabric API |
 
 ## Pictures
 
