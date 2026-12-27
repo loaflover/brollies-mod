@@ -36,7 +36,11 @@ public class VillagerUmbrellaLayer<T extends AbstractVillager, M extends EntityM
         if (!Shelter.rainReaches(villager) || Shelter.isUnderParasol(villager)) return;
 
         // Each villager keeps the same colour, picked from its unique id.
-        ItemStack umbrella = stack(Math.floorMod(villager.getUUID().hashCode(), STACKS.length));
+        draw(stack(Math.floorMod(villager.getUUID().hashCode(), STACKS.length)), pose, buffers, light);
+    }
+
+    /** An open umbrella in crossed arms. */
+    static void draw(ItemStack umbrella, PoseStack pose, MultiBufferSource buffers, int light) {
         ItemRenderer items = Minecraft.getInstance().getItemRenderer();
         pose.pushPose();
         // Gripped by the crossed arms, off to one side so the pole misses the nose, and leaning

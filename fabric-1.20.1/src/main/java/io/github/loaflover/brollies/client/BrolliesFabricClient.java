@@ -15,6 +15,8 @@ import net.minecraft.client.renderer.entity.CatRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.client.renderer.entity.WanderingTraderRenderer;
+import net.minecraft.client.renderer.entity.IllagerRenderer;
+import net.minecraft.client.renderer.entity.WitchRenderer;
 import net.minecraft.client.renderer.entity.WolfRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.world.item.Item;
@@ -47,6 +49,8 @@ public class BrolliesFabricClient implements ClientModInitializer {
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof VillagerRenderer villager) helper.register(new VillagerUmbrellaLayer<>(villager));
             else if (renderer instanceof WanderingTraderRenderer trader) helper.register(new VillagerUmbrellaLayer<>(trader));
+            else if (renderer instanceof WitchRenderer witch) helper.register(new HeldUmbrellaLayer<>(witch));
+            else if (renderer instanceof IllagerRenderer<?> illager) helper.register(new HeldUmbrellaLayer<>(illager));
             else if (renderer instanceof WolfRenderer wolf) helper.register(PetCoatLayer.wolf(wolf));
             else if (renderer instanceof CatRenderer cat) helper.register(PetCoatLayer.cat(cat));
         });
