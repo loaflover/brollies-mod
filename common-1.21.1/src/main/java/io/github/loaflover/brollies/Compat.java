@@ -1,9 +1,13 @@
 package io.github.loaflover.brollies;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -20,7 +24,12 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.storage.ServerLevelData;
 
 /** The few calls that differ between game versions. This is the 1.21.1 copy. */
 public final class Compat {
@@ -38,7 +47,12 @@ public final class Compat {
     }
 
     public static ItemStack dyed(List<DyeColor> colours) {
-        return DyedItemColor.applyDyes(Content.stackOf(UmbrellaKind.WOOL), colours.stream().map(DyeItem::byColor).toList());
+        return dye(Content.stackOf(UmbrellaKind.WOOL), colours);
+    }
+
+    /** Dyes anything that is dyed like leather. */
+    public static ItemStack dye(ItemStack stack, List<DyeColor> colours) {
+        return DyedItemColor.applyDyes(stack, colours.stream().map(DyeItem::byColor).toList());
     }
 
     /** Red is what a parasol or awning item is when nothing is written on it. */
@@ -55,6 +69,35 @@ public final class Compat {
     public static DyeColor stripes(ItemStack stack) {
         DyeColor colour = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).get(ParasolBlockBase.COLOR);
         return colour == null ? DyeColor.RED : colour;
+    }
+
+    /** What is written on the item of a block about the block it becomes, or nothing. */
+    public static String state(ItemStack stack, Property<?> property) {
+        return stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).properties().getOrDefault(property.getName(), "");
+    }
+
+    public static void setState(ItemStack stack, Property<?> property, String value) {
+        Map<String, String> state = new HashMap<>(stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).properties());
+        state.put(property.getName(), value);
+        stack.set(DataComponents.BLOCK_STATE, new BlockItemStateProperties(state));
+    }
+
+    /** Whether rain or snow falls in this place at all. */
+    public static boolean hasRain(Level level, BlockPos pos) {
+        return level.getBiome(pos).value().getPrecipitationAt(pos) != Biome.Precipitation.NONE;
+    }
+
+    /** The timers of the weather, and whether they run. */
+    public static boolean weatherChanges(ServerLevel level) {
+        return level.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE);
+    }
+
+    public static int clearTime(ServerLevel level) {
+        return ((ServerLevelData) level.getLevelData()).getClearWeatherTime();
+    }
+
+    public static int rainTime(ServerLevel level) {
+        return ((ServerLevelData) level.getLevelData()).getRainTime();
     }
 
     public static int colour(ItemStack stack) {

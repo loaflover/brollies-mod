@@ -18,7 +18,7 @@ public class BrolliesForge {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         bus.addListener(this::register);
         bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(Content::afterRegistration));
-        MinecraftForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> VillageShops.add(event.getServer()));
+        MinecraftForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> Content.beforeWorlds(event.getServer()));
     }
 
     private void register(RegisterEvent event) {

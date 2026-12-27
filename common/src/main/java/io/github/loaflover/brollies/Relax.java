@@ -195,7 +195,9 @@ public class Relax extends Behavior<Villager> {
     }
 
     private void go(Villager villager) {
-        villager.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new BlockPosTracker(mind.goal), SPEED, 0));
+        var brain = villager.getBrain();
+        if (brain.getMemory(MemoryModuleType.WALK_TARGET).map(to -> to.getTarget().currentBlockPosition().equals(mind.goal)).orElse(false)) return;
+        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new BlockPosTracker(mind.goal), SPEED, 0));
     }
 
     @Override
@@ -218,7 +220,7 @@ public class Relax extends Behavior<Villager> {
         if (!there) {
             double reach = mind.chair ? 1.5 : 0.6;
             if (villager.position().distanceToSqr(Vec3.atBottomCenterOf(mind.place)) > reach * reach) {
-                if (villager.getBrain().getMemory(MemoryModuleType.WALK_TARGET).map(to -> !to.getTarget().currentBlockPosition().equals(mind.goal)).orElse(true)) go(villager);
+                go(villager);
                 return;
             }
             there = true;
@@ -226,12 +228,18 @@ public class Relax extends Behavior<Villager> {
             end = now + (noon ? Mth.nextInt(villager.getRandom(), SIT_MIN, SIT_MAX) : work ? DRY_AT_WORK : DRY);
             if (noon) mind.day = level.getDayTime() / 24000;
         }
+        if (!mind.chair && !villager.blockPosition().equals(mind.place) && SeekShelterGoal.isWet(level, villager.blockPosition())) {
+            go(villager); // somebody pushed them out into the rain
+            return;
+        }
         villager.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
         villager.getNavigation().stop();
         if (!mind.chair) return;
         double x = mind.place.getX() + 0.5, y = mind.place.getY() + SEAT, z = mind.place.getZ() + 0.5;
         if (villager.position().distanceToSqr(x, y, z) > 1.0E-6) villager.setPos(x, y, z);
         villager.setDeltaMovement(0, villager.getDeltaMovement().y, 0);
+        // The last step of the way here is still to be made, and would take them up onto the back of the chair.
+        villager.getMoveControl().setWantedPosition(x, y, z, 0);
     }
 
     @Override

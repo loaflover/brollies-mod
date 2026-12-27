@@ -54,7 +54,8 @@ public final class PetCoat {
                 if (player.getItemInHand(hand).isEmpty()) player.setItemInHand(hand, old);
                 else if (!player.addItem(old)) player.drop(old, false);
             }
-            pet.level().playSound(null, pet, shears ? SoundEvents.SHEEP_SHEAR : SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.NEUTRAL, 1.0F, 1.0F);
+            if (shears) pet.level().playSound(null, pet.getX(), pet.getY(), pet.getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.NEUTRAL, 1.0F, 1.0F);
+            else pet.level().playSound(null, pet.getX(), pet.getY(), pet.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.NEUTRAL, 1.0F, 1.0F);
         }
         return InteractionResult.sidedSuccess(pet.level().isClientSide);
     }
