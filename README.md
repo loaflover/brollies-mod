@@ -52,7 +52,7 @@ Hearts, a moon, a fish and lightning cannot be made. About one in four wandering
 Sells umbrellas in all colours, later with patterns that also glow, paper and copper umbrellas, parasols, awnings, string lights,
 clotheslines, wind chimes, rain drums, rain sensors, beach towels, deck chairs and the rain outfit. Mushroom and phantom things you still have to make yourself.
 
-About one in three villages that are new in your world has a **Brellasmith's shop**, and so a Brellasmith from the start. Villages that are already there do not change.
+About one in three villages that are new in your world has a **Brellasmith's shop**, and so usually a Brellasmith from the start. Villages that are already there do not change.
 
 **Snow piles up** on open parasols and awnings when it snows. Close one, by hand or with redstone, and it all slides off: *fwump*.
 Whoever stands below gets it on the head. It does not hurt, but they are slow and cold for a few seconds, unless they hold an umbrella.
