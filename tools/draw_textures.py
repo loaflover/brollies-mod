@@ -23,6 +23,7 @@ CLEAR = (0, 0, 0, 0)
 CLOTH = dict(o="6a6a72", d="a6a6ac", m="cbcbd0", l="e8e8ea", h="ffffff", r="93939b")  # grey: the game tints it
 PAPER = dict(o="7a5a36", d="cdae78", m="e2c893", l="f0dcae", h="fbf0cf", r="b48f58", a="c2452f", b="8f2d22")
 COPPER = dict(o="6b2f1c", d="a8522f", m="c96d43", l="e38c5f", h="fbc29b", r="8b4026", a="5fae94", b="3f8573")
+NEW = dict(COPPER, a=COPPER["m"], b=COPPER["d"])
 PHANTOM = dict(o="1f2742", d="3d4d78", m="5468a0", l="7488bf", h="a9bde4", r="2f3b61", a="9be36a", b="5fa53f")
 WOOD = dict(O="3b2412", D="5e3b1e", M="855630", L="a97445")
 BAMBOO = dict(O="4d5a1d", D="7a8b2f", M="a3b545", L="c8d66e")
@@ -117,15 +118,15 @@ def icons():
         ".......OO.......",
     ], PAPER, BAMBOO)
 
-    # Copper: green patches where it has weathered, and a tall spike to catch lightning.
+    # Copper: a tall spike to catch lightning. It is clean when it is new, the green comes with age.
     copper = over(DOME, HANDLE)
     copper[0] = "......LhLD......"
     copper[1] = ".......LD......."
-    copper[5] = ".ohhlrlllmmraao."
-    copper[6] = ".ohhrllllmmmrao."
-    copper[7] = "ohalrllllmaarddo"
-    copper[8] = "oaaorlloomaroodo"
-    art("item/copper_umbrella", copper, COPPER, METAL)
+    copper[5] = ".ohhlrlllmmrmmo."
+    copper[6] = ".ohhrllllmmmrdo."
+    copper[7] = "ohllrllllmmmrddo"
+    copper[8] = "ollorlloommroodo"
+    art("item/copper_umbrella", copper, NEW, METAL)
 
     # Phantom: ragged wing edge, bone handle, and two green glints like a phantom's eyes.
     phantom = over(DOME, HANDLE)
@@ -904,7 +905,8 @@ def weather_vane():
 
 
 def lightning_parasol():
-    for stage, p in AGED.items():
+    """Clean when it is new, so that the first green is seen."""
+    for stage, p in {**AGED, "": NEW}.items():
         metal = AGED_METAL[stage]
         rnd = random.Random(41)
 
@@ -921,7 +923,7 @@ def lightning_parasol():
         for y in range(16):
             for x in range(16):
                 full.putpixel((x, y), rgb(p[plate(x, y)]))
-        spotted(rnd, full, p, SPOTS[stage] * 1.4)
+        spotted(rnd, full, p, (SPOTS[stage] if stage else 0) * 1.4)
         for y in range(16):
             for x in range(y + 1):
                 corner.putpixel((x, y), rgb(p["o"]) if x == y else full.getpixel((x, y)))
@@ -936,7 +938,7 @@ def lightning_parasol():
         for y in range(16):
             for x in range(16):
                 shaft.putpixel((x, y), rgb(metal["LMDM"[x % 4]]))
-        spotted(rnd, shaft, p, SPOTS[stage])
+        spotted(rnd, shaft, p, (SPOTS[stage] if stage else 0))
         save(f"block/{stage}lightning_parasol_pole", shaft)
         art(f"item/{stage}lightning_parasol", [
             "......LMD.......",
@@ -964,7 +966,7 @@ def lightning_parasol():
 
 
 def aged_umbrellas():
-    """The new one is drawn with the others, and stays as it was."""
+    """The new one is drawn with the others."""
     for stage, p in list(AGED.items())[1:]:
         rnd = random.Random(53)
         rows = over(DOME, HANDLE)
@@ -1394,8 +1396,7 @@ if __name__ == "__main__":
     icons()
     canopy("item/umbrella_open_cloth", CLOTH)
     canopy("item/paper_umbrella_open_cloth", PAPER, trim=(8, 9), seed=2)
-    green = [(5, 12), (6, 12), (6, 13), (10, 7), (11, 8), (3, 13), (12, 13), (12, 12), (4, 9), (9, 13)]
-    patches("item/copper_umbrella_open_cloth", canopy("item/copper_umbrella_open_cloth", COPPER, seed=3), COPPER, green)
+    canopy("item/copper_umbrella_open_cloth", NEW, seed=3)
     patches("item/phantom_umbrella_open_cloth", canopy("item/phantom_umbrella_open_cloth", PHANTOM, seed=4, ragged=True), PHANTOM,
             [(5, 10), (6, 10), (9, 10), (10, 10)])
     pole("item/umbrella_pole", WOOD)
