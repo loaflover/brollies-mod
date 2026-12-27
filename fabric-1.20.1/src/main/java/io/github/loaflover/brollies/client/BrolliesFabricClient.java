@@ -1,6 +1,7 @@
 package io.github.loaflover.brollies.client;
 
 import io.github.loaflover.brollies.Content;
+import io.github.loaflover.brollies.RainOutfit;
 import io.github.loaflover.brollies.UmbrellaKind;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
@@ -21,6 +22,8 @@ public class BrolliesFabricClient implements ClientModInitializer {
             ItemProperties.register(item, UmbrellaModels.PROPERTY, (stack, level, entity, seed) -> UmbrellaModels.currentPose());
             ColorProviderRegistry.ITEM.register(UmbrellaModels::tint, item);
         }
+        ItemProperties.register(RainOutfit.Piece.HAT.item(), UmbrellaModels.PROPERTY, (stack, level, entity, seed) -> UmbrellaModels.currentPose());
+        for (Item item : Content.OUTFIT.values()) ColorProviderRegistry.ITEM.register(UmbrellaModels::tint, item);
         ItemProperties.register(Content.UMBRELLAS.get(UmbrellaKind.WOOL), UmbrellaModels.PATTERN, (stack, level, entity, seed) -> UmbrellaModels.pattern(stack));
         ColorProviderRegistry.ITEM.register(UmbrellaModels::parasolTint, Content.parasolItem, Content.awningItem);
         ColorProviderRegistry.BLOCK.register((state, level, pos, index) -> UmbrellaModels.parasolTint(state), Content.parasol, Content.awning);

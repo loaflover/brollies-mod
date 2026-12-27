@@ -5,6 +5,7 @@ import io.github.loaflover.brollies.Compat;
 import io.github.loaflover.brollies.Content;
 import io.github.loaflover.brollies.ParasolBlockBase;
 import io.github.loaflover.brollies.ParasolColours;
+import io.github.loaflover.brollies.RainOutfit;
 import io.github.loaflover.brollies.StringLightsBlock;
 import io.github.loaflover.brollies.UmbrellaItemBase;
 import io.github.loaflover.brollies.UmbrellaKind;
@@ -86,7 +87,8 @@ public final class UmbrellaModels {
     }
 
     public static BakedModel forContext(BakedModel model, ItemStack stack, ItemDisplayContext context) {
-        if (!(stack.getItem() instanceof UmbrellaItemBase)) return model;
+        boolean hat = stack.is(RainOutfit.Piece.HAT.item());
+        if (!(stack.getItem() instanceof UmbrellaItemBase) && !(hat && context == ItemDisplayContext.HEAD)) return model;
         return switch (context) {
             case FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND, THIRD_PERSON_RIGHT_HAND, HEAD ->
                     // Not the given model: that can be the icon of one pattern already, which knows no poses.

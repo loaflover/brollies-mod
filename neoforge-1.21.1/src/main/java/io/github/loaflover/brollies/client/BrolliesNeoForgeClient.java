@@ -2,6 +2,7 @@ package io.github.loaflover.brollies.client;
 
 import io.github.loaflover.brollies.Brollies;
 import io.github.loaflover.brollies.Content;
+import io.github.loaflover.brollies.RainOutfit;
 import io.github.loaflover.brollies.UmbrellaKind;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -27,6 +28,7 @@ public final class BrolliesNeoForgeClient {
         ItemPropertyFunction pose = (stack, level, entity, seed) -> UmbrellaModels.currentPose();
         event.enqueueWork(() -> {
             for (Item item : Content.UMBRELLAS.values()) ItemProperties.register(item, UmbrellaModels.PROPERTY, pose);
+            ItemProperties.register(RainOutfit.Piece.HAT.item(), UmbrellaModels.PROPERTY, pose);
             ItemProperties.register(Content.UMBRELLAS.get(UmbrellaKind.WOOL), UmbrellaModels.PATTERN, (stack, level, entity, seed) -> UmbrellaModels.pattern(stack));
         });
     }
@@ -34,6 +36,7 @@ public final class BrolliesNeoForgeClient {
     @SubscribeEvent
     static void colours(RegisterColorHandlersEvent.Item event) {
         for (Item item : Content.UMBRELLAS.values()) event.register(UmbrellaModels::tint, item);
+        for (Item item : Content.OUTFIT.values()) event.register(UmbrellaModels::tint, item);
         event.register(UmbrellaModels::parasolTint, Content.parasolItem, Content.awningItem);
     }
 

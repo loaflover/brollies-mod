@@ -15,6 +15,10 @@ WOOL, STICK, BAMBOO = {"tag": "minecraft:wool"}, {"item": "minecraft:stick"}, {"
 # Only found on mushroom islands, and only with Silk Touch. That is what keeps the mushroom things rare.
 MYCELIUM = {"item": "minecraft:mycelium"}
 
+# The rain outfit is leather armour with honeycomb in the gap: wax keeps the water out.
+LEATHER, WAX = {"item": "minecraft:leather"}, {"item": "minecraft:honeycomb"}
+OUTFIT = {"rain_hat": "head_armor", "raincoat": "chest_armor", "rubber_boots": "foot_armor"}
+
 # name: (pattern, key, the ingredient that unlocks it, category)
 RECIPES = {
     "umbrella": (["WWW", " S ", " S "], {"W": WOOL, "S": STICK}, WOOL, "equipment"),
@@ -40,6 +44,9 @@ RECIPES = {
                     {"item": "minecraft:copper_ingot"}, "building"),
     "rain_drum": (["III", "INI"], {"I": {"item": "minecraft:iron_ingot"}, "N": {"item": "minecraft:note_block"}}, {"item": "minecraft:note_block"}, "building"),
     "patio_parasol": (["WWW", " F ", " F "], {"W": WOOL, "F": {"tag": "minecraft:wooden_fences"}}, WOOL, "building"),
+    "rain_hat": (["LLL", "LHL"], {"L": LEATHER, "H": WAX}, WAX, "equipment"),
+    "raincoat": (["LHL", "LLL", "LLL"], {"L": LEATHER, "H": WAX}, WAX, "equipment"),
+    "rubber_boots": (["LHL", "L L"], {"L": LEATHER, "H": WAX}, WAX, "equipment"),
     "umbrella_stand": (["B B", "B B", "BBB"], {"B": {"item": "minecraft:brick"}}, {"item": "brollies:umbrella"}, "building"),
     "rain_sensor": (["GGG", "CCC", "SSS"], {"G": {"item": "minecraft:glass"}, "C": {"item": "minecraft:copper_ingot"},
                                             "S": {"tag": "minecraft:wooden_slabs"}}, {"item": "minecraft:copper_ingot"}, "redstone"),
@@ -124,7 +131,7 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
         "ingredients": [{"item": f"{MOD}:umbrella"}, {"item": "minecraft:glow_ink_sac"}],
         "result": {"id" if new else "item": f"{MOD}:umbrella", "count": 1},
     })
-    write(base, f"{MOD}/tags/item{s}/clothes.json", tag(*(f"minecraft:leather_{p}" for p in ("helmet", "chestplate", "leggings", "boots"))))
+    write(base, f"{MOD}/tags/item{s}/clothes.json", tag(*(f"minecraft:leather_{p}" for p in ("helmet", "chestplate", "leggings", "boots")), *(f"{MOD}:{p}" for p in OUTFIT)))
     write(base, f"{MOD}/tags/item{s}/dyes.json", tag(*(f"minecraft:{d}_dye" for d in DYES)))
     for name, (unlock, craft) in crafts.items():
         write(base, f"{MOD}/recipe{s}/{name}.json", shorter(craft) if newer else craft)
@@ -207,8 +214,13 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
             write(base, f"{MOD}/tags/villager_trade/brellasmith/level_{level}.json", tag(*(f"{MOD}:brellasmith/{level}/{n}" for n in trades)))
             write(base, f"{MOD}/trade_set/brellasmith/level_{level}.json", {
                 "trades": f"#{MOD}:brellasmith/level_{level}", "amount": 2, "random_sequence": f"{MOD}:trade_set/brellasmith/level_{level}"})
+        for piece in OUTFIT:
+            write(base, f"{MOD}/recipe/{piece}_dyed.json", {"type": "minecraft:crafting_dye", "group": "dyed_outfit", "target": f"{MOD}:{piece}",
+                                                            "dye": "#minecraft:dyes", "result": {"id": f"{MOD}:{piece}"}})
     elif new:
-        write(base, "minecraft/tags/item/dyeable.json", tag(f"{MOD}:umbrella"))
+        write(base, "minecraft/tags/item/dyeable.json", tag(f"{MOD}:umbrella", *(f"{MOD}:{p}" for p in OUTFIT)))
     if new:
         # Unbreaking and Mending. 1.20.1 allows these on anything with durability already.
         write(base, "minecraft/tags/item/enchantable/durability.json", tag(*UMBRELLAS))
+        for piece, kind in OUTFIT.items():
+            write(base, f"minecraft/tags/item/{kind}.json", tag(f"{MOD}:{piece}"))

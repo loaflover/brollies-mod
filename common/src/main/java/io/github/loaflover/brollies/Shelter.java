@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-/** Who is sheltered, and what that costs their umbrella. */
+/** Who is sheltered, and what that costs their umbrella or rain outfit. */
 public final class Shelter {
     /** How far above an entity's feet a canopy still counts. */
     private static final int PARASOL_REACH = 4;
@@ -62,7 +62,7 @@ public final class Shelter {
     }
 
     public static boolean isSheltered(Entity entity) {
-        return entity instanceof LivingEntity living && handWithAny(living) != null || isUnderParasol(entity);
+        return entity instanceof LivingEntity living && (handWithAny(living) != null || RainOutfit.keepsDry(living)) || isUnderParasol(entity);
     }
 
     public static boolean isUnderParasol(Entity entity) {
@@ -130,8 +130,14 @@ public final class Shelter {
 
     /** Runs at the start of every living entity's tick, on the server only. */
     public static void tick(LivingEntity entity) {
+        RainOutfit.splash(entity);
         InteractionHand hand = handWithAny(entity);
-        if (hand == null) return;
+        if (hand == null) {
+            if (Config.durability && RainOutfit.keepsDry(entity) && entity.getRandom().nextInt(RAIN_WEAR) == 0 && rainReaches(entity) && !isUnderParasol(entity)) {
+                Compat.damageWorn(entity, RainOutfit.worn(entity));
+            }
+            return;
+        }
         if (rainReaches(entity) && !isUnderParasol(entity)) wear(entity, hand, RAIN_WEAR);
         if (Config.slowFalling || Config.campfireLift) glide(entity);
     }

@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "brollies:item/rain_hat",
+    "layer1": "brollies:item/rain_hat_overlay"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "brollies:pose": 0.5
+      },
+      "model": "brollies:item/rain_hat_worn"
+    }
+  ]
+}

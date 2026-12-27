@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "brollies:umbrella"
+    "brollies:umbrella",
+    "brollies:rain_hat",
+    "brollies:raincoat",
+    "brollies:rubber_boots"
   ]
 }

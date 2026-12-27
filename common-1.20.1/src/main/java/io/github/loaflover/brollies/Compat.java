@@ -5,6 +5,7 @@ import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
@@ -65,6 +66,10 @@ public final class Compat {
         holder.getItemInHand(hand).hurtAndBreak(1, holder, e -> e.broadcastBreakEvent(hand));
     }
 
+    public static void damageWorn(LivingEntity wearer, EquipmentSlot slot) {
+        wearer.getItemBySlot(slot).hurtAndBreak(1, wearer, e -> e.broadcastBreakEvent(slot));
+    }
+
     /** Something the wandering trader sells once. */
     public static MerchantOffer sold(ItemStack goods, int emeralds) {
         return new MerchantOffer(new ItemStack(Items.EMERALD, emeralds), goods, 1, 5, 0.05F);
@@ -94,6 +99,11 @@ public final class Compat {
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         });
+    }
+
+    /** Lets a cauldron take the dye off. */
+    public static void washable(Item item) {
+        CauldronInteraction.WATER.put(item, CauldronInteraction.DYED_ITEM);
     }
 
     private static final class Dyeable extends UmbrellaItem implements DyeableLeatherItem {

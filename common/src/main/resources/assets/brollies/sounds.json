@@ -29,5 +29,14 @@
       "brollies:snow_slide2",
       "brollies:snow_slide3"
     ]
+  },
+  "item.rubber_boots.splash": {
+    "subtitle": "subtitles.brollies.item.rubber_boots.splash",
+    "sounds": [
+      "brollies:boot_splash1",
+      "brollies:boot_splash2",
+      "brollies:boot_splash3",
+      "brollies:boot_splash4"
+    ]
   }
 }

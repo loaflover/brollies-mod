@@ -43,6 +43,7 @@ public final class Content {
     public static Item standItem;
     public static Item drumItem;
     public static final Map<UmbrellaKind, Item> UMBRELLAS = new EnumMap<>(UmbrellaKind.class);
+    public static final Map<RainOutfit.Piece, Item> OUTFIT = new EnumMap<>(RainOutfit.Piece.class);
     public static BlockEntityType<StandBlockEntity> standEntity;
     public static BlockEntityType<ChimesBlockEntity> chimesEntity;
     public static BlockEntityType<RainDrumBlockEntity> drumEntity;
@@ -50,6 +51,7 @@ public final class Content {
     public static SoundEvent drumSound;
     public static SoundEvent bounceSound;
     public static SoundEvent snowSound;
+    public static SoundEvent splashSound;
 
     private Content() {}
 
@@ -77,6 +79,7 @@ public final class Content {
         drumSound = sound(out, "block.rain_drum.note");
         bounceSound = sound(out, "block.mushroom_parasol.bounce");
         snowSound = sound(out, "block.canopy.snow");
+        splashSound = sound(out, "item.rubber_boots.splash");
     }
 
     private static SoundEvent sound(BiConsumer<ResourceLocation, SoundEvent> out, String name) {
@@ -91,6 +94,11 @@ public final class Content {
             Item item = Compat.umbrella(kind);
             UMBRELLAS.put(kind, item);
             out.accept(Brollies.id(kind.id), item);
+        }
+        for (RainOutfit.Piece piece : RainOutfit.Piece.values()) {
+            Item item = new RainwearItem(piece);
+            OUTFIT.put(piece, item);
+            out.accept(Brollies.id(piece.id), item);
         }
         out.accept(Brollies.id("patio_parasol"), parasolItem = new DescribedBlockItem(parasol, "tooltip.brollies.patio_parasol"));
         MUSHROOM_PARASOLS.forEach((id, block) -> out.accept(Brollies.id(id), new DescribedBlockItem(block, isBouncy(block) ? "tooltip.brollies.mushroom_parasol" : "tooltip.brollies.nether_parasol")));
@@ -154,6 +162,7 @@ public final class Content {
                     output.accept(UMBRELLAS.get(UmbrellaKind.BROWN_MUSHROOM));
                     output.accept(UMBRELLAS.get(UmbrellaKind.CRIMSON_FUNGUS));
                     output.accept(UMBRELLAS.get(UmbrellaKind.WARPED_FUNGUS));
+                    OUTFIT.values().forEach(output::accept);
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.parasol(colour));
                     MUSHROOM_PARASOLS.values().forEach(output::accept);
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.coloured(awningItem, colour));
@@ -173,6 +182,7 @@ public final class Content {
     /** Call once everything is registered. */
     public static void afterRegistration() {
         Compat.washableUmbrella(UMBRELLAS.get(UmbrellaKind.WOOL));
+        OUTFIT.values().forEach(Compat::washable);
         Brellasmith.afterRegistration();
         //#if old
         // The wandering trader takes one thing from this list of eight, and two of them are ours.

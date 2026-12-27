@@ -664,6 +664,121 @@ def rain_drum():
     art("block/rain_drum_side", ["L" * 16, "M" * 16, "L" * 16, "M" * 16, "M" * 16, "M" * 16, "D" * 16, "O" * 16] + ["O" * 16] * 8, steel)
 
 
+# ---------------------------------------------------------------- rain outfit
+RUBBER = dict(O="7c7c7c", d="bdbdbd", m="e0e0e0", l="f4f4f4", h="ffffff")  # grey: the game tints it
+TRIM = dict(K="3b4a66", k="28344a", S="4a4038", s="6a5d50", W="f1e6d2", R="b33a34", P="5e3b1e")
+
+
+def outfit():
+    """Each piece is there twice: what takes the dye, and on top of that what does not. The same for what is seen on the body."""
+    def icon(name, rows):
+        art(f"item/{name}", ["".join(c if c in RUBBER else "." for c in row) for row in rows], RUBBER)
+        art(f"item/{name}_overlay", ["".join(c if c in TRIM else "." for c in row) for row in rows], TRIM)
+    icon("rain_hat", [
+        "................",
+        "................",
+        ".....OOOOOO.....",
+        "....OlhhlmmO....",
+        "...OlhhlmmmdO...",
+        "...OlhlmmmmdO...",
+        "...OllmmmmddO...",
+        "...KkKKKKKkkK...",
+        "..OllmmmmmmddO..",
+        ".OlhhllmmmmmddO.",
+        "OlhhllmmmmmmmddO",
+        "OdddOOOOOOOOdddO",
+        ".OOO........OOO.",
+        "................",
+        "................",
+        "................",
+    ])
+    icon("raincoat", [
+        "................",
+        "....OO....OO....",
+        "..OOlhO..OhmOO..",
+        ".OlhlldOOdlmmdO.",
+        ".OlhlmmllOmmmdO.",
+        "OllmOlmmmOmmOmdO",
+        "OlmdOlmKmOmmOmdO",
+        "OlmdOlmmmOmmOmdO",
+        "OddOOlmKmOmmOddO",
+        ".OO.OlmmmOmmO.OO",
+        "....OlmKmOmmO...",
+        "....OlddmOddO...",
+        "...OllmmmOmmdO..",
+        "...OllmmmOmmdO..",
+        "...OddddddddddO.".replace("dddddO.", "ddddO.."),
+        "....OOOOOOOOO...",
+    ])
+    icon("rubber_boots", [
+        "................",
+        "................",
+        "................",
+        ".OOOOO....OOOOO.",
+        ".WWWWW....WWWWW.",
+        ".OhlmO....OhlmO.",
+        ".OhlmO....OhlmO.",
+        ".OhlmO....OhlmO.",
+        ".OllmO....OllmO.",
+        ".OllmOO..OOllmO.".replace("OO..OO", "O....O"),
+        "OOlmmO....OlmmOO",
+        "OhlmmO....OlmmdO",
+        "OllmdO....OlmmdO",
+        "SsSsSS....SsSsSS",
+        "SSSSSS....SSSSSS",
+        "................",
+    ])
+    rnd = random.Random(9)
+    coat, over_coat, boots, over_boots = (Image.new("RGBA", (64, 32), CLEAR) for _ in range(4))
+
+    def cloth(img, x0, y0, w, h, dark=()):
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                img.putpixel((x, y), rgb(RUBBER["d" if y in dark else rnd.choice("mmmmmll" if (x - x0) * 2 < w else "mmmmmmd")]))
+
+    def dot(img, colour, *points):
+        for x, y in points:
+            img.putpixel((x, y), rgb({**RUBBER, **TRIM}[colour]))
+    # 64x32 like all armour. The body: a top, and right, front, left and back in a row below it.
+    cloth(coat, 20, 16, 16, 4)
+    cloth(coat, 16, 20, 24, 12)
+    dot(coat, "O", *((24, y) for y in range(21, 32)), (22, 20), (23, 21), (25, 21), (26, 20))
+    dot(coat, "l", (21, 20), (27, 20), (22, 21), (26, 21))
+    dot(over_coat, "K", (22, 23), (22, 26), (22, 29))
+    dot(over_coat, "k", (23, 23), (23, 26), (23, 29))
+    for x, y, c in ((35, 22, "R"), (36, 22, "R"), (34, 23, "R"), (35, 23, "W"), (36, 23, "W"), (37, 23, "R"), (33, 24, "R"), (34, 24, "W"), (35, 24, "R"), (36, 24, "R"),
+                    (37, 24, "W"), (38, 24, "R"), (36, 25, "P"), (36, 26, "P"), (36, 27, "P"), (35, 28, "P"), (34, 27, "P")):
+        dot(over_coat, c, (x, y))  # the umbrella on the back of the Brellasmith
+    cloth(coat, 44, 16, 8, 4)
+    cloth(coat, 40, 20, 16, 12, (31,))
+    dot(coat, "O", *((x, 30) for x in range(40, 56)))
+    # The lower part hangs over the legs. Boots start where it ends.
+    cloth(coat, 0, 20, 16, 6, (24,))
+    dot(coat, "O", *((x, 25) for x in range(16)))
+    dot(coat, "d", (5, 21), (6, 21))
+    cloth(boots, 8, 16, 4, 4)
+    cloth(boots, 0, 26, 16, 5)
+    dot(over_boots, "W", *((x, 26) for x in range(16)))
+    dot(over_boots, "S", *((x, 31) for x in range(16)), *((x, y) for x in range(8, 12) for y in range(16, 20)))
+    dot(over_boots, "s", *((x, 31) for x in range(0, 16, 2)))
+    for name, img in (("raincoat", coat), ("raincoat_overlay", over_coat), ("rubber_boots", boots), ("rubber_boots_overlay", over_boots)):
+        piece, _, part = name.partition("_overlay") if name.endswith("_overlay") else (name, "", "")
+        ending = "_overlay" if name.endswith("_overlay") else ""
+        for file in (f"common-1.20.1/src/main/resources/assets/minecraft/textures/models/armor/brollies_{piece}_layer_1{ending}",
+                     f"common-1.21.1/src/main/resources/assets/brollies/textures/models/armor/{piece}_layer_1{ending}",
+                     f"common-26.4/src/main/resources/assets/brollies/textures/entity/equipment/humanoid/{piece}{ending}"):
+            save(ASSETS.parents[3] / file, img)
+    # The hat as it sits on a head: cloth on the left, the band and the inside on the right.
+    img = Image.new("RGBA", (32, 32), CLEAR)
+    for y in range(32):
+        for x in range(32):
+            if y < 24:
+                img.putpixel((x, y), rgb(RUBBER["d" if (x * 5 + y * 11) % 17 == 0 else "l" if (x * 3 + y * 7) % 8 == 0 else "m"]))
+            else:
+                img.putpixel((x, y), rgb(TRIM["k" if (x + y) % 5 == 0 else "K"]) if x < 24 else rgb(RUBBER["d"]))
+    save("item/rain_hat_worn", img)
+
+
 # ---------------------------------------------------------------- snow on parasols and awnings
 def snow_cover():
     """256x256. client/SnowCover.java says what is where: the parts are laid out like those of creatures, a top with its four sides below it."""
@@ -954,6 +1069,7 @@ if __name__ == "__main__":
     awning_and_chimes()
     rain_drum()
     snow_cover()
+    outfit()
     brellasmith()
     lines()
     blocks()

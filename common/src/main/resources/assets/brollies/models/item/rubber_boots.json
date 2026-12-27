@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "brollies:item/rubber_boots",
+    "layer1": "brollies:item/rubber_boots_overlay"
+  }
+}

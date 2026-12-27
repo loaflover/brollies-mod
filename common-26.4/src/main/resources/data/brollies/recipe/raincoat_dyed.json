@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "group": "dyed_outfit",
+  "target": "brollies:raincoat",
+  "dye": "#minecraft:dyes",
+  "result": {
+    "id": "brollies:raincoat"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LHL",
+    "L L"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "H": "minecraft:honeycomb"
+  },
+  "result": {
+    "id": "brollies:rubber_boots",
+    "count": 1
+  }
+}

@@ -277,6 +277,36 @@ def shroombrellas():
             {"predicate": {"brollies:pose": 1.0}, "model": f"brollies:item/{name}_closed"}]})
 
 
+# ---------------------------------------------------------------- rain outfit
+def outfit():
+    """Flat pictures, and the hat as it sits on a head. One pixel of a head is 1.6 here, and the middle of the head is 8, 8, 8. Its face looks north."""
+    for name in ("rain_hat", "raincoat", "rubber_boots"):
+        write(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"brollies:item/{name}", "layer1": f"brollies:item/{name}_overlay"},
+                                      **({"overrides": [{"predicate": {"brollies:pose": 0.5}, "model": "brollies:item/rain_hat_worn"}]} if name == "rain_hat" else {})})
+    p = 1.6
+
+    def part(a, b, texture=0, tint=0, turn=None):
+        size = [min(15.9, (b[i] - a[i])) for i in range(3)]
+        u = lambda w, h: ("#hat", px(0, texture, min(w * p, 24), texture + min(h * p, 8 if texture else 24)))
+        out = box([8 + p * a[0], 8 + p * a[1], 8 + p * a[2]], [8 + p * b[0], 8 + p * b[1], 8 + p * b[2]],
+                  {**{s: u(size[0], size[1]) for s in ("north", "south")}, **{s: u(size[2], size[1]) for s in ("east", "west")}, "up": u(size[0], size[2]), "down": u(size[0], size[2])}, tint)
+        if turn:
+            y, z, angle = turn
+            out["rotation"] = {"origin": [8, R(8 + p * y), R(8 + p * z)], "axis": "x", "angle": angle}
+        return out
+
+    px = lambda x0, y0, x1, y1: tuple(n / 2 for n in (x0, y0, x1, y1))
+    parts = [
+        part((-4.9, 2.2, -4.9), (4.9, 4.9, 4.9)),                                     # the crown, in three steps
+        part((-4.2, 4.9, -4.2), (4.2, 6.1, 4.2)),
+        part((-2.8, 6.1, -2.8), (2.8, 6.8, 2.8)),
+        part((-5.1, 2.1, -5.1), (5.1, 3.1, 5.1), 24, None),                           # the band
+        part((-6.6, 1.3, -6.9), (6.6, 2.2, 5.0)),                                     # the brim, short at the front
+        part((-6.6, 1.3, 4.6), (6.6, 2.2, 9.4), turn=(2.2, 4.6, 22.5)),               # and long over the neck
+    ]
+    write("models/item/rain_hat_worn", {"gui_light": "side", "textures": {"particle": "brollies:item/rain_hat", "hat": "brollies:item/rain_hat_worn"}, "elements": parts})
+
+
 # ---------------------------------------------------------------- blocks
 def parasol():
     pole, base = "#pole", "#base"
@@ -629,6 +659,7 @@ def item_files():
 if __name__ == "__main__":
     umbrella_templates()
     shroombrellas()
+    outfit()
     parasol()
     mushroom_parasols()
     awning()

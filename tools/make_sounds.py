@@ -72,6 +72,21 @@ def snow_slide(rnd):
     return slip + body + puff + crumbs
 
 
+def boot_splash(rnd):
+    """A boot in shallow water: a slap, a spray that dies away, and a few drops falling back."""
+    t = seconds(0.6)
+    n = len(t)
+    slap = soft_noise(rnd, n, 26) * np.exp(-t / 0.028) * np.minimum(1, t / 0.003) * 0.9
+    spray = soft_noise(rnd, n, 7) * np.exp(-((t - 0.07) / 0.075) ** 2) * 0.42
+    thud = np.sin(2 * np.pi * np.cumsum(120 + 90 * np.exp(-t / 0.02)) / RATE) * np.exp(-t / 0.035) * 0.45
+    out = slap + spray + thud
+    for _ in range(7):  # a drop closes over a bubble, which rings and rises in pitch
+        at, f = rnd.uniform(0.10, 0.42), rnd.uniform(650, 1500)
+        own = np.clip(t - at, 0, None)
+        out = out + np.sin(2 * np.pi * (f * own + f * 3.5 * own ** 2)) * np.exp(-own / 0.016) * (t > at) * rnd.uniform(0.06, 0.16)
+    return out
+
+
 def save(name, wave):
     fade = int(RATE * 0.03)
     wave = wave.copy()
@@ -84,7 +99,8 @@ def save(name, wave):
 
 
 SOUNDS = {"block.wind_chimes.ring": ("wind_chimes", chime, 3), "block.rain_drum.note": ("rain_drum", drum, 3),
-          "block.mushroom_parasol.bounce": ("mushroom_bounce", bounce, 2), "block.canopy.snow": ("snow_slide", snow_slide, 3)}
+          "block.mushroom_parasol.bounce": ("mushroom_bounce", bounce, 2), "block.canopy.snow": ("snow_slide", snow_slide, 3),
+          "item.rubber_boots.splash": ("boot_splash", boot_splash, 4)}
 
 if __name__ == "__main__":
     events = {}
