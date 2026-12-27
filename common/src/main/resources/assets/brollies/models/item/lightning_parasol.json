@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "brollies:item/lightning_parasol"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "brollies:weathering": 0.1
+      },
+      "model": "brollies:item/exposed_lightning_parasol"
+    },
+    {
+      "predicate": {
+        "brollies:weathering": 0.2
+      },
+      "model": "brollies:item/weathered_lightning_parasol"
+    },
+    {
+      "predicate": {
+        "brollies:weathering": 0.3
+      },
+      "model": "brollies:item/oxidized_lightning_parasol"
+    }
+  ]
+}

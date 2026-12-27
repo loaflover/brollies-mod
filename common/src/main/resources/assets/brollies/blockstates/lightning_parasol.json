@@ -1,0 +1,244 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "weathering": "unaffected",
+        "half": "lower",
+        "middle": "false"
+      },
+      "apply": {
+        "model": "brollies:block/lightning_parasol_lower"
+      }
+    },
+    {
+      "when": {
+        "weathering": "unaffected",
+        "half": "lower",
+        "middle": "true"
+      },
+      "apply": {
+        "model": "brollies:block/lightning_parasol_middle"
+      }
+    },
+    {
+      "when": {
+        "weathering": "unaffected",
+        "half": "upper",
+        "open": "true"
+      },
+      "apply": {
+        "model": "brollies:block/lightning_parasol_upper"
+      }
+    },
+    {
+      "when": {
+        "weathering": "unaffected",
+        "half": "upper",
+        "open": "false"
+      },
+      "apply": {
+        "model": "brollies:block/lightning_parasol_folded"
+      }
+    },
+    {
+      "when": {
+        "weathering": "unaffected",
+        "half": "upper",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "brollies:block/lightning_parasol_rod"
+      }
+    },
+    {
+      "when": {
+        "weathering": "unaffected",
+        "half": "upper",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "brollies:block/lightning_parasol_rod_on"
+      }
+    },
+    {
+      "when": {
+        "weathering": "exposed",
+        "half": "lower",
+        "middle": "false"
+      },
+      "apply": {
+        "model": "brollies:block/exposed_lightning_parasol_lower"
+      }
+    },
+    {
+      "when": {
+        "weathering": "exposed",
+        "half": "lower",
+        "middle": "true"
+      },
+      "apply": {
+        "model": "brollies:block/exposed_lightning_parasol_middle"
+      }
+    },
+    {
+      "when": {
+        "weathering": "exposed",
+        "half": "upper",
+        "open": "true"
+      },
+      "apply": {
+        "model": "brollies:block/exposed_lightning_parasol_upper"
+      }
+    },
+    {
+      "when": {
+        "weathering": "exposed",
+        "half": "upper",
+        "open": "false"
+      },
+      "apply": {
+        "model": "brollies:block/exposed_lightning_parasol_folded"
+      }
+    },
+    {
+      "when": {
+        "weathering": "exposed",
+        "half": "upper",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "brollies:block/exposed_lightning_parasol_rod"
+      }
+    },
+    {
+      "when": {
+        "weathering": "exposed",
+        "half": "upper",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "brollies:block/lightning_parasol_rod_on"
+      }
+    },
+    {
+      "when": {
+        "weathering": "weathered",
+        "half": "lower",
+        "middle": "false"
+      },
+      "apply": {
+        "model": "brollies:block/weathered_lightning_parasol_lower"
+      }
+    },
+    {
+      "when": {
+        "weathering": "weathered",
+        "half": "lower",
+        "middle": "true"
+      },
+      "apply": {
+        "model": "brollies:block/weathered_lightning_parasol_middle"
+      }
+    },
+    {
+      "when": {
+        "weathering": "weathered",
+        "half": "upper",
+        "open": "true"
+      },
+      "apply": {
+        "model": "brollies:block/weathered_lightning_parasol_upper"
+      }
+    },
+    {
+      "when": {
+        "weathering": "weathered",
+        "half": "upper",
+        "open": "false"
+      },
+      "apply": {
+        "model": "brollies:block/weathered_lightning_parasol_folded"
+      }
+    },
+    {
+      "when": {
+        "weathering": "weathered",
+        "half": "upper",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "brollies:block/weathered_lightning_parasol_rod"
+      }
+    },
+    {
+      "when": {
+        "weathering": "weathered",
+        "half": "upper",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "brollies:block/lightning_parasol_rod_on"
+      }
+    },
+    {
+      "when": {
+        "weathering": "oxidized",
+        "half": "lower",
+        "middle": "false"
+      },
+      "apply": {
+        "model": "brollies:block/oxidized_lightning_parasol_lower"
+      }
+    },
+    {
+      "when": {
+        "weathering": "oxidized",
+        "half": "lower",
+        "middle": "true"
+      },
+      "apply": {
+        "model": "brollies:block/oxidized_lightning_parasol_middle"
+      }
+    },
+    {
+      "when": {
+        "weathering": "oxidized",
+        "half": "upper",
+        "open": "true"
+      },
+      "apply": {
+        "model": "brollies:block/oxidized_lightning_parasol_upper"
+      }
+    },
+    {
+      "when": {
+        "weathering": "oxidized",
+        "half": "upper",
+        "open": "false"
+      },
+      "apply": {
+        "model": "brollies:block/oxidized_lightning_parasol_folded"
+      }
+    },
+    {
+      "when": {
+        "weathering": "oxidized",
+        "half": "upper",
+        "powered": "false"
+      },
+      "apply": {
+        "model": "brollies:block/oxidized_lightning_parasol_rod"
+      }
+    },
+    {
+      "when": {
+        "weathering": "oxidized",
+        "half": "upper",
+        "powered": "true"
+      },
+      "apply": {
+        "model": "brollies:block/lightning_parasol_rod_on"
+      }
+    }
+  ]
+}

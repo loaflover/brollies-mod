@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "CLC",
+    " P "
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "L": "minecraft:lightning_rod",
+    "P": "brollies:patio_parasol"
+  },
+  "result": {
+    "id": "brollies:lightning_parasol",
+    "count": 1
+  }
+}

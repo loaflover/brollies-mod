@@ -114,7 +114,7 @@ public class WindChimesBlock extends UsableBlock implements EntityBlock {
                 // Close to the folded canopy but clear of it, or just past a lantern on the same side.
                 boolean lamp = ParasolBlockBase.hasLamp(holder) && level.getBlockEntity(pos.relative(side)) instanceof StandBlockEntityBase stored
                         && stored.lamp(side.getOpposite()) != Lamp.NONE;
-                in = parasol.takesDye() ? lamp ? 3 : 8 : lamp ? -1.5 : 3;
+                in = parasol.isMushroom() ? lamp ? -1.5 : 3 : lamp ? 3 : 8;
             }
             return new Hang(side.getStepX() * in, 0, side.getStepZ() * in, 15 - in);
         }

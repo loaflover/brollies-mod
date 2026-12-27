@@ -1,8 +1,10 @@
 package io.github.loaflover.brollies;
 
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -17,7 +19,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.storage.ServerLevelData;
 
 /** The few calls that differ between game versions. This is the 1.20.1 copy. */
 public final class Compat {
@@ -57,6 +64,34 @@ public final class Compat {
     public static DyeColor stripes(ItemStack stack) {
         CompoundTag state = stack.getTagElement(BlockItem.BLOCK_STATE_TAG);
         return state == null ? DyeColor.RED : DyeColor.byName(state.getString("color"), DyeColor.RED);
+    }
+
+    /** What is written on the item of a block about the block it becomes, or nothing. */
+    public static String state(ItemStack stack, Property<?> property) {
+        CompoundTag state = stack.getTagElement(BlockItem.BLOCK_STATE_TAG);
+        return state == null ? "" : state.getString(property.getName());
+    }
+
+    public static void setState(ItemStack stack, Property<?> property, String value) {
+        stack.getOrCreateTagElement(BlockItem.BLOCK_STATE_TAG).putString(property.getName(), value);
+    }
+
+    /** Whether rain or snow falls in this place at all. */
+    public static boolean hasRain(Level level, BlockPos pos) {
+        return level.getBiome(pos).value().getPrecipitationAt(pos) != Biome.Precipitation.NONE;
+    }
+
+    /** The timers of the weather, and whether they run. */
+    public static boolean weatherChanges(ServerLevel level) {
+        return level.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE);
+    }
+
+    public static int clearTime(ServerLevel level) {
+        return ((ServerLevelData) level.getLevelData()).getClearWeatherTime();
+    }
+
+    public static int rainTime(ServerLevel level) {
+        return ((ServerLevelData) level.getLevelData()).getRainTime();
     }
 
     public static int colour(ItemStack stack) {

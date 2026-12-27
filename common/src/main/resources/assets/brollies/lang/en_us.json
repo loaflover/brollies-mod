@@ -92,5 +92,15 @@
   "item.brollies.sky_lantern": "Sky Lantern",
   "entity.brollies.sky_lantern": "Sky Lantern",
   "tooltip.brollies.sky_lantern": "Right-click to light it and let it go",
-  "subtitles.brollies.entity.sky_lantern.release": "Sky lantern is lit"
+  "subtitles.brollies.entity.sky_lantern.release": "Sky lantern is lit",
+  "block.brollies.weather_vane": "Weather Vane",
+  "block.brollies.lightning_parasol": "Lightning Parasol",
+  "tooltip.brollies.weather_vane": "Spins and gives a redstone signal one minute before rain",
+  "tooltip.brollies.lightning_parasol": "Catches lightning, so nothing near it is hit or burns",
+  "tooltip.brollies.lightning_parasol.more": "Gives a strong redstone pulse when it is hit",
+  "copper.brollies.exposed": "Exposed %s",
+  "copper.brollies.weathered": "Weathered %s",
+  "copper.brollies.oxidized": "Oxidized %s",
+  "copper.brollies.waxed": "Waxed %s",
+  "subtitles.brollies.block.weather_vane.creak": "Weather vane spins"
 }

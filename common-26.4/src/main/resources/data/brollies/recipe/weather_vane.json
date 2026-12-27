@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " C ",
+    "CXC",
+    " C "
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "X": "minecraft:compass"
+  },
+  "result": {
+    "id": "brollies:weather_vane",
+    "count": 1
+  }
+}

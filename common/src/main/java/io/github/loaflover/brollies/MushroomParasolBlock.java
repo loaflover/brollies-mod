@@ -67,6 +67,11 @@ public class MushroomParasolBlock extends ParasolBlock {
     }
 
     @Override
+    protected boolean isMushroom() {
+        return true;
+    }
+
+    @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         if (isTop(state)) return state.getValue(OPEN) ? outline : CLOSED;
         return state.getValue(MIDDLE) ? STEM : BASE;

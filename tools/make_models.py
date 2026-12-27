@@ -110,6 +110,9 @@ def patterned(parts):
     return out
 
 
+STAGES = ("", "exposed_", "weathered_", "oxidized_")  # how green copper is, in the order of Patina.Stage
+
+
 def umbrella_templates():
     top, in_len, out_len = 22, 10.5, 6
     in_r = in_len * math.cos(math.radians(22.5))
@@ -161,9 +164,16 @@ def umbrella_templates():
             if name == "umbrella" else {"layer0": f"brollies:item/{name}"}
         # The game takes the last one that fits, so the more exact ones come later.
         overrides = []
+        stages = STAGES[1:] if name == "copper_umbrella" else ()
         for value, pose in ((0, ""), (0.5, "_open"), (1.0, "_closed")):
             if pose:
                 overrides.append({"predicate": {"brollies:pose": value}, "model": f"brollies:item/{name}{pose}"})
+            for i, stage in enumerate(stages):
+                model = f"{stage}{name}{pose}"
+                overrides.append({"predicate": {**({"brollies:pose": value} if pose else {}), "brollies:weathering": (i + 1) / 10}, "model": f"brollies:item/{model}"})
+                write(f"models/item/{model}", {"parent": f"brollies:item/template_umbrella{pose}", "textures": {
+                    "cloth": f"brollies:item/{stage}{name}_open_cloth", "pole": f"brollies:item/{stage}{name}_pole"}} if pose else {
+                    "parent": "minecraft:item/generated", "textures": {"layer0": f"brollies:item/{stage}{name}"}})
             for i, pattern in enumerate(PATTERNS if name == "umbrella" else ()):
                 model = f"{name}{pose}_{pattern}"
                 overrides.append({"predicate": {**({"brollies:pose": value} if pose else {}), "brollies:pattern": (i + 1) / 10}, "model": f"brollies:item/{model}"})
@@ -309,6 +319,13 @@ def outfit():
 
 
 # ---------------------------------------------------------------- blocks
+def copper_item(name):
+    """A flat picture for each step of green."""
+    for stage in STAGES:
+        write(f"models/item/{stage}{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"brollies:item/{stage}{name}"}, **({} if stage else {"overrides": [
+            {"predicate": {"brollies:weathering": (i + 1) / 10}, "model": f"brollies:item/{s}{name}"} for i, s in enumerate(STAGES[1:])]})})
+
+
 def parasol():
     pole, base = "#pole", "#base"
     lower = [
@@ -353,15 +370,70 @@ def parasol():
             "parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
             "textures": textures, "elements": parts})
     parasol_state("patio_parasol")
+    lightning_parasol(lower, upper, folded, top)
     write("models/item/patio_parasol", {"parent": "minecraft:item/generated", "textures": {
         "layer0": "brollies:item/patio_parasol", "layer1": "brollies:item/patio_parasol_stripes"}})
 
 
+def lightning_parasol(lower, upper, folded, top):
+    """The same shape in copper: one layer of cloth instead of two, and a lightning rod on top, as high as a model may be."""
+    plain = lambda parts: [p for p in parts if not any(f["texture"].endswith("_stripes") for f in p["faces"].values())]
+    out = []
+    for stage in STAGES:
+        named = lambda part: f"brollies:block/{stage}lightning_parasol_{part}"
+        textures = {"particle": named("cloth"), "pole": named("pole"), "base": named("cloth"), **{t: named(t) for t in ("cloth", "corner", "fringe")}}
+        shapes = {"lower": lower, "middle": [shaft(7, 9, 0, 16, "#pole", 0, caps=False)], "upper": plain(upper), "folded": plain(folded)}
+        when = {"weathering": stage[:-1] or "unaffected"}
+        for (state, part) in PARASOL_PARTS:
+            write(f"models/block/{stage}lightning_parasol_{part}", {"parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
+                                                                  "textures": textures, "elements": shapes[part]})
+            out.append({"when": {**when, **state}, "apply": {"model": named(part)}})
+        for powered, t in (("false", "pole"), ("true", "rod_on")):
+            name = f"{stage}lightning_parasol_rod" if powered == "false" else "lightning_parasol_rod_on"
+            texture = named("pole") if powered == "false" else "brollies:block/lightning_parasol_rod_on"
+            low = R(top + 1.6)
+            write(f"models/block/{name}", {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": {"particle": texture, "pole": texture}, "elements": [
+                shaft(6.7, 9.3, low, low + 0.9, "#pole", 0, v=(8, 9)), shaft(7.4, 8.6, low, 29.8, "#pole", 0, v=(0, 3)), shaft(6.9, 9.1, 29.8, 32, "#pole", 0, v=(9, 11.2))]})
+            out.append({"when": {**when, "half": "upper", "powered": powered}, "apply": {"model": f"brollies:block/{name}"}})
+    write("blockstates/lightning_parasol", {"multipart": out})
+    copper_item("lightning_parasol")
+
+
+def weather_vane():
+    """What stands still: a foot, a pole and the four letters. The rooster is drawn by VaneRenderer."""
+    t = "#copper"
+    faces = lambda u, v, w, h, d: {**{s: (t, (u, v, u + w, v + h)) for s in ("north", "south")}, **{s: (t, (u, v, u + d, v + h)) for s in ("east", "west")},
+                                   **{s: (t, (u, v, u + w, v + d)) for s in ("up", "down")}}
+    parts = [box((5, 0, 5), (11, 1, 11), {**faces(0, 0, 6, 1, 6), **{s: (t, (0, 0, 6, 6)) for s in ("up", "down")}}),
+             box((6, 1, 6), (10, 2, 10), {**faces(1, 1, 4, 1, 4), **{s: (t, (1, 1, 5, 5)) for s in ("up",)}}),
+             box((7.4, 2, 7.4), (8.6, 12, 8.6), {s: (t, (7, 0, 8.2, 6)) for s in ("north", "south", "east", "west", "up")}),
+             box((7, 9.6, 7), (9, 10.6, 9), faces(8, 0, 2, 1, 2)),
+             box((3, 7.7, 7.7), (13, 8.3, 8.3), {s: (t, (0, 2, 10, 2.6)) for s in ("north", "south", "up", "down")}),
+             box((7.7, 7.7, 3), (8.3, 8.3, 13), {s: (t, (0, 3, 10, 3.6)) for s in ("east", "west", "up", "down")})]
+    # Upright plates that show their letter to both sides.
+    for i, side in enumerate("nesw"):
+        uv = (5 * (i % 2), 6 + 5 * (i // 2), 5 * (i % 2) + 5, 11 + 5 * (i // 2))
+        far = {"n": 2.5, "s": 13.5, "w": 2.5, "e": 13.5}[side]
+        if side in "ns":
+            parts.append(box((6, 6, far), (10, 10, far), {"north": (t, uv), "south": (t, uv)}))
+        else:
+            parts.append(box((far, 6, 6), (far, 10, 10), {"west": (t, uv), "east": (t, uv)}))
+    variants = {}
+    for stage in STAGES:
+        write(f"models/block/{stage}weather_vane", {"parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
+                                                  "textures": {"particle": f"brollies:block/{stage}weather_vane", "copper": f"brollies:block/{stage}weather_vane"}, "elements": parts})
+        variants[f"weathering={stage[:-1] or 'unaffected'}"] = {"model": f"brollies:block/{stage}weather_vane"}
+    write("blockstates/weather_vane", {"variants": variants})
+    copper_item("weather_vane")
+
+
+PARASOL_PARTS = (({"half": "lower", "middle": "false"}, "lower"), ({"half": "lower", "middle": "true"}, "middle"),
+                 ({"half": "upper", "open": "true"}, "upper"), ({"half": "upper", "open": "false"}, "folded"))
+
+
 def parasol_state(name):
     """The four parts. The lanterns are drawn by StandRenderer."""
-    parts = [({"half": "lower", "middle": "false"}, "lower"), ({"half": "lower", "middle": "true"}, "middle"),
-             ({"half": "upper", "open": "true"}, "upper"), ({"half": "upper", "open": "false"}, "folded")]
-    out = [{"when": when, "apply": {"model": f"brollies:block/{name}_{part}"}} for when, part in parts]
+    out = [{"when": when, "apply": {"model": f"brollies:block/{name}_{part}"}} for when, part in PARASOL_PARTS]
     write(f"blockstates/{name}", {"multipart": out})
 
 
@@ -708,8 +780,11 @@ def item_files():
     for name in ("umbrella", "paper_umbrella", "copper_umbrella", "phantom_umbrella", "red_shroombrella", "brown_shroombrella",
                  "crimson_shroombrella", "warped_shroombrella"):
         wool = name == "umbrella"
+        copper = name == "copper_umbrella"
 
         def look(pose):
+            if copper:
+                return choose("brollies:weathering", [(s[:-1], model(f"{s}{name}{pose}")) for s in STAGES[1:]], model(name + pose))
             if not wool:
                 return model(name + pose)
             kind = "brollies:glow_model"
@@ -728,6 +803,8 @@ def item_files():
         item(name, model(name, (yellow,)))
         write(f"equipment/{name}", {"layers": {"humanoid": [{"dyeable": {"color_when_undyed": 0xF7C540 - 0x1000000}, "texture": f"brollies:{name}"},
                                                             {"texture": f"brollies:{name}_overlay"}]}}, NEW)
+    for name in ("lightning_parasol", "weather_vane"):
+        item(name, choose("brollies:weathering", [(s[:-1], model(s + name)) for s in STAGES[1:]], model(name)))
     for name in ("wind_chimes", "string_lights", "clothesline", "umbrella_stand", "rain_sensor", "rain_drum",
                  *(f"{c}_mushroom_parasol" for c in ("red", "brown", "crimson", "warped"))):
         item(name, model(name))
@@ -743,6 +820,7 @@ if __name__ == "__main__":
     beach()
     sky_lantern()
     chimes()
+    weather_vane()
     rain_drum()
     lines()
     parasol_banner()

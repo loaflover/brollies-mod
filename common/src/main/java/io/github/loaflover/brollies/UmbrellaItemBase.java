@@ -42,6 +42,11 @@ public abstract class UmbrellaItemBase extends Item {
     }
 
     @Override
+    public Component getName(ItemStack stack) {
+        return Patina.name(stack, super.getName(stack));
+    }
+
+    @Override
     public InteractionResult useOn(UseOnContext context) {
         return HangingUmbrellaBlock.hang(context);
     }

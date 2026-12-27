@@ -1,6 +1,33 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "brollies:item/copper_umbrella_open"
+    "type": "minecraft:select",
+    "property": "brollies:weathering",
+    "cases": [
+      {
+        "when": "exposed",
+        "model": {
+          "type": "minecraft:model",
+          "model": "brollies:item/exposed_copper_umbrella_open"
+        }
+      },
+      {
+        "when": "weathered",
+        "model": {
+          "type": "minecraft:model",
+          "model": "brollies:item/weathered_copper_umbrella_open"
+        }
+      },
+      {
+        "when": "oxidized",
+        "model": {
+          "type": "minecraft:model",
+          "model": "brollies:item/oxidized_copper_umbrella_open"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "brollies:item/copper_umbrella_open"
+    }
   }
 }

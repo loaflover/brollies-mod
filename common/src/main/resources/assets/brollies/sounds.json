@@ -46,5 +46,13 @@
       "brollies:sky_lantern2",
       "brollies:sky_lantern3"
     ]
+  },
+  "block.weather_vane.creak": {
+    "subtitle": "subtitles.brollies.block.weather_vane.creak",
+    "sounds": [
+      "brollies:weather_vane1",
+      "brollies:weather_vane2",
+      "brollies:weather_vane3"
+    ]
   }
 }

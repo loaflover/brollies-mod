@@ -100,6 +100,24 @@ def lantern(rnd):
     return scratch + fwoof + hum + paper
 
 
+def creak(rnd):
+    """A dry copper bearing that starts to turn: three short squeaks, each a buzz whose pitch goes up a little, with a faint ring."""
+    t = seconds(1.2)
+    n = len(t)
+    out = np.zeros(n)
+    at = 0.03
+    for i in range(3):
+        long = rnd.uniform(0.16, 0.24)
+        since = np.clip((t - at) / long, 0, 1)
+        shape = np.sin(np.pi * since) ** 0.7
+        pitch = rnd.uniform(520, 600) * (1 + 0.16 * i) * (1 + 0.22 * since) * (1 + 0.012 * soft_noise(rnd, n, 160))
+        phase = 2 * np.pi * np.cumsum(pitch) / RATE
+        out += shape * (0.5 * np.sin(phase) + 0.28 * np.sin(2.01 * phase) + 0.16 * np.sin(3.98 * phase)) * (0.65 + 0.35 * np.sin(2 * np.pi * 34 * t)) * 0.45
+        out += np.sin(2 * np.pi * 2470 * t) * np.exp(-np.clip(t - at, 0, None) / 0.09) * (t > at) * 0.06
+        at += long + rnd.uniform(0.05, 0.1)
+    return out
+
+
 def save(name, wave):
     fade = int(RATE * 0.03)
     wave = wave.copy()
@@ -113,7 +131,8 @@ def save(name, wave):
 
 SOUNDS = {"block.wind_chimes.ring": ("wind_chimes", chime, 3), "block.rain_drum.note": ("rain_drum", drum, 3),
           "block.mushroom_parasol.bounce": ("mushroom_bounce", bounce, 2), "block.canopy.snow": ("snow_slide", snow_slide, 3),
-          "item.rubber_boots.splash": ("boot_splash", boot_splash, 4), "entity.sky_lantern.release": ("sky_lantern", lantern, 3)}
+          "item.rubber_boots.splash": ("boot_splash", boot_splash, 4), "entity.sky_lantern.release": ("sky_lantern", lantern, 3),
+          "block.weather_vane.creak": ("weather_vane", creak, 3)}
 
 if __name__ == "__main__":
     events = {}

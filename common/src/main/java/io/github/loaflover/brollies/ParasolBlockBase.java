@@ -59,7 +59,7 @@ public abstract class ParasolBlockBase extends Block implements Canopy, EntityBl
     /** True for the bare pieces of pole. Their half is "lower". */
     public static final BooleanProperty MIDDLE = BooleanProperty.create("middle");
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
-    private static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+    protected static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final EnumProperty<DyeColor> COLOR = EnumProperty.create("color", DyeColor.class);
     /** The brightest lantern at the top part, see StandBlockEntityBase.lamp. Always "none" on the others. */
     public static final EnumProperty<Lamp> LAMP = EnumProperty.create("lamp", Lamp.class);
@@ -73,7 +73,7 @@ public abstract class ParasolBlockBase extends Block implements Canopy, EntityBl
 
     private static final VoxelShape FOLDED = Shapes.or(Block.box(7, 0, 7, 9, 26, 9), Block.box(5, 4, 5, 11, 25, 11));
 
-    /** glow: the light an open canopy gives by itself. The glowing ones come from the Nether and do not burn. */
+    /** glow: the light an open canopy gives by itself. The glowing ones come from the Nether and do not burn, and copper does not either. */
     protected ParasolBlockBase(MapColor onMaps, SoundType sound, int glow) {
         super(properties(onMaps, sound, glow));
         BlockState state = stateDefinition.any().setValue(HALF, DoubleBlockHalf.LOWER).setValue(MIDDLE, false)
@@ -86,7 +86,7 @@ public abstract class ParasolBlockBase extends Block implements Canopy, EntityBl
         BlockBehaviour.Properties out = BlockBehaviour.Properties.of().mapColor(onMaps).strength(1.0F).sound(sound)
                 .noOcclusion().forceSolidOn().pushReaction(PushReaction.DESTROY)
                 .lightLevel(s -> !isTop(s) ? 0 : Math.max(s.getValue(LAMP).brightness, s.getValue(OPEN) ? glow : glow / 2));
-        return glow > 0 ? out : out.ignitedByLava();
+        return glow > 0 || sound == SoundType.COPPER ? out : out.ignitedByLava();
     }
 
     @Override
@@ -96,12 +96,17 @@ public abstract class ParasolBlockBase extends Block implements Canopy, EntityBl
 
     @Override
     public Vec3 edge(BlockState state, RandomSource random) {
-        return covers(state, 0, 0) ? Canopy.around(random, 1.51, takesDye() ? 0.8 : 0.45) : null;
+        return covers(state, 0, 0) ? Canopy.around(random, 1.51, isMushroom() ? 0.45 : 0.8) : null;
     }
 
     /** Whether it has coloured stripes. Asked while the block is still being made, so it may not depend on fields. */
     protected boolean takesDye() {
         return true;
+    }
+
+    /** They have a thicker stem and a thicker cap. */
+    protected boolean isMushroom() {
+        return false;
     }
 
     /** What the pick block key gives. */
@@ -156,7 +161,7 @@ public abstract class ParasolBlockBase extends Block implements Canopy, EntityBl
         if (placer instanceof Player player && !KNOW_STICKS.contains(player.getUUID())) tell(player, "message.brollies.use_stick", MAX_HEIGHT);
     }
 
-    private static boolean isBase(BlockState state) {
+    static boolean isBase(BlockState state) {
         return state.getValue(HALF) == DoubleBlockHalf.LOWER && !state.getValue(MIDDLE);
     }
 
@@ -190,7 +195,7 @@ public abstract class ParasolBlockBase extends Block implements Canopy, EntityBl
         return null;
     }
 
-    private static void changeAll(Level level, BlockPos base, BlockPos top, UnaryOperator<BlockState> change) {
+    static void changeAll(Level level, BlockPos base, BlockPos top, UnaryOperator<BlockState> change) {
         for (BlockPos p = base; p.getY() <= top.getY(); p = p.above()) level.setBlock(p, change.apply(level.getBlockState(p)), Block.UPDATE_ALL);
     }
 
@@ -205,6 +210,10 @@ public abstract class ParasolBlockBase extends Block implements Canopy, EntityBl
         BlockPos base = end(level, pos, false);
         BlockPos top = end(level, pos, true);
         if (base == null || top == null) return InteractionResult.PASS;
+        if (level.getBlockState(top).getBlock() instanceof Patina.Copper) {
+            if (Patina.click(level, top, player, hand)) return InteractionResult.sidedSuccess(level.isClientSide);
+            if (held.is(Items.HONEYCOMB)) return InteractionResult.CONSUME; // waxed already
+        }
         if (held.is(Items.STICK)) return extend(level, base, top, player, held);
         if (held.getItem() instanceof BannerItem) {
             ParasolBannerBlock.hang(level, top, player, held);
@@ -281,7 +290,7 @@ public abstract class ParasolBlockBase extends Block implements Canopy, EntityBl
 
     /** How far from the middle of the pole the lanterns hang, in pixels. On a closed mushroom that is further out, past the folded cap. */
     public float lampDistance(BlockState state) {
-        return takesDye() || state.getValue(OPEN) ? 6 : 11;
+        return isMushroom() && !state.getValue(OPEN) ? 11 : 6;
     }
 
     /** Which lanterns hang here, and how much snow lies on top, is kept beside the block: all the ways to combine them would be far too many kinds of block. */

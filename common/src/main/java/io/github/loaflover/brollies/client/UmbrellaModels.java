@@ -5,6 +5,7 @@ import io.github.loaflover.brollies.Compat;
 import io.github.loaflover.brollies.Content;
 import io.github.loaflover.brollies.ParasolBlockBase;
 import io.github.loaflover.brollies.ParasolColours;
+import io.github.loaflover.brollies.Patina;
 import io.github.loaflover.brollies.RainOutfit;
 import io.github.loaflover.brollies.StringLightsBlock;
 import io.github.loaflover.brollies.UmbrellaItemBase;
@@ -28,6 +29,8 @@ public final class UmbrellaModels {
     public static final ResourceLocation PROPERTY = Brollies.id("pose");
     /** Which pattern: 0 for none, then a tenth more for each. */
     public static final ResourceLocation PATTERN = Brollies.id("pattern");
+    /** How green copper is: 0 for new, then a tenth more for each step. */
+    public static final ResourceLocation COPPER = Brollies.id("weathering");
     public static final float OPEN = 0.5F;
     public static final float CLOSED = 1.0F;
 
@@ -74,6 +77,11 @@ public final class UmbrellaModels {
     public static float pattern(ItemStack stack) {
         UmbrellaPattern pattern = UmbrellaPattern.of(stack);
         return pattern == null ? 0 : (pattern.ordinal() + 1) / 10F;
+    }
+
+    /** The value of the "brollies:weathering" item property. */
+    public static float weathering(ItemStack stack) {
+        return Patina.stage(stack).ordinal() / 10F;
     }
 
     public static BakedModel posed(BakedModel icon, ItemStack stack, float wanted) {

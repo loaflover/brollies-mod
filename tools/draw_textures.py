@@ -823,6 +823,165 @@ def pet_coats():
     coat("cat", [(20, 0, 4, 16, 6, {5: "K", 10: "W"}, True), (0, 32, 4, 1, 6, {0: "K"}, False), (8, 13, 2, 2, 2, {}, True), (40, 0, 2, 5, 2, {}, True)])
 
 
+# ---------------------------------------------------------------- copper that turns green
+# The four steps of the game's copper. 'a' and 'b' are the spots where it is already one step further.
+AGED = {"": COPPER,
+        "exposed_": dict(o="4c3a31", d="83654f", m="a07f69", l="b9977c", h="d8bb9f", r="6d5444", a="76a58b", b="5c8a72"),
+        "weathered_": dict(o="2d4738", d="4d745b", m="649470", l="7dac84", h="a8cda6", r="40634e", a="57a68a", b="8b7c5c"),
+        "oxidized_": dict(o="1d483e", d="3b7d6b", m="4fa185", l="68ba9b", h="9adcc3", r="306657", a="3f8f77", b="357a68")}
+AGED_METAL = {"": METAL, "exposed_": dict(O="42332b", D="6f5545", M="92745f", L="c3a68c"), "weathered_": dict(O="273f32", D="416350", M="5d8a6a", L="93bd97"),
+              "oxidized_": dict(O="193f36", D="337060", M="489a80", L="84cfb3")}
+SPOTS = {"": 0.03, "exposed_": 0.22, "weathered_": 0.2, "oxidized_": 0.12}
+
+
+def spotted(rnd, img, p, share):
+    """Green spreads in patches of a few pixels."""
+    size = img.width
+    for _ in range(int(share * size * img.height / 2.6)):
+        x0, y0 = rnd.randrange(size), rnd.randrange(img.height)
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1))[:rnd.choice((2, 3, 4))]:
+            x, y = x0 + dx, y0 + dy
+            if x < size and y < img.height and img.getpixel((x, y))[3] and img.getpixel((x, y)) != rgb(p["o"]):
+                img.putpixel((x, y), rgb(p["a" if rnd.random() < 0.65 else "b"]))
+
+
+ROOSTER = [  # the same as in client/VaneModel.java
+    "..........cc....",
+    "..t......ccc....",
+    ".tut.....hhh....",
+    ".tuut...hhehk...",
+    "tutut...hhhhkk..",
+    "tuttut.bhhhhv...",
+    ".tuttbbbbhhvv...",
+    "..ttbbwwwbbh....",
+    "...bbwwwwwbb....",
+    "....bbwwwbb.....",
+    ".....bbbbb......",
+    "......sbs.......",
+    "t......s.....k..",
+    "ttssssssssssskk.",
+    "t......s.....k.."]
+
+
+def weather_vane():
+    letters = {"n": ["#...#", "##..#", "#.#.#", "#..##", "#...#"], "e": ["####.", "#....", "###..", "#....", "####."],
+               "s": [".###.", "#....", ".##..", "...#.", "###.."], "w": ["#...#", "#...#", "#.#.#", "##.##", "#...#"]}
+    for stage, p in AGED.items():
+        metal = AGED_METAL[stage]
+        tones = {"t": p["r"], "u": p["m"], "c": p["d"], "h": p["l"], "e": p["o"], "s": metal["M"], "k": p["h"], "b": p["m"], "v": p["r"], "w": p["d"]}
+        rnd = random.Random(31)
+        img = Image.new("RGBA", (64, 32), CLEAR)
+        for i, tone in enumerate("tucheskbvw"):
+            for y in range(2 * i, 2 * i + 2):
+                for x in range(40):
+                    r, g, b, _ = rgb(tones[tone])
+                    shift = rnd.choice((-7, 0, 0, 0, 6))
+                    img.putpixel((x, y), (max(0, min(255, r + shift)), max(0, min(255, g + shift)), max(0, min(255, b + shift)), 255))
+                    if tone in "tubw" and rnd.random() < SPOTS[stage]:
+                        img.putpixel((x, y), rgb(p["a" if rnd.random() < 0.6 else "b"]))
+        save(f"entity/weather_vane_{stage[:-1] or 'unaffected'}", img)
+        rows = ROOSTER + [".......s........"]
+        icon = Image.new("RGBA", (16, 16), CLEAR)
+        for y, row in enumerate(rows):
+            for x, c in enumerate(row):
+                if c != ".":
+                    icon.putpixel((x, y), rgb(tones[c]))
+                    if c in "tubw" and rnd.random() < SPOTS[stage] * 0.7:
+                        icon.putpixel((x, y), rgb(p["a"]))
+        save(f"item/{stage}weather_vane", icon)
+        # Metal in the first six rows, and the letters below it, two by two.
+        img = Image.new("RGBA", (16, 16), CLEAR)
+        for y in range(6):
+            for x in range(16):
+                img.putpixel((x, y), rgb(metal["L" if y == 0 or (x * 3 + y * 5) % 7 == 0 else "D" if (x * 5 + y * 3) % 8 == 0 or y == 5 else "M"]))
+        spotted(rnd, img, p, SPOTS[stage])
+        for i, side in enumerate("nesw"):
+            for y, row in enumerate(letters[side]):
+                for x, c in enumerate(row):
+                    if c == "#":
+                        img.putpixel((x + 5 * (i % 2), 6 + y + 5 * (i // 2)), rgb(p["l" if y < 2 else "m"]))
+        save(f"block/{stage}weather_vane", img)
+
+
+def lightning_parasol():
+    for stage, p in AGED.items():
+        metal = AGED_METAL[stage]
+        rnd = random.Random(41)
+
+        def plate(x, y):
+            """Sheets of copper with seams, and rivets along them."""
+            if y % 8 == 7:
+                return "d"
+            if x % 8 == 0:
+                return "d"
+            if x % 8 == 1 or y % 8 == 0:
+                return "h" if x % 8 == 1 and y % 8 == 3 else "l"
+            return rnd.choice("mmmmmlr")
+        full, corner = Image.new("RGBA", (16, 16)), Image.new("RGBA", (16, 16), CLEAR)
+        for y in range(16):
+            for x in range(16):
+                full.putpixel((x, y), rgb(p[plate(x, y)]))
+        spotted(rnd, full, p, SPOTS[stage] * 1.4)
+        for y in range(16):
+            for x in range(y + 1):
+                corner.putpixel((x, y), rgb(p["o"]) if x == y else full.getpixel((x, y)))
+        save(f"block/{stage}lightning_parasol_cloth", full)
+        save(f"block/{stage}lightning_parasol_corner", corner)
+        fringe = Image.new("RGBA", (16, 16), CLEAR)
+        for x in range(16):
+            for y in range(3 if x % 4 in (1, 2) else 2):
+                fringe.putpixel((x, y), rgb(p["l" if y == 0 else "d" if y == 2 or x % 4 == 3 else "m"]))
+        save(f"block/{stage}lightning_parasol_fringe", fringe)
+        shaft = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                shaft.putpixel((x, y), rgb(metal["LMDM"[x % 4]]))
+        spotted(rnd, shaft, p, SPOTS[stage])
+        save(f"block/{stage}lightning_parasol_pole", shaft)
+        art(f"item/{stage}lightning_parasol", [
+            "......LMD.......",
+            ".......M........",
+            "......ohoo......",
+            "....oohllmoo....",
+            "..oohhlllmmdoo..",
+            ".ohhalllllmmddo.",
+            "ohhhalllmmmmmddo",
+            "ohlllllmmmbbmddo",
+            "ooloolmoomaoodoo",
+            ".o..o..LD..o..o.",
+            ".......LD.......",
+            ".......LD.......",
+            ".......LD.......",
+            ".......LD.......",
+            ".....OMMMDO.....",
+            "....OLMMMDDO....",
+        ], p, metal)
+    hot = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            hot.putpixel((x, y), rgb(["ffffff", "e6f4ff", "c4e2ff", "e6f4ff"][x % 4]))
+    save("block/lightning_parasol_rod_on", hot)
+
+
+def aged_umbrellas():
+    """The new one is drawn with the others, and stays as it was."""
+    for stage, p in list(AGED.items())[1:]:
+        rnd = random.Random(53)
+        rows = over(DOME, HANDLE)
+        rows[0] = "......LhLD......"
+        rows[1] = ".......LD......."
+        rows[5] = ".ohhlrlllmmraao."
+        rows[6] = ".ohbrllllmmmrao."
+        rows[7] = "ohalrllllmaarddo"
+        rows[8] = "oaaorlloomaroodo"
+        art(f"item/{stage}copper_umbrella", rows, p, AGED_METAL[stage])
+        name = f"item/{stage}copper_umbrella_open_cloth"
+        img = canopy(name, p, seed=3)
+        spotted(rnd, img, p, SPOTS[stage])
+        save(name, img)
+        pole(f"item/{stage}copper_umbrella_pole", AGED_METAL[stage])
+
+
 # ---------------------------------------------------------------- sky lanterns
 def sky_lanterns():
     """Grey paper that the game tints, and on top of that the hoop and the light of the flame. See client/SkyLanternModel.java for what is where."""
@@ -1252,6 +1411,9 @@ if __name__ == "__main__":
     outfit()
     pet_coats()
     sky_lanterns()
+    weather_vane()
+    lightning_parasol()
+    aged_umbrellas()
     beach()
     brellasmith()
     lines()

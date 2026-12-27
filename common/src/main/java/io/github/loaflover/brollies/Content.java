@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -38,6 +39,8 @@ public final class Content {
     public static Block sensor;
     public static Block towel;
     public static Block chair;
+    public static Block vane;
+    public static Block lightningParasol;
     public static Item parasolItem;
     public static Item awningItem;
     public static Item chimesItem;
@@ -50,11 +53,14 @@ public final class Content {
     public static Item chairItem;
     public static Item petCoatItem;
     public static Item lanternItem;
+    public static Item vaneItem;
+    public static Item lightningParasolItem;
     public static final Map<UmbrellaKind, Item> UMBRELLAS = new EnumMap<>(UmbrellaKind.class);
     public static final Map<RainOutfit.Piece, Item> OUTFIT = new EnumMap<>(RainOutfit.Piece.class);
     public static BlockEntityType<StandBlockEntity> standEntity;
     public static BlockEntityType<ChimesBlockEntity> chimesEntity;
     public static BlockEntityType<RainDrumBlockEntity> drumEntity;
+    public static BlockEntityType<VaneBlockEntity> vaneEntity;
     public static EntityType<SeatEntity> seatEntity;
     public static EntityType<SkyLantern> lanternEntity;
     public static SoundEvent chimeSound;
@@ -63,6 +69,7 @@ public final class Content {
     public static SoundEvent snowSound;
     public static SoundEvent splashSound;
     public static SoundEvent lanternSound;
+    public static SoundEvent vaneSound;
 
     private Content() {}
 
@@ -84,6 +91,8 @@ public final class Content {
         out.accept(Brollies.id("rain_drum"), drum = new RainDrumBlock());
         out.accept(Brollies.id("beach_towel"), towel = new BeachTowelBlock());
         out.accept(Brollies.id("deck_chair"), chair = new DeckChairBlock());
+        out.accept(Brollies.id("weather_vane"), vane = new WeatherVaneBlock());
+        out.accept(Brollies.id("lightning_parasol"), lightningParasol = new LightningParasolBlock());
     }
 
     /** Made by tools/make_sounds.py. */
@@ -94,6 +103,7 @@ public final class Content {
         snowSound = sound(out, "block.canopy.snow");
         splashSound = sound(out, "item.rubber_boots.splash");
         lanternSound = sound(out, "entity.sky_lantern.release");
+        vaneSound = sound(out, "block.weather_vane.creak");
     }
 
     private static SoundEvent sound(BiConsumer<ResourceLocation, SoundEvent> out, String name) {
@@ -127,6 +137,8 @@ public final class Content {
         out.accept(Brollies.id("beach_towel"), towelItem = new DescribedBlockItem(towel, "tooltip.brollies.beach_towel"));
         out.accept(Brollies.id("deck_chair"), chairItem = new DescribedBlockItem(chair, "tooltip.brollies.deck_chair"));
         out.accept(Brollies.id("sky_lantern"), lanternItem = new SkyLanternItem());
+        out.accept(Brollies.id("weather_vane"), vaneItem = new DescribedBlockItem(vane, "tooltip.brollies.weather_vane"));
+        out.accept(Brollies.id("lightning_parasol"), lightningParasolItem = new DescribedBlockItem(lightningParasol, "tooltip.brollies.lightning_parasol"));
     }
 
     public static void blockEntities(BiConsumer<ResourceLocation, BlockEntityType<?>> out) {
@@ -148,6 +160,12 @@ public final class Content {
                 //#else
                 //$ drumEntity = new BlockEntityType<>(RainDrumBlockEntity::new, java.util.Set.of(drum)));
                 //#endif
+        out.accept(Brollies.id("weather_vane"),
+                //#if old
+                vaneEntity = BlockEntityType.Builder.of(VaneBlockEntity::new, vane).build(null));
+                //#else
+                //$ vaneEntity = new BlockEntityType<>(VaneBlockEntity::new, java.util.Set.of(vane)));
+                //#endif
     }
 
     public static void entities(BiConsumer<ResourceLocation, EntityType<?>> out) {
@@ -164,7 +182,7 @@ public final class Content {
 
     /** Every block that keeps something, and so shares the block entity of the stand. */
     private static Block[] stores() {
-        List<Block> out = new ArrayList<>(List.of(stand, hanging, clothesline, parasolBanner, parasol, awning));
+        List<Block> out = new ArrayList<>(List.of(stand, hanging, clothesline, parasolBanner, parasol, awning, lightningParasol));
         out.addAll(MUSHROOM_PARASOLS.values());
         return out.toArray(Block[]::new);
     }
@@ -196,6 +214,7 @@ public final class Content {
                     output.accept(petCoatItem);
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.parasol(colour));
                     MUSHROOM_PARASOLS.values().forEach(output::accept);
+                    output.accept(lightningParasolItem);
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.coloured(awningItem, colour));
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.coloured(towelItem, colour));
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.coloured(chairItem, colour));
@@ -205,6 +224,7 @@ public final class Content {
                     output.accept(clotheslineItem);
                     output.accept(standItem);
                     output.accept(sensorItem);
+                    output.accept(vaneItem);
                     output.accept(drumItem);
                 }).build();
     }
@@ -228,6 +248,12 @@ public final class Content {
             return more;
         });
         //#endif
+    }
+
+    /** Call when a server starts, before it loads its worlds. */
+    public static void beforeWorlds(MinecraftServer server) {
+        LightningParasolBlock.addToRods();
+        VillageShops.add(server);
     }
 
     public static ItemStack stackOf(UmbrellaKind kind) {

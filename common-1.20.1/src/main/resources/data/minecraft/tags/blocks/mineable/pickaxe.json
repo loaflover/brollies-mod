@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "brollies:umbrella_stand",
-    "brollies:rain_drum"
+    "brollies:rain_drum",
+    "brollies:lightning_parasol",
+    "brollies:weather_vane"
   ]
 }

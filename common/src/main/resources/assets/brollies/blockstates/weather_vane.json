@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "weathering=unaffected": {
+      "model": "brollies:block/weather_vane"
+    },
+    "weathering=exposed": {
+      "model": "brollies:block/exposed_weather_vane"
+    },
+    "weathering=weathered": {
+      "model": "brollies:block/weathered_weather_vane"
+    },
+    "weathering=oxidized": {
+      "model": "brollies:block/oxidized_weather_vane"
+    }
+  }
+}

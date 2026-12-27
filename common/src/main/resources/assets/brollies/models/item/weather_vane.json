@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "brollies:item/weather_vane"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "brollies:weathering": 0.1
+      },
+      "model": "brollies:item/exposed_weather_vane"
+    },
+    {
+      "predicate": {
+        "brollies:weathering": 0.2
+      },
+      "model": "brollies:item/weathered_weather_vane"
+    },
+    {
+      "predicate": {
+        "brollies:weathering": 0.3
+      },
+      "model": "brollies:item/oxidized_weather_vane"
+    }
+  ]
+}

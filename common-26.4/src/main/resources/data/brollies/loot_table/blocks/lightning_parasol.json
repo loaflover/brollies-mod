@@ -1,0 +1,80 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "brollies:lightning_parasol",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "brollies:lightning_parasol",
+            "state": {
+              "half": "lower",
+              "middle": "false"
+            }
+          },
+          "modifier": [
+            {
+              "type": "minecraft:copy_state",
+              "block": "brollies:lightning_parasol",
+              "properties": [
+                "weathering"
+              ],
+              "condition": {
+                "type": "minecraft:inverted",
+                "term": {
+                  "type": "minecraft:match_block",
+                  "blocks": "brollies:lightning_parasol",
+                  "state": {
+                    "weathering": "unaffected"
+                  }
+                }
+              }
+            },
+            {
+              "type": "minecraft:copy_state",
+              "block": "brollies:lightning_parasol",
+              "properties": [
+                "waxed"
+              ],
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "brollies:lightning_parasol",
+                "state": {
+                  "waxed": "true"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:stick",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "brollies:lightning_parasol",
+            "state": {
+              "half": "lower",
+              "middle": "true"
+            }
+          }
+        }
+      ],
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
+    }
+  ]
+}

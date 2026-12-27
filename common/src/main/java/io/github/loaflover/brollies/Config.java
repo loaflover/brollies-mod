@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Properties;
 
-/** Twelve on/off switches in config/brollies.properties. Read once at start-up. */
+/** Fourteen on/off switches in config/brollies.properties. Read once at start-up. */
 public final class Config {
     public static boolean villagers = true;
     public static boolean lightning = true;
@@ -22,6 +22,8 @@ public final class Config {
     public static boolean christmas = true;
     public static boolean pets = true;
     public static boolean shops = true;
+    public static boolean villagersRelax = true;
+    public static boolean copperAgeing = true;
 
     private Config() {}
 
@@ -49,8 +51,10 @@ public final class Config {
         christmas = flag(read, "christmas");
         pets = flag(read, "pets");
         shops = flag(read, "village_shops");
+        villagersRelax = flag(read, "villagers_relax");
+        copperAgeing = flag(read, "copper_ageing");
         if (read.keySet().containsAll(List.of("villagers", "lightning", "durability", "slow_falling", "campfire_lift", "monsters", "chimes", "drips", "any_armor", "christmas",
-                "pets", "village_shops"))) return;
+                "pets", "village_shops", "villagers_relax", "copper_ageing"))) return;
         try {
             Files.createDirectories(configDir);
             Files.writeString(file, """
@@ -92,7 +96,13 @@ public final class Config {
 
                     # Some new villages have the shop of a Brellasmith. Set on the server.
                     village_shops=%s
-                    """.formatted(villagers, lightning, durability, slowFalling, campfireLift, monsters, chimes, drips, anyArmor, christmas, pets, shops));
+
+                    # Villagers sit in deck chairs around midday, and go under parasols and awnings in the rain. Set on the server.
+                    villagers_relax=%s
+
+                    # Copper umbrellas, lightning parasols and weather vanes slowly turn green. Set on the server.
+                    copper_ageing=%s
+                    """.formatted(villagers, lightning, durability, slowFalling, campfireLift, monsters, chimes, drips, anyArmor, christmas, pets, shops, villagersRelax, copperAgeing));
         } catch (IOException e) {
             Brollies.LOG.warn("Could not write {}", file, e);
         }

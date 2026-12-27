@@ -1,0 +1,51 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "brollies:weather_vane",
+          "modifier": [
+            {
+              "type": "minecraft:copy_state",
+              "block": "brollies:weather_vane",
+              "properties": [
+                "weathering"
+              ],
+              "condition": {
+                "type": "minecraft:inverted",
+                "term": {
+                  "type": "minecraft:match_block",
+                  "blocks": "brollies:weather_vane",
+                  "state": {
+                    "weathering": "unaffected"
+                  }
+                }
+              }
+            },
+            {
+              "type": "minecraft:copy_state",
+              "block": "brollies:weather_vane",
+              "properties": [
+                "waxed"
+              ],
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "brollies:weather_vane",
+                "state": {
+                  "waxed": "true"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
+    }
+  ]
+}

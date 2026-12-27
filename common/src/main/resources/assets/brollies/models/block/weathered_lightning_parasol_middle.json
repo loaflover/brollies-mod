@@ -1,0 +1,65 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "brollies:block/weathered_lightning_parasol_cloth",
+    "pole": "brollies:block/weathered_lightning_parasol_pole",
+    "base": "brollies:block/weathered_lightning_parasol_cloth",
+    "cloth": "brollies:block/weathered_lightning_parasol_cloth",
+    "corner": "brollies:block/weathered_lightning_parasol_corner",
+    "fringe": "brollies:block/weathered_lightning_parasol_fringe"
+  },
+  "elements": [
+    {
+      "from": [
+        7.0,
+        0.0,
+        7.0
+      ],
+      "to": [
+        9.0,
+        16.0,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            16.0
+          ],
+          "texture": "#pole"
+        },
+        "south": {
+          "uv": [
+            2.0,
+            0.0,
+            4.0,
+            16.0
+          ],
+          "texture": "#pole"
+        },
+        "west": {
+          "uv": [
+            1.0,
+            0.0,
+            3.0,
+            16.0
+          ],
+          "texture": "#pole"
+        },
+        "east": {
+          "uv": [
+            1.0,
+            0.0,
+            3.0,
+            16.0
+          ],
+          "texture": "#pole"
+        }
+      }
+    }
+  ]
+}

@@ -140,7 +140,10 @@ public final class Shelter {
             }
             return;
         }
-        if (rainReaches(entity) && !isUnderParasol(entity)) wear(entity, hand, RAIN_WEAR);
+        if (entity.getRandom().nextInt(RAIN_WEAR) == 0 && rainReaches(entity) && !isUnderParasol(entity)) {
+            Patina.rainOn(entity, entity.getItemInHand(hand));
+            wear(entity, hand, 1);
+        }
         if (Config.slowFalling || Config.campfireLift) glide(entity);
     }
 

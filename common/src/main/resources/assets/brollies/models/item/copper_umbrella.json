@@ -6,15 +6,75 @@
   "overrides": [
     {
       "predicate": {
+        "brollies:weathering": 0.1
+      },
+      "model": "brollies:item/exposed_copper_umbrella"
+    },
+    {
+      "predicate": {
+        "brollies:weathering": 0.2
+      },
+      "model": "brollies:item/weathered_copper_umbrella"
+    },
+    {
+      "predicate": {
+        "brollies:weathering": 0.3
+      },
+      "model": "brollies:item/oxidized_copper_umbrella"
+    },
+    {
+      "predicate": {
         "brollies:pose": 0.5
       },
       "model": "brollies:item/copper_umbrella_open"
     },
     {
       "predicate": {
+        "brollies:pose": 0.5,
+        "brollies:weathering": 0.1
+      },
+      "model": "brollies:item/exposed_copper_umbrella_open"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.5,
+        "brollies:weathering": 0.2
+      },
+      "model": "brollies:item/weathered_copper_umbrella_open"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.5,
+        "brollies:weathering": 0.3
+      },
+      "model": "brollies:item/oxidized_copper_umbrella_open"
+    },
+    {
+      "predicate": {
         "brollies:pose": 1.0
       },
       "model": "brollies:item/copper_umbrella_closed"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 1.0,
+        "brollies:weathering": 0.1
+      },
+      "model": "brollies:item/exposed_copper_umbrella_closed"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 1.0,
+        "brollies:weathering": 0.2
+      },
+      "model": "brollies:item/weathered_copper_umbrella_closed"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 1.0,
+        "brollies:weathering": 0.3
+      },
+      "model": "brollies:item/oxidized_copper_umbrella_closed"
     }
   ]
 }
