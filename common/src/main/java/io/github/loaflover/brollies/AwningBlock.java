@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -21,11 +22,14 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -44,7 +48,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Awnings side by side on the same wall open and close as one. Past the end of a row, one becomes a corner
  * that leads to the next wall of the building.
  */
-public class AwningBlock extends UsableBlock implements Canopy {
+public class AwningBlock extends UsableBlock implements Canopy, EntityBlock {
     /** Away from the wall. */
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
@@ -245,8 +249,11 @@ public class AwningBlock extends UsableBlock implements Canopy {
         if (held.is(asItem()) || held.is(Content.chimesItem) || held.getItem() instanceof LineItem || held.getItem() instanceof UmbrellaItemBase) return InteractionResult.PASS;
         if (!level.isClientSide) {
             boolean open = !state.getValue(OPEN);
-            changeRow(level, row(level, pos, state), s -> s.setValue(OPEN, open));
+            List<BlockPos> row = row(level, pos, state);
+            List<BlockState> before = row.stream().map(level::getBlockState).toList();
+            changeRow(level, row, s -> s.setValue(OPEN, open));
             flap(level, pos, open);
+            if (!open) SnowLoad.slideOff(level, row, before);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -260,8 +267,40 @@ public class AwningBlock extends UsableBlock implements Canopy {
         List<BlockPos> row = row(level, pos, now);
         boolean on = row.stream().anyMatch(level::hasNeighborSignal);
         if (on == now.getValue(POWERED)) return;
+        List<BlockState> before = row.stream().map(level::getBlockState).toList();
         changeRow(level, row, s -> s.setValue(POWERED, on).setValue(OPEN, on));
         if (now.getValue(OPEN) != on) flap(level, pos, on);
+        if (!on) SnowLoad.slideOff(level, row, before);
+    }
+
+    /** Keeps the snow that lies on it. */
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new StandBlockEntity(pos, state);
+    }
+
+    @Override
+    public void handlePrecipitation(BlockState state, Level level, BlockPos pos, Biome.Precipitation kind) {
+        SnowLoad.precipitation(state, level, pos, kind);
+    }
+
+    @Override
+    public boolean isRandomlyTicking(BlockState state) {
+        return SnowLoad.isOpen(state);
+    }
+
+    @Override
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        SnowLoad.randomTick(state, level, pos);
+    }
+
+    /** The awnings that go on where this one ends. */
+    static List<BlockPos> beside(Level level, BlockPos pos, BlockState state) {
+        List<BlockPos> out = new ArrayList<>();
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (joins(state, side, level.getBlockState(pos.relative(side)))) out.add(pos.relative(side));
+        }
+        return out;
     }
 
     @Override

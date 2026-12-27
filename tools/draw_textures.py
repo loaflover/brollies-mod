@@ -664,6 +664,65 @@ def rain_drum():
     art("block/rain_drum_side", ["L" * 16, "M" * 16, "L" * 16, "M" * 16, "M" * 16, "M" * 16, "D" * 16, "O" * 16] + ["O" * 16] * 8, steel)
 
 
+# ---------------------------------------------------------------- snow on parasols and awnings
+def snow_cover():
+    """256x256. client/SnowCover.java says what is where: the parts are laid out like those of creatures, a top with its four sides below it."""
+    img = Image.new("RGBA", (256, 256), CLEAR)
+    rnd = random.Random(12)
+    tones = dict(h="ffffff", l="f6fafc", m="e9f1f6", d="d3e1eb", s="bfd2e0")
+    cos = math.cos(math.radians(22.5))
+
+    def tone(side=False):
+        roll = rnd.random()
+        return "d" if side and roll < 0.5 else "m" if side or roll < 0.16 else "h" if roll < 0.55 else "l"
+    for y in range(56):
+        for x in range(200):
+            img.putpixel((x, y), rgb(tones[tone(y > 49)]))
+
+    def sheet(u, v, width, length, thick, depth, inside):
+        """The top, with the low edge at its first row, and then the sides: one end, the high edge, the other end, the low edge."""
+        edge, ragged = [0] * width, {0: (3, 4), 1: (0, 2), 2: (0, 0)}[depth]
+        step = rnd.randint(*ragged)
+        for x in range(width):  # goes in and out in steps of a few pixels
+            if x % 3 == 0:
+                step = rnd.randint(*ragged)
+            edge[x] = step
+        holes = set()
+        if depth == 0:
+            for _ in range(width * length // 26):
+                x0, y0 = rnd.randrange(width), rnd.randrange(length)
+                holes |= {(x0 + dx, y0 + dy) for dx in range(rnd.choice((1, 2, 3))) for dy in range(rnd.choice((1, 2)))}
+        rows = math.ceil(thick)
+        for x in range(width):
+            for y in range(length):
+                if not inside(x, y) or y < edge[x] or (x, y) in holes:
+                    continue
+                img.putpixel((u + length + x, v + y), rgb(tones["d" if y == edge[x] else tone()]))
+            for y in range(rows):
+                if inside(x, 0) and edge[x] == 0 and depth:
+                    img.putpixel((u + 2 * length + width + width - 1 - x, v + length + y), rgb(tones["m" if y == rows - 1 else tone()]))
+        if depth:
+            for z in range(length):
+                for y in range(rows):
+                    img.putpixel((u + z, v + length + y), rgb(tones[tone(True)]))
+                    img.putpixel((u + length + width + z, v + length + y), rgb(tones[tone(True)]))
+    for i, thick in enumerate((0.7, 1.8, 3.2)):
+        sheet(0, 56 + 37 * i, 16, 32, thick, i, lambda x, y: True)
+        more = thick * math.sin(math.radians(22.5)) + 0.4  # the higher the snow, the further out two slopes meet
+        sheet(100, 56 + 37 * i, 31, 32, thick, i, lambda x, y: x < (32 - y) * cos + more)
+        sheet(0, 168 + 29 * i, 50, 26, thick, i, lambda x, y: abs(x - 24.5) < (26 - y) * cos + more)
+    # Where two slopes meet there is no side to see.
+    for i in range(3):
+        for u0, v0, w, d in ((100, 56 + 37 * i, 31, 32), (0, 168 + 29 * i, 50, 26)):
+            for z in range(d):
+                for y in range(4):
+                    if u0 == 0:
+                        img.putpixel((u0 + z, min(255, v0 + d + y)), CLEAR)
+                    if v0 + d + y < 256:
+                        img.putpixel((u0 + d + w + z, v0 + d + y), CLEAR)
+    save("entity/snow_cover", img)
+
+
 # ---------------------------------------------------------------- string lights and clothesline
 def lines():
     wire = dict(k="24302a", K="3a4a40")
@@ -894,6 +953,7 @@ if __name__ == "__main__":
     mushroom_parasols()
     awning_and_chimes()
     rain_drum()
+    snow_cover()
     brellasmith()
     lines()
     blocks()

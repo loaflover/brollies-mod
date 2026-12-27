@@ -57,6 +57,21 @@ def bounce(rnd):
     return body + puff
 
 
+def snow_slide(rnd):
+    """A load of snow that slips off cloth and lands: a short hiss, and then a soft, dull "fwump" with no ring to it."""
+    t = seconds(0.95)
+    n = len(t)
+    slip = soft_noise(rnd, n, 14) * np.interp(t, [0, 0.05, 0.22, 0.34, 1], [0, 0.10, 0.17, 0, 0])
+    land = 0.27 + rnd.uniform(-0.02, 0.02)
+    after = np.clip(t - land, 0, None)
+    hit = np.minimum(1, after / 0.012) * (t > land)
+    pitch = 62 + 45 * np.exp(-after / 0.05)
+    body = np.sin(2 * np.pi * np.cumsum(pitch * (t > land)) / RATE) * np.exp(-after / 0.085) * hit * 0.9
+    puff = soft_noise(rnd, n, 90) * np.exp(-after / 0.12) * hit * 0.55
+    crumbs = soft_noise(rnd, n, 22) * np.exp(-after / 0.22) * hit * 0.09 * (0.6 + 0.4 * np.repeat(rnd.uniform(0, 1, n // 900 + 1), 900)[:n])
+    return slip + body + puff + crumbs
+
+
 def save(name, wave):
     fade = int(RATE * 0.03)
     wave = wave.copy()
@@ -69,7 +84,7 @@ def save(name, wave):
 
 
 SOUNDS = {"block.wind_chimes.ring": ("wind_chimes", chime, 3), "block.rain_drum.note": ("rain_drum", drum, 3),
-          "block.mushroom_parasol.bounce": ("mushroom_bounce", bounce, 2)}
+          "block.mushroom_parasol.bounce": ("mushroom_bounce", bounce, 2), "block.canopy.snow": ("snow_slide", snow_slide, 3)}
 
 if __name__ == "__main__":
     events = {}

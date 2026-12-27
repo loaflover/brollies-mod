@@ -21,6 +21,7 @@ public class StandBlockEntity extends StandBlockEntityBase {
         if (tag.contains(OLD_KEY)) umbrellas.add(ItemStack.of(tag.getCompound(OLD_KEY)));
         umbrellas.removeIf(ItemStack::isEmpty);
         lamps = checkedLamps(tag.getString(LAMPS_KEY));
+        snow = Math.min(tag.getInt(SNOW_KEY), SnowLoad.MOST);
     }
 
     @Override
@@ -31,6 +32,7 @@ public class StandBlockEntity extends StandBlockEntityBase {
         for (ItemStack umbrella : umbrellas) list.add(umbrella.save(new CompoundTag()));
         tag.put(LIST_KEY, list);
         if (!lamps.isEmpty()) tag.putString(LAMPS_KEY, lamps);
+        if (snow > 0) tag.putInt(SNOW_KEY, snow);
     }
 
     /** Forge asks this to know when it is out of view. A hanging umbrella is bigger than its block. */

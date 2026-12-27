@@ -176,6 +176,8 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
     write(base, f"minecraft/tags/block{s}/mineable/axe.json", tag(*(f"{MOD}:{b}" for b in (*PARASOLS, "awning", "wind_chimes", "rain_sensor"))))
     write(base, f"minecraft/tags/block{s}/mineable/pickaxe.json", tag(f"{MOD}:umbrella_stand", f"{MOD}:rain_drum"))
     write(base, "minecraft/tags/point_of_interest_type/acquirable_job_site.json", tag(f"{MOD}:brellasmith"))
+    # The game would lay its snow in the block above, half inside the cloth. SnowLoad.java takes care of it instead.
+    write(base, f"minecraft/tags/block{s}/{'cannot_support_snow_layer' if newer else 'snow_layer_cannot_survive_on'}.json", tag(*(f"{MOD}:{b}" for b in (*PARASOLS, "awning"))))
     if newer:
         # Dyeing is a recipe like others now, and what the wandering trader sells is data too.
         write(base, f"{MOD}/recipe/umbrella_dyed.json", {"type": "minecraft:crafting_dye", "group": "dyed_umbrella", "target": f"{MOD}:umbrella",

@@ -21,5 +21,13 @@
       "brollies:mushroom_bounce1",
       "brollies:mushroom_bounce2"
     ]
+  },
+  "block.canopy.snow": {
+    "subtitle": "subtitles.brollies.block.canopy.snow",
+    "sounds": [
+      "brollies:snow_slide1",
+      "brollies:snow_slide2",
+      "brollies:snow_slide3"
+    ]
   }
 }

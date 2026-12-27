@@ -9,6 +9,7 @@ import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -26,6 +27,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
@@ -158,7 +160,7 @@ public abstract class ParasolBlockBase extends Block implements Canopy, EntityBl
         return state.getValue(HALF) == DoubleBlockHalf.LOWER && !state.getValue(MIDDLE);
     }
 
-    protected static boolean isTop(BlockState state) {
+    public static boolean isTop(BlockState state) {
         return state.getValue(HALF) == DoubleBlockHalf.UPPER;
     }
 
@@ -275,7 +277,6 @@ public abstract class ParasolBlockBase extends Block implements Canopy, EntityBl
         Lamp brightest = Lamp.NONE;
         for (Direction side : Direction.Plane.HORIZONTAL) if (stored.lamp(side).brightness > brightest.brightness) brightest = stored.lamp(side);
         level.setBlock(top, level.getBlockState(top).setValue(LAMP, brightest), Block.UPDATE_ALL);
-        if (brightest == Lamp.NONE) level.removeBlockEntity(top);
     }
 
     /** How far from the middle of the pole the lanterns hang, in pixels. On a closed mushroom that is further out, past the folded cap. */
@@ -283,10 +284,25 @@ public abstract class ParasolBlockBase extends Block implements Canopy, EntityBl
         return takesDye() || state.getValue(OPEN) ? 6 : 11;
     }
 
-    /** Which lanterns hang here is kept beside the block, because all the ways to combine them would be far too many kinds of block. */
+    /** Which lanterns hang here, and how much snow lies on top, is kept beside the block: all the ways to combine them would be far too many kinds of block. */
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return hasLamp(state) ? new StandBlockEntity(pos, state) : null;
+        return isTop(state) ? new StandBlockEntity(pos, state) : null;
+    }
+
+    @Override
+    public void handlePrecipitation(BlockState state, Level level, BlockPos pos, Biome.Precipitation kind) {
+        SnowLoad.precipitation(state, level, pos, kind);
+    }
+
+    @Override
+    public boolean isRandomlyTicking(BlockState state) {
+        return SnowLoad.isOpen(state);
+    }
+
+    @Override
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        SnowLoad.randomTick(state, level, pos);
     }
 
     public static boolean hasLamp(BlockState state) {
@@ -311,9 +327,11 @@ public abstract class ParasolBlockBase extends Block implements Canopy, EntityBl
         BlockPos top = end(level, pos, true);
         if (base == null || top == null) return InteractionResult.PASS;
         if (!level.isClientSide) {
-            boolean open = !level.getBlockState(base).getValue(OPEN);
+            BlockState old = level.getBlockState(top);
+            boolean open = !old.getValue(OPEN);
             changeAll(level, base, top, s -> s.setValue(OPEN, open));
             flap(level, top, open);
+            if (!open) SnowLoad.slideOff(level, List.of(top), List.of(old));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -331,11 +349,12 @@ public abstract class ParasolBlockBase extends Block implements Canopy, EntityBl
         if (base == null || top == null) return;
         boolean powered = false;
         for (BlockPos p = base; p.getY() <= top.getY(); p = p.above()) powered |= level.hasNeighborSignal(p);
-        BlockState old = level.getBlockState(base);
+        BlockState old = level.getBlockState(top);
         if (powered == old.getValue(POWERED)) return;
         boolean on = powered;
         changeAll(level, base, top, s -> s.setValue(POWERED, on).setValue(OPEN, on));
         if (old.getValue(OPEN) != on) flap(level, top, on);
+        if (!on) SnowLoad.slideOff(level, List.of(top), List.of(old));
     }
 
     /** Raises the canopy by one block for one stick. */
@@ -355,7 +374,7 @@ public abstract class ParasolBlockBase extends Block implements Canopy, EntityBl
             BlockState canopy = level.getBlockState(top);
             level.setBlock(above, canopy, Block.UPDATE_ALL);
             if (level.getBlockEntity(above) instanceof StandBlockEntityBase higher && level.getBlockEntity(top) instanceof StandBlockEntityBase lower) {
-                higher.copyLamps(lower);
+                higher.copyTop(lower);
             }
             level.removeBlockEntity(top);
             level.setBlock(top, canopy.setValue(HALF, DoubleBlockHalf.LOWER).setValue(MIDDLE, true).setValue(LAMP, Lamp.NONE), Block.UPDATE_ALL);

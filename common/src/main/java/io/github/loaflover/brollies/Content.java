@@ -49,6 +49,7 @@ public final class Content {
     public static SoundEvent chimeSound;
     public static SoundEvent drumSound;
     public static SoundEvent bounceSound;
+    public static SoundEvent snowSound;
 
     private Content() {}
 
@@ -75,6 +76,7 @@ public final class Content {
         chimeSound = sound(out, "block.wind_chimes.ring");
         drumSound = sound(out, "block.rain_drum.note");
         bounceSound = sound(out, "block.mushroom_parasol.bounce");
+        snowSound = sound(out, "block.canopy.snow");
     }
 
     private static SoundEvent sound(BiConsumer<ResourceLocation, SoundEvent> out, String name) {
@@ -124,7 +126,7 @@ public final class Content {
 
     /** Every block that keeps something, and so shares the block entity of the stand. */
     private static Block[] stores() {
-        List<Block> out = new ArrayList<>(List.of(stand, hanging, clothesline, parasolBanner, parasol));
+        List<Block> out = new ArrayList<>(List.of(stand, hanging, clothesline, parasolBanner, parasol, awning));
         out.addAll(MUSHROOM_PARASOLS.values());
         return out.toArray(Block[]::new);
     }

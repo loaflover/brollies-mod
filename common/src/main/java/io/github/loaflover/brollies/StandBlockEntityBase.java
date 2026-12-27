@@ -20,11 +20,15 @@ public abstract class StandBlockEntityBase extends BlockEntity {
     /** Version 1.0.0 stored a single umbrella under this name. */
     protected static final String OLD_KEY = "Umbrella";
     protected static final String LAMPS_KEY = "Lanterns";
+    protected static final String SNOW_KEY = "Snow";
 
     protected final List<ItemStack> umbrellas = new ArrayList<>();
 
     /** On a parasol: one letter for the lantern at each side of the pole, south first and then clockwise. Empty before version 1.7.0. */
     protected String lamps = "";
+
+    /** On a parasol or awning: how much snow lies on it, see SnowLoad. */
+    protected int snow;
 
     protected StandBlockEntityBase(BlockPos pos, BlockState state) {
         super(Content.standEntity, pos, state);
@@ -72,9 +76,19 @@ public abstract class StandBlockEntityBase extends BlockEntity {
         changed();
     }
 
-    /** A parasol that is made taller takes its lanterns along. */
-    void copyLamps(StandBlockEntityBase other) {
+    /** A parasol that is made taller takes its lanterns and its snow along. */
+    void copyTop(StandBlockEntityBase other) {
         lamps = other.lamps;
+        snow = other.snow;
+        changed();
+    }
+
+    public int snow() {
+        return snow;
+    }
+
+    public void setSnow(int now) {
+        snow = now;
         changed();
     }
 

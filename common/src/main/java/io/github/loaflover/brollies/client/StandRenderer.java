@@ -2,6 +2,7 @@ package io.github.loaflover.brollies.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import io.github.loaflover.brollies.Canopy;
 import io.github.loaflover.brollies.Content;
 import io.github.loaflover.brollies.HangingUmbrellaBlock;
 import io.github.loaflover.brollies.Lamp;
@@ -30,7 +31,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
-/** Draws the stored umbrellas: closed and leaning slightly inside the stand, open and swaying when hung up. Also armour, banners, and the lanterns on parasols. */
+/** Draws the stored umbrellas: closed and leaning slightly inside the stand, open and swaying when hung up. Also armour, banners, and what is on parasols and awnings: lanterns and snow. */
 public class StandRenderer implements BlockEntityRenderer<StandBlockEntity> {
     /** Once in 100 ticks. That and twice that fit a day exactly and nothing jumps at midnight. */
     private static final float SWAY_SPEED = Mth.TWO_PI / 100;
@@ -73,8 +74,9 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity> {
             banner(stand, partialTick, pose, buffers, light, overlay);
             return;
         }
-        if (stand.getBlockState().getBlock() instanceof ParasolBlockBase parasol) {
-            lamps(stand, parasol, pose, buffers, light, overlay);
+        if (stand.getBlockState().getBlock() instanceof Canopy) {
+            if (stand.snow() > 0) SnowCover.draw(stand.getBlockState(), stand.snow(), pose, part -> part.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(SnowCover.TEXTURE)), light, overlay));
+            if (stand.getBlockState().getBlock() instanceof ParasolBlockBase parasol) lamps(stand, parasol, pose, buffers, light, overlay);
             return;
         }
         int count = stand.umbrellas().size();
@@ -171,6 +173,12 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity> {
         items.render(umbrella, ItemDisplayContext.NONE, false, pose, buffers, light, overlay,
                 UmbrellaModels.posed(items.getItemModelShaper().getItemModel(umbrella), umbrella, UmbrellaModels.OPEN));
         pose.popPose();
+    }
+
+    /** Snow should not vanish from an awning that is still in plain view. */
+    @Override
+    public int getViewDistance() {
+        return 128;
     }
 
     /** NeoForge asks this to know when it is out of view. A hanging umbrella is bigger than its block. */

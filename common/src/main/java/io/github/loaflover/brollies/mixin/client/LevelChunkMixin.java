@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Wind chimes and lanterns on parasols were plain blocks up to version 1.6.0, so in an older world nothing is stored for them
+ * Wind chimes and lanterns on parasols were plain blocks up to version 1.6.0, and awnings up to 1.7.0. In an older world nothing is stored for them
  * and the server has nothing to tell. Here the player's own game adds what it needs to draw them.
  */
 @Mixin(LevelChunk.class)
@@ -33,6 +33,6 @@ abstract class LevelChunkMixin {
     }
 
     private static boolean brollies$isDrawn(BlockState state) {
-        return state.is(Content.chimes) || state.getBlock() instanceof ParasolBlockBase && ParasolBlockBase.hasLamp(state);
+        return state.is(Content.chimes) || state.is(Content.awning) || state.getBlock() instanceof ParasolBlockBase && ParasolBlockBase.isTop(state);
     }
 }
