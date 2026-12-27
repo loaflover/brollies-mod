@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Properties;
 
-/** Ten on/off switches in config/brollies.properties. Read once at start-up. */
+/** Twelve on/off switches in config/brollies.properties. Read once at start-up. */
 public final class Config {
     public static boolean villagers = true;
     public static boolean lightning = true;
@@ -20,6 +20,8 @@ public final class Config {
     public static boolean drips = true;
     public static boolean anyArmor = false;
     public static boolean christmas = true;
+    public static boolean pets = true;
+    public static boolean shops = true;
 
     private Config() {}
 
@@ -45,7 +47,10 @@ public final class Config {
         drips = flag(read, "drips");
         anyArmor = flag(read, "any_armor", false);
         christmas = flag(read, "christmas");
-        if (read.keySet().containsAll(List.of("villagers", "lightning", "durability", "slow_falling", "campfire_lift", "monsters", "chimes", "drips", "any_armor", "christmas"))) return;
+        pets = flag(read, "pets");
+        shops = flag(read, "village_shops");
+        if (read.keySet().containsAll(List.of("villagers", "lightning", "durability", "slow_falling", "campfire_lift", "monsters", "chimes", "drips", "any_armor", "christmas",
+                "pets", "village_shops"))) return;
         try {
             Files.createDirectories(configDir);
             Files.writeString(file, """
@@ -81,7 +86,13 @@ public final class Config {
 
                     # In December the wind now and then plays a Christmas tune on wind chimes. Each player sets this in their own game.
                     christmas=%s
-                    """.formatted(villagers, lightning, durability, slowFalling, campfireLift, monsters, chimes, drips, anyArmor, christmas));
+
+                    # Cats and wolves look for a dry place when it rains, also under their owner's umbrella. Set on the server.
+                    pets=%s
+
+                    # Some new villages have the shop of a Brellasmith. Set on the server.
+                    village_shops=%s
+                    """.formatted(villagers, lightning, durability, slowFalling, campfireLift, monsters, chimes, drips, anyArmor, christmas, pets, shops));
         } catch (IOException e) {
             Brollies.LOG.warn("Could not write {}", file, e);
         }

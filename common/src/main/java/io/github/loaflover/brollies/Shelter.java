@@ -6,6 +6,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -62,7 +63,8 @@ public final class Shelter {
     }
 
     public static boolean isSheltered(Entity entity) {
-        return entity instanceof LivingEntity living && (handWithAny(living) != null || RainOutfit.keepsDry(living)) || isUnderParasol(entity);
+        return entity instanceof LivingEntity living && (handWithAny(living) != null || RainOutfit.keepsDry(living)) || isUnderParasol(entity)
+                || entity instanceof TamableAnimal pet && covers(pet.level(), pet.blockPosition()); // there is room for a pet under it too
     }
 
     public static boolean isUnderParasol(Entity entity) {
