@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.schedule.Activity;
@@ -66,7 +68,8 @@ public class Relax extends Behavior<Villager> {
     private boolean noon;
 
     public Relax() {
-        super(ImmutableMap.of(), Integer.MAX_VALUE - 1);
+        // From 26.1 on a villager only remembers what one of its behaviours asks for, and no other asks for this.
+        super(ImmutableMap.of(MemoryModuleType.LAST_WORKED_AT_POI, MemoryStatus.REGISTERED), Integer.MAX_VALUE - 1);
     }
 
     private static boolean free(Villager villager) {
@@ -77,12 +80,18 @@ public class Relax extends Behavior<Villager> {
                 && !brain.hasMemoryValue(MemoryModuleType.BREED_TARGET);
     }
 
+    /** From 26.1 on, the game stops when asked for something that this villager has no use for. */
+    private static <T> Optional<T> memory(Villager villager, MemoryModuleType<T> type) {
+        var brain = villager.getBrain();
+        return brain.hasMemoryValue(type) ? brain.getMemory(type) : Optional.empty();
+    }
+
     private static boolean hasWork(Villager villager, long now) {
         var brain = villager.getBrain();
         if (!brain.isActive(Activity.WORK)) return false;
-        long worked = brain.getMemory(MemoryModuleType.LAST_WORKED_AT_POI).orElse(-1L);
+        long worked = memory(villager, MemoryModuleType.LAST_WORKED_AT_POI).orElse(-1L);
         return worked < 0 || now - worked > WORKED
-                || brain.getMemory(MemoryModuleType.JOB_SITE).map(site -> site.pos().closerToCenterThan(villager.position(), 1.73)).orElse(false);
+                || memory(villager, MemoryModuleType.JOB_SITE).map(site -> site.pos().closerToCenterThan(villager.position(), 1.73)).orElse(false);
     }
 
     @Override
@@ -177,13 +186,18 @@ public class Relax extends Behavior<Villager> {
                         BlockPos pos = corner.offset(i & 15, i >> 8, i >> 4 & 15);
                         if (Math.abs(pos.getY() - middle.getY()) > UP || pos.distSqr(middle) > CHAIRS * CHAIRS
                                 || !level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()) continue;
-                        if (mustBeDry && SeekShelterGoal.isWet(level, pos)) continue;
+                        if (mustBeDry && isWetChair(level, pos)) continue;
                         out.add(pos);
                     }
                 }
             }
         }
         return out;
+    }
+
+    /** No rain falls in the block of the chair itself, so this asks above it. A parasol may start right there. */
+    private static boolean isWetChair(Level level, BlockPos chair) {
+        return level.isRainingAt(chair.above()) && !Shelter.covers(level, chair);
     }
 
     @Override
@@ -196,7 +210,7 @@ public class Relax extends Behavior<Villager> {
 
     private void go(Villager villager) {
         var brain = villager.getBrain();
-        if (brain.getMemory(MemoryModuleType.WALK_TARGET).map(to -> to.getTarget().currentBlockPosition().equals(mind.goal)).orElse(false)) return;
+        if (memory(villager, MemoryModuleType.WALK_TARGET).map(to -> to.getTarget().currentBlockPosition().equals(mind.goal)).orElse(false)) return;
         brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new BlockPosTracker(mind.goal), SPEED, 0));
     }
 
@@ -212,7 +226,7 @@ public class Relax extends Behavior<Villager> {
             // Pushed or carried off, or a player has asked for the seat.
             if (there && !villager.blockPosition().equals(mind.place)) return false;
         }
-        return noon || !SeekShelterGoal.isWet(level, mind.place);
+        return noon || !(mind.chair ? isWetChair(level, mind.place) : SeekShelterGoal.isWet(level, mind.place));
     }
 
     @Override
