@@ -250,7 +250,7 @@ def patterns():
     dot, small = ["##", "##", "##"], ["##"]  # a pixel is wider than it is high on the cloth, so this one is round
     open_cloth = {
         "stripes": {(x, y) for x, y in every if y in (4, 5, 9, 10, 14, 15)},
-        "dots": stamp(dot, [(7, 4), (2, 12), (7, 12), (12, 12)]),
+        "dots": stamp(dot, [(7, 6), (2, 12), (7, 12), (12, 12)]),
         "rim": {(x, y) for x, y in every if y >= 12},
         "creeper": stamp(CREEPER, [(4, 7)]),
         "flowers": stamp(FLOWER, [(6, 4), (2, 10), (10, 10)]) | stamp(small, [(7, 14)]),
