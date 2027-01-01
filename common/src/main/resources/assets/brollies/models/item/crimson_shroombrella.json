@@ -1,14 +1,17 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "brollies:item/crimson_shroombrella"
-  },
+  "parent": "brollies:item/crimson_shroombrella_icon",
   "overrides": [
     {
       "predicate": {
         "brollies:pose": 0.5
       },
       "model": "brollies:item/crimson_shroombrella_open"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.75
+      },
+      "model": "brollies:item/crimson_shroombrella_closed_icon"
     },
     {
       "predicate": {

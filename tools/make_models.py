@@ -114,15 +114,18 @@ def held(turns, scale, middle, at):
     return {"rotation": [R(math.degrees(a)) for a in (x, y, z)], "translation": [R(at[i] - off[i]) for i in range(3)], "scale": [scale] * 3}
 
 
+def in_slot(turns, scale, middle):
+    return {"gui": held(turns, scale, middle, (0, 0, 0)), "fixed": held([*turns, ("y", 180)], scale, middle, (0, 0, 0))}
+
+
 def closed_display(tip, grip, middle, hand, first, icon):
-    """How a closed one is held and shown. tip: 1 when the model stands the right way up, -1 when its tip points down."""
+    """How a closed one is held and shown. tip: 1 when the model stands the right way up, -1 when its tip points down. In a slot all of them point the same way, open or closed."""
     up = [] if tip > 0 else [("x", 180)]
     return {
         # Third person: y is forward and z is up.
         "thirdperson_righthand": held([*up, ("x", hand[0])], hand[1], grip, (0, -1.5, 0.5)),
         "firstperson_righthand": held([*up, ("y", 90), ("x", first[0]), ("z", first[1])], first[2], grip, first[3]),
-        "gui": held([*up, ("y", 90), ("z", -45)], icon, middle, (0, 0, 0)),
-        "fixed": held([*up, ("y", 90), ("z", -45), ("y", 180)], icon, middle, (0, 0, 0)),
+        **in_slot([*up, ("y", 90), ("z", -45)], icon, middle),
         "ground": held([], 0.5, middle, (0, 5, 0)),
     }
 
@@ -163,7 +166,7 @@ def umbrella_templates():
     # In first person the canopy sits high up, so it frames the view instead of blocking it.
     first = {"rotation": [4, 0, 6], "translation": [4, 13, -2.5], "scale": [0.7, 0.7, 0.7]}
     # No left hand entries: the game mirrors the right hand ones by itself.
-    display = {"thirdperson_righthand": hand, "firstperson_righthand": first}
+    display = {"thirdperson_righthand": hand, "firstperson_righthand": first, "ground": {"translation": [0, 4, 0], "scale": [0.35, 0.35, 0.35]}}
     write("models/item/template_umbrella_open", {
         "gui_light": "side", "textures": {"particle": "#cloth"}, "elements": parts, "display": display})
     write("models/item/template_umbrella_open_pattern", {
@@ -183,21 +186,39 @@ def umbrella_templates():
             shaft(7.25, 8.75, 25, 26.5, "#pole", 8, z0=4.5, z1=8.75, v=(6, 8)),
             shaft(7.25, 8.75, 23.5, 25, "#pole", 8, z0=4.5, z1=6, v=(9, 10)),
     ]
-    shut = closed_display(-1, (8, 20, 8), (8, 13.25, 7), (-40, 0.9), (-14, 12, 0.58, (1.5, 3.5, -4)), 0.74)
+    shut = closed_display(-1, (8, 20, 8), (8, 13.25, 7), (-40, 0.9), (-14, 12, 0.58, (1.5, 3.5, -4)), 0.6364)
     write("models/item/template_umbrella_closed", {"gui_light": "front", "textures": {"particle": "#cloth"}, "elements": closed, "display": shut})
     write("models/item/template_umbrella_closed_pattern", {
         "gui_light": "front", "textures": {"particle": "#cloth"}, "elements": closed + patterned(closed), "display": shut})
 
+    # In a slot: the closed one, which has opened. Grip and pole stay where they are, and the cloth is the open one seen from the side.
+    # The cloth is upright here, because the game has no light for slopes of 45 degrees that stays the same. Light and shadow are in its picture.
+    size, peak, across, panels = 0.78, 17, 2.2, []
+    bend, hem = (peak - size * n for n in (top - in_y, top - in_y + out_len * math.sin(math.radians(45))))
+    for half, y0, y1, u, v in ((in_r, bend, peak, (u(-in_r), u(in_r)), (0, split)), (rim, hem, bend, (0, 16), (split, 16))):
+        for x in (8 - across, 8 + across):
+            uv = tuple(R(n) for n in (u[0], v[0], u[1], v[1]))
+            panels.append(box((x, R(y0), R(8 - half * size)), (x, R(y1), R(8 + half * size)), {s: ("#cloth", uv) for s in ("west", "east")}, 0))
+    icon = [shaft(7.5, 8.5, 0, 19.2, "#pole", 0), *panels, shaft(7.25, 8.75, -4, 0, "#pole", 8, v=(0, 4)),
+            shaft(7.25, 8.75, -5.5, -4, "#pole", 8, z0=4.5, z1=8.75, v=(6, 8)), shaft(7.25, 8.75, -4, -2.5, "#pole", 8, z0=4.5, z1=6, v=(9, 10))]
+    motif = [box((x, 5.1, -1.2), (x, 16.6, 17.2), {"west": ("#pattern", (0, 0, 16, 10)), "east": ("#pattern", (0, 0, 16, 10))}, 2) for x in (5.7, 10.3)]
+    slot = in_slot([("y", 270), ("z", -45)], 0.6364, (8, 7.75, 7))
+    for kind, elements in (("", icon), ("_pattern", icon + patterned(icon)), ("_motif", icon + motif)):
+        write(f"models/item/template_umbrella_icon{kind}", {"gui_light": "front", "textures": {"particle": "#cloth"}, "elements": elements, "display": slot})
+
+    # Closed there is room for a small one only, where the cloth is widest.
+    small = [box((x, 13.6, 1.2), (x, 22.1, 14.8), {s: ("#pattern", (16, 10, 0, 0)) for s in ("west", "east")}, 2) for x in (5.9, 10.1)]
+    write("models/item/template_umbrella_closed_motif", {"gui_light": "front", "textures": {"particle": "#cloth"}, "elements": closed + small, "display": shut})
+
     for name in ("umbrella", "paper_umbrella", "copper_umbrella", "phantom_umbrella"):
+        picture = lambda stage: {"cloth": f"brollies:item/{stage}{name}_icon_cloth", "pole": f"brollies:item/{stage}{name}_pole"}
         textures = {"cloth": f"brollies:item/{name}_open_cloth", "pole": f"brollies:item/{name}_pole"}
         for pose in ("open", "closed"):
             write(f"models/item/{name}_{pose}", {"parent": f"brollies:item/template_umbrella_{pose}", "textures": textures})
-        layers = {"layer0": "brollies:item/umbrella_canopy", "layer1": "brollies:item/umbrella_handle"} \
-            if name == "umbrella" else {"layer0": f"brollies:item/{name}"}
         # The game takes the last one that fits, so the more exact ones come later.
         overrides = []
         stages = STAGES[1:] if name == "copper_umbrella" else ()
-        for value, pose in ((0, ""), (0.5, "_open"), (1.0, "_closed")):
+        for value, pose in ((0, ""), (0.5, "_open"), (0.75, "_closed"), (1.0, "_closed")):  # 0.75: closed in a slot
             if pose:
                 overrides.append({"predicate": {"brollies:pose": value}, "model": f"brollies:item/{name}{pose}"})
             for i, stage in enumerate(stages):
@@ -205,29 +226,28 @@ def umbrella_templates():
                 overrides.append({"predicate": {**({"brollies:pose": value} if pose else {}), "brollies:weathering": (i + 1) / 10}, "model": f"brollies:item/{model}"})
                 write(f"models/item/{model}", {"parent": f"brollies:item/template_umbrella{pose}", "textures": {
                     "cloth": f"brollies:item/{stage}{name}_open_cloth", "pole": f"brollies:item/{stage}{name}_pole"}} if pose else {
-                    "parent": "minecraft:item/generated", "textures": {"layer0": f"brollies:item/{stage}{name}"}})
+                    "parent": "brollies:item/template_umbrella_icon", "textures": picture(stage)})
             for i, pattern in enumerate(PATTERNS if name == "umbrella" else ()):
-                model = f"{name}{pose}_{pattern}"
+                small = value == 0.75 and i >= 3
+                model = f"{name}{pose}{'_icon' if small else ''}_{pattern}"
                 overrides.append({"predicate": {**({"brollies:pose": value} if pose else {}), "brollies:pattern": (i + 1) / 10}, "model": f"brollies:item/{model}"})
-                write(f"models/item/{model}", {"parent": f"brollies:item/template_umbrella{pose}_pattern", "textures": {
-                    **textures, "pattern": f"brollies:item/pattern_{pattern}"}} if pose else {
-                    "parent": "minecraft:item/generated", "textures": {**layers, "layer2": f"brollies:item/pattern_{pattern}_icon"}})
-        write(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": layers, "overrides": overrides})
+                write(f"models/item/{model}", {"parent": f"brollies:item/template_umbrella{pose}_{'motif' if small else 'pattern'}", "textures": {
+                    **textures, "pattern": f"brollies:item/pattern_{pattern}{'_icon' if small else ''}"}} if pose else {
+                    "parent": "brollies:item/template_umbrella_icon_" + ("pattern" if i < 3 else "motif"),
+                    "textures": {**picture(""), "pattern": f"brollies:item/pattern_{pattern}" + ("" if i < 3 else "_icon")}})
+        write(f"models/item/{name}", {"parent": "brollies:item/template_umbrella_icon", "textures": picture(""), "overrides": overrides})
 
 
 # ---------------------------------------------------------------- shroombrellas
-# One 64x64 picture per colour, so 4 pixels are 1 step of uv and 1 pixel is 1/16 block, like on a normal block.
-# Top left: the cap from above. Top right: the gills from below. Below them: cap sides, stem, and the folded cap.
 def px(*n, size=64):
     return tuple(v * 16 / size for v in n)
 
 
-# How the picture is laid out: its size, the middle of the cap, the middle of the gills, and the row of y = 0 on the sides.
-HELD = (64, 16, 48, 58)
+# How the picture of a giant one is laid out: its size, the middle of the cap, the middle of the gills, and the row of y = 0 on the sides.
 PARASOL = (128, 24, 88, 88)
 
 
-def cap_box(x0, y0, z0, x1, y1, z1, skip=(), down="gills", sheet=HELD):
+def cap_box(x0, y0, z0, x1, y1, z1, skip=(), down="gills", sheet=PARASOL):
     """A piece of the cap. Coordinates are from the middle of the stem; every pixel lands where it belongs on the cap."""
     size, mid, gills, bottom = sheet
     at = lambda *n: px(*n, size=size)
@@ -238,14 +258,14 @@ def cap_box(x0, y0, z0, x1, y1, z1, skip=(), down="gills", sheet=HELD):
     return box((8 + x0, y0, 8 + z0), (8 + x1, y1, 8 + z1), {s: ("#shroom", uv) for s, uv in faces.items() if s not in skip})
 
 
-def cap_layer(radius, corner, y0, y1, sheet=HELD):
+def cap_layer(radius, corner, y0, y1, sheet=PARASOL):
     """A square slab with its corners cut off, so the cap looks round."""
     c = radius - corner
     return [cap_box(-c, y0, -radius, c, y1, radius, sheet=sheet), cap_box(c, y0, -c, radius, y1, c, ("west",), sheet=sheet),
             cap_box(-radius, y0, -c, -c, y1, c, ("east",), sheet=sheet)]
 
 
-def cap_lip(radius, corner, y0, y1, sheet=HELD):
+def cap_lip(radius, corner, y0, y1, sheet=PARASOL):
     """The rim that hangs down around the gills."""
     c, i = radius - corner, radius - 2
     out = []
@@ -262,62 +282,245 @@ def cap_lip(radius, corner, y0, y1, sheet=HELD):
     return out
 
 
-def stem(half, y0, y1, row=None):
-    row = 47 - y1 if row is None else row
-    side = px(43 - half, row, 43 + half, row + y1 - y0)
-    end = px(43 - half, 56, 43 + half, 56 + 2 * half)
-    return box((8 - half, y0, 8 - half), (8 + half, y1, 8 + half),
-               {**{s: ("#shroom", side) for s in ("north", "south", "east", "west")}, "up": ("#shroom", end), "down": ("#shroom", end)})
+# The caps of the ones to hold are put together from cubes of one pixel, and their skin is the game's own giant mushroom, in the same place as on a block.
+class Cap:
+    def __init__(self):
+        self.cells, self.look = set(), {}
+
+    def slab(self, radius, corner, y0, y1, hole=0):
+        """A square with its corners cut off, so that it looks round. hole: how far the inside is empty."""
+        for x in range(-radius, radius):
+            for z in range(-radius, radius):
+                far = [max(-v, v + 1) for v in (x, z)]
+                if min(far) > radius - corner and max(far) > radius - corner and (corner > 1 or min(far) == radius):
+                    continue
+                if hole and max(far) <= hole - 2 or hole and max(far) <= hole and min(far) <= radius - corner - 2:
+                    continue
+                self.cells.update((x, y, z) for y in range(y0, y1))
+        return self
+
+    def spot(self, side, across, up, wide, high):
+        """Another skin on one side. Seen from above, up is the distance to the south."""
+        for i in range(across, across + wide):
+            for j in range(up, up + high):
+                if wide * high >= 12 and i in (across, across + wide - 1) and j in (up, up + high - 1):
+                    continue  # the big ones are round
+                self.look[side, i, j] = (i - across, j - up)
+        return self
+
+    def faces(self, under=None, rim=None):
+        """One flat piece for everything of the same skin that can be seen."""
+        ways = {"up": (0, 1, 0), "down": (0, -1, 0), "north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0)}
+        low = min(y for _, y, _ in self.cells)
+        out = []
+        for side, (dx, dy, dz) in ways.items():
+            flat = {}
+            for x, y, z in self.cells:
+                if (x + dx, y + dy, z + dz) in self.cells:
+                    continue
+                depth, i, j = {"up": (y + 1, x, z), "down": (y, x, z), "north": (z, x, y), "south": (z + 1, x, y), "west": (x, z, y), "east": (x + 1, z, y)}[side]
+                skin = "#cap"
+                if side == "down" and under is not None and y >= under:
+                    skin = "#gills"
+                elif (side, i, j) in self.look:
+                    skin = "#spots"
+                elif rim is not None and side not in ("up", "down") and y < low + rim:
+                    skin = "#rim"
+                # A picture ends after 16 pixels, except the one of the gills.
+                flat.setdefault((depth, skin, *((0, 0) if skin == "#gills" else ((i + 8) // 16, (j + 8) // 16 if side in ("up", "down") else j // 16))), set()).add((i, j))
+            for (depth, skin, *_), left in sorted(flat.items()):
+                while left:
+                    i0, j0 = min(left, key=lambda c: (c[1], c[0]))
+                    i1 = i0
+                    while (i1 + 1, j0) in left:
+                        i1 += 1
+                    j1 = j0
+                    while all((i, j1 + 1) in left for i in range(i0, i1 + 1)):
+                        j1 += 1
+                    left -= {(i, j) for i in range(i0, i1 + 1) for j in range(j0, j1 + 1)}
+                    out.append(self.piece(side, depth, skin, i0, j0, i1 + 1, j1 + 1))
+        return out
+
+    def icon(self, rim=None):
+        """What is seen of it in a slot, with light from the top left and a dark edge at the lower right. Each step has that of its own."""
+        low = min(y for _, y, _ in self.cells)
+        wide = {}
+        for _, y, z in self.cells:
+            wide[y] = max(wide.get(y, 0), z + 1)
+        out = []
+        for side, step in (("west", -1), ("east", 1)):
+            for depth in sorted({x for x, _, _ in self.cells}):
+                left = {(z, y) for x, y, z in self.cells if x == depth and (x + step, y, z) not in self.cells}
+                skin = lambda z, y: ("#spots" if (side, z, y) in self.look else "#rim" if rim is not None and y < low + rim else "#cap",
+                                     3 + (((z + 0.5) / wide[y] > -0.35) + ((z + 0.5) / wide[y] > 0.35) + (z == wide[y] - 1)), (z + 8) // 16, y // 16)
+                while left:
+                    z0, y0 = min(left, key=lambda c: (c[1], c[0]))
+                    z1, y1 = z0 + 1, y0 + 1
+                    while (z1, y0) in left and skin(z1, y0) == skin(z0, y0):
+                        z1 += 1
+                    while all((z, y1) in left and skin(z, y1) == skin(z0, y0) for z in range(z0, z1)):
+                        y1 += 1
+                    left -= {(z, y) for z in range(z0, z1) for y in range(y0, y1)}
+                    part = self.piece(side, depth + (step > 0), skin(z0, y0)[0], z0, y0, z1, y1)
+                    part["faces"][side]["tintindex"] = skin(z0, y0)[1]
+                    out.append(part)
+        return out
+
+    def piece(self, side, depth, skin, i0, j0, i1, j1):
+        if side in ("up", "down"):
+            a, b = (8 + i0, depth, 8 + j0), (8 + i1, depth, 8 + j1)
+            u, v = (i0 + 8, i1 + 8), (j0 + 8, j1 + 8) if side == "up" else (8 - j1, 8 - j0)
+        else:
+            a, b = ((8 + i0, j0, 8 + depth), (8 + i1, j1, 8 + depth)) if side in ("north", "south") else ((8 + depth, j0, 8 + i0), (8 + depth, j1, 8 + i1))
+            u, v = (i0 + 8, i1 + 8) if side in ("south", "west") else (8 - i1, 8 - i0), (-j1, -j0)
+        if skin == "#gills":
+            uv = ((i0 + 16) / 2, (16 - j1) / 2, (i1 + 16) / 2, (16 - j0) / 2)
+        elif skin == "#spots":
+            # The lightest corner of the picture.
+            at = self.look[side, i0, j0]
+            uv = (self.light[0] + at[0], self.light[1] + at[1], self.light[0] + at[0] + i1 - i0, self.light[1] + at[1] + j1 - j0)
+        else:
+            left, top = u[0] // 16 * 16, v[0] // 16 * 16
+            uv = (u[0] - left, v[0] - top, u[1] - left, v[1] - top)
+        return box(a, b, {side: (skin, uv)})
+
+
+def stem(wide, y0, y1):
+    """The stem is a piece of the log or mushroom it would be as a block."""
+    u, v = (16 - wide) // 2, 16 - y1 % 16 if y1 % 16 else 0
+    side = (u, max(0, v - max(0, v + y1 - y0 - 16)), u + wide, min(16, v + y1 - y0))
+    return box((8 - wide / 2, y0, 8 - wide / 2), (8 + wide / 2, y1, 8 + wide / 2),
+               {**{s: ("#stem", side) for s in ("north", "south", "east", "west")}, "up": ("#stem", (u, u, u + wide, u + wide)), "down": ("#stem", (u, u, u + wide, u + wide))})
+
+
+def lit(parts, width):
+    """Pieces of a stem for the icon: every pixel of the width gets its own light."""
+    out = []
+    for part in parts:
+        (x0, y0, z0), (x1, y1, z1) = part["from"], part["to"]
+        n = round(z1 - z0)
+        for i in range(n):
+            faces = {}
+            for side in ("west", "east"):
+                u0, v0, u1, v1 = part["faces"][side]["uv"]
+                step = (u1 - u0) / n
+                k = i if side == "west" else n - 1 - i
+                faces[side] = {"uv": [R(u0 + k * step), v0, R(u0 + (k + 1) * step), v1], "texture": part["faces"][side]["texture"], "tintindex": (3, 5) [i] if n == 2 else 3 + min(2, i * 3 // n)}
+            out.append({"from": [x0, y0, R(z0 + i)], "to": [x1, y1, R(z0 + i + 1)], "faces": faces})
+    return out
+
+
+SHADES = (255, 224, 184, 148)  # from tint 3 on, the same in UmbrellaModels.java
+SKINS = {
+    "red": {"cap": "red_mushroom_block", "spots": "mushroom_stem", "stem": "mushroom_stem"},
+    "brown": {"cap": "brown_mushroom_block", "spots": "brown_mushroom_block", "stem": "mushroom_stem", "rim": "mushroom_block_inside"},
+    "crimson": {"cap": "nether_wart_block", "spots": "shroomlight", "stem": "stripped_crimson_stem"},
+    "warped": {"cap": "warped_wart_block", "spots": "shroomlight", "stem": "stripped_warped_stem"},
+}
+
+
+def open_cap(colour):
+    """Red is a tall dome and brown is wide and flat, like the giant mushrooms. Crimson droops, and warped is a pointed hat."""
+    cap = Cap()
+    cap.light = (6, 0) if colour == "red" else (9, 4)
+    layers, lip, spots = {
+        "red": (((13, 4, 15, 18), (11, 4, 18, 21), (8, 3, 21, 24), (4, 1, 24, 25)), (13, 4, 13, 15),
+                {"up": ((-2, -2, 4, 4), (-7, -1, 2, 3), (5, 2, 2, 3), (-1, 5, 3, 2), (1, -7, 3, 2), (-9, 5, 3, 2), (7, -8, 2, 3), (-12, -3, 1, 3), (11, 3, 2, 3), (-5, 9, 3, 2), (4, 11, 3, 1), (-6, -10, 3, 2)),
+                 "south": ((-8, 14, 3, 3), (1, 16, 3, 2), (-3, 19, 3, 2), (6, 13, 2, 2), (4, 21, 2, 2), (9, 16, 3, 2)),
+                 "north": ((4, 14, 3, 3), (-5, 16, 3, 2), (1, 19, 3, 2), (-9, 14, 2, 2), (-6, 21, 2, 2)),
+                 "east": ((-7, 15, 3, 3), (2, 14, 3, 2), (-2, 19, 3, 2), (6, 16, 2, 2), (3, 22, 2, 2)),
+                 "west": ((3, 15, 3, 3), (-4, 13, 3, 2), (-1, 18, 3, 3), (-9, 16, 2, 2), (-6, 21, 2, 2))}),
+        "brown": (((15, 4, 17, 19), (11, 4, 19, 21), (5, 2, 21, 22)), (15, 4, 15, 17), {}),
+        "crimson": (((14, 4, 15, 18), (12, 4, 18, 20), (8, 3, 20, 22)), (14, 4, 11, 15),
+                    {"up": ((-2, -2, 3, 3), (4, 3, 2, 2), (-7, 3, 2, 2), (3, -7, 2, 2), (-10, -6, 2, 2), (9, 0, 2, 2), (-2, 9, 2, 2)),
+                     "south": ((-8, 13, 2, 2), (1, 15, 3, 3), (7, 12, 2, 2), (-4, 18, 2, 2)), "north": ((5, 13, 2, 2), (-4, 15, 3, 3), (-9, 12, 2, 2), (2, 18, 2, 2)),
+                     "east": ((-7, 12, 2, 2), (3, 15, 3, 3), (8, 12, 2, 2), (-3, 18, 2, 2)), "west": ((4, 12, 2, 2), (-5, 15, 3, 3), (-10, 13, 2, 2), (1, 20, 2, 2))}),
+        "warped": (((14, 4, 16, 18), (10, 4, 18, 20), (7, 2, 20, 22), (4, 1, 22, 24), (2, 1, 24, 26)), (14, 4, 14, 16),
+                   {"up": ((5, 2, 2, 2), (-6, 4, 2, 2), (-3, -7, 2, 2), (8, -7, 2, 2), (-12, -2, 2, 2), (2, 11, 2, 2)),
+                    "south": ((-8, 15, 2, 2), (2, 16, 2, 2), (-3, 20, 2, 2), (8, 15, 2, 2)), "north": ((6, 15, 2, 2), (-4, 16, 2, 2), (1, 20, 2, 2), (-10, 15, 2, 2)),
+                    "east": ((-7, 16, 2, 2), (3, 15, 2, 2), (-2, 21, 2, 2), (9, 15, 2, 2)), "west": ((5, 16, 2, 2), (-5, 15, 2, 2), (0, 21, 2, 2), (-11, 15, 2, 2))}),
+    }[colour]
+    for layer in layers:
+        cap.slab(*layer)
+    cap.slab(*lip, hole=lip[0] - 2)
+    for side, each in spots.items():
+        for spot in each:
+            cap.spot(side, *spot)
+    rim = 1 if colour == "brown" else None
+    return cap.faces(under=lip[3], rim=rim), cap.icon(rim)
+
+
+def closed_cap(colour, pleated=False):
+    """A young mushroom that has not opened yet: a slim bell over the upper half of the stem, and a line of the gills below it."""
+    cap = Cap()
+    cap.light = (6, 0) if colour == "red" else (9, 4)
+    bell = {
+        "red": ((3, 0, 9, 12), (3, 1, 12, 17), (2, 0, 17, 21), (2, 1, 21, 22), (1, 0, 22, 23)),
+        "brown": ((3, 0, 9, 11), (3, 1, 11, 18), (2, 0, 18, 21), (2, 1, 21, 22)),
+        "crimson": ((3, 0, 8, 15), (3, 1, 15, 18), (2, 0, 18, 21), (1, 0, 21, 22)),
+        "warped": ((3, 0, 9, 11), (3, 1, 11, 15), (2, 0, 15, 18), (2, 1, 18, 20), (1, 0, 20, 25)),
+    }[colour]
+    for layer in bell:
+        cap.slab(*layer)
+    if pleated:
+        fold = lambda a, b, r: max(-a, a + 1) == r and max(-b, b + 1) == r - 1
+        cap.cells = {(x, y, z) for x, y, z in cap.cells if y >= 21 or not any(fold(a, b, 3 if y < 17 else 2) for a, b in ((x, z), (z, x)))}
+        cap.cells -= {(x, 9, z) for x in range(-3, 3) for z in range(-3, 3) if max(-x, x + 1) != max(-z, z + 1)}
+    spots = {
+"red": (((-2, 10, 2, 2), (0, 13, 2, 3), (0, 18, 2, 2)), ((0, 10, 2, 2), (-3, 13, 2, 2), (0, 18, 2, 2))),
+        "brown": ((), ()),
+        "crimson": (((-3, 9, 2, 2), (0, 13, 2, 2), (-2, 18, 2, 2)), ((1, 10, 2, 2), (-2, 14, 2, 2), (0, 18, 2, 2))),
+        "warped": (((0, 10, 2, 2), (-2, 15, 2, 2)), ((-3, 11, 2, 2), (0, 16, 2, 2))),
+    }[colour]
+    for side, each in zip(("east", "south", "west", "north"), spots * 2):
+        for across, up, wide, high in each:
+            cap.spot(side, across if side in ("south", "west") else -across - wide, up, wide, high)
+    low = bell[0][2]
+    gills = box((6, low - 1, 6), (10, low, 10), {**{s: ("#gills", (6, 1, 8, 1.5)) for s in ("north", "south", "east", "west")}, "down": ("#gills", (7, 7, 9, 9))})
+    rim, below = 1 if colour == "brown" else None, [stem(3, 0, 4), stem(2, 4, low), gills]
+    return below + cap.faces(rim=rim), lit(below, 3) + cap.icon(rim)
+
+
+SLOT = 0.717  # how big they are in a slot, which makes them as long as the other umbrellas there
 
 
 def shroombrellas():
-    # Same grip and reach as the other umbrellas. Red is a tall dome, brown is wide and flat, like the giant mushrooms.
+    # Same grip and reach as the other umbrellas.
     hand = {"rotation": [18, 0, 8], "translation": [0, 6.5, 0.5], "scale": [1, 1, 1]}
     # Held further out than the cloth ones, because the thick stem would fill the view.
     first = {"red": {"rotation": [4, 0, 6], "translation": [6.5, 12, -8], "scale": [0.55, 0.55, 0.55]},
              "brown": {"rotation": [4, 0, 4], "translation": [7, 13, -9], "scale": [0.65, 0.65, 0.65]}}
     first["crimson"] = first["warped"] = first["red"]
-    shapes = {
-        "red": cap_lip(13, 4, 13, 15) + cap_layer(13, 4, 15, 18) + cap_layer(11, 4, 18, 21) + cap_layer(8, 3, 21, 24)
-               + cap_layer(4, 1, 24, 25) + [stem(1.75, -3, 15), stem(2.75, 9, 10)],
-        "brown": cap_lip(15, 4, 15, 17) + cap_layer(15, 4, 17, 19) + cap_layer(11, 4, 19, 21) + cap_layer(5, 2, 21, 22)
-                 + [stem(1.75, -3, 17), stem(2.75, 11, 12)],
-        # The Nether ones look like the giant ones: a drooping crimson dome, and a pointed warped hat.
-        "crimson": cap_lip(14, 4, 11, 15) + cap_layer(14, 4, 15, 18) + cap_layer(12, 4, 18, 20) + cap_layer(8, 3, 20, 22)
-                   + [stem(1.75, -3, 15), stem(2.75, 9, 10)],
-        "warped": cap_lip(14, 4, 14, 16) + cap_layer(14, 4, 16, 18) + cap_layer(10, 4, 18, 20) + cap_layer(7, 2, 20, 22)
-                  + cap_layer(4, 1, 22, 24) + cap_layer(2, 1, 24, 26) + [stem(1.75, -3, 16), stem(2.75, 10, 11)],
-    }
-
-    # Closed they are young mushrooms again, with the small cap still around the stem. So these stand the right way up.
-    def bud(half, y0, y1):
-        side = px(51 - half, 52 - (y1 - 14), 51 + half, 52 - (y0 - 14))
-        return box((8 - half, y0, 8 - half), (8 + half, y1, 8 + half),
-                   {**{s: ("#shroom", side) for s in ("north", "south", "east", "west")}, "up": ("#shroom", px(16 - half, 16 - half, 16 + half, 16 + half)),
-                    "down": ("#shroom", px(48 - half, 16 - half, 48 + half, 16 + half))})
-
-    buds = {
-        "red": [bud(2.6, 15, 16), bud(3, 16, 19.5), bud(2.4, 19.5, 21), bud(1.4, 21, 21.8)],
-        "brown": [bud(2.6, 16, 16.8), bud(3, 16.8, 19), bud(2.2, 19, 20)],
-        "crimson": [bud(3, 14, 19), bud(2.4, 19, 20.5), bud(1.5, 20.5, 21.2)],
-        "warped": [bud(3, 15.5, 17.5), bud(2.3, 17.5, 19.5), bud(1.6, 19.5, 21.5), bud(0.8, 21.5, 23.5)],
-    }
-    for colour, parts in shapes.items():
+    top = {"red": 15, "brown": 17, "crimson": 15, "warped": 16}
+    # In a slot the open one is the closed one with a cap that has opened: how big that is, and how high its top is.
+    opened = {"red": (0.74, 20.5), "brown": (0.66, 19), "crimson": (0.66, 20), "warped": (0.7, 21.5)}
+    for colour, skin in SKINS.items():
         name = f"{colour}_shroombrella"
-        closed = [stem(1, 0, buds[colour][0]["from"][1] + 0.5, 34), *buds[colour]]
-        height = closed[-1]["to"][1]
-        shut = closed_display(1, (8, 5, 8), (8, height / 2, 8), (35, 0.9), (-14, 12, 0.58, (1.5, 3.5, -4)), 0.85)
-        textures = {"particle": "#shroom", "shroom": f"brollies:item/{name}_model"}
-        if colour in ("crimson", "warped"):
-            # Newer versions can say so here. In the old ones ItemRendererMixin sees to it.
-            for pose, elements in (("open", parts + [stem(2.25, -6, -3)]), ("closed", closed)):
-                write(f"models/item/{name}_{pose}", {"gui_light": "side" if pose == "open" else "front", "textures": textures, "elements": [{**e, "light_emission": 12} for e in elements],
-                                                     "display": {"thirdperson_righthand": hand, "firstperson_righthand": first[colour]} if pose == "open" else shut}, NEW)
-        write(f"models/item/{name}_open", {"gui_light": "side", "textures": textures, "elements": parts + [stem(2.25, -6, -3)],
-                                           "display": {"thirdperson_righthand": hand, "firstperson_righthand": first[colour]}})
-        write(f"models/item/{name}_closed", {"gui_light": "front", "textures": textures, "elements": closed, "display": shut})
-        write(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"brollies:item/{name}"}, "overrides": [
+        textures = {"particle": "#cap", **{k: f"minecraft:block/{v}" for k, v in skin.items()},
+                    "gills": "brollies:block/" + ("shroombrella_gills" if colour in ("red", "brown") else "glowing_shroombrella_gills")}
+        (cap, seen), t = open_cap(colour), top[colour]
+        closed, folded = closed_cap(colour)
+        shut = closed_display(1, (8, 4, 8), (8, 11.75, 8), (35, 0.9), (-14, 12, 0.58, (1.5, 3.5, -4)), SLOT)
+        size, high = opened[colour]
+        peak = max(e["to"][1] for e in cap)
+        shrink = lambda p: [R(8 + (p[0] - 8) * size), R(high + (p[1] - peak) * size), R(8 + (p[2] - 8) * size)]
+        icon = lit([stem(3, 0, 4), stem(2, 4, 14)], 3) + [{**e, "from": shrink(e["from"]), "to": shrink(e["to"])} for e in seen]
+        slot = {k: shut[k] for k in ("gui", "fixed")}
+        models = {
+            "open": {"gui_light": "side", "textures": textures, "elements": cap + [stem(3, -3, t), stem(5, t - 6, t - 5), stem(4, -6, -3)],
+                     "display": {"thirdperson_righthand": hand, "firstperson_righthand": first[colour], "ground": {"translation": [0, 4, 0], "scale": [0.35, 0.35, 0.35]}}},
+            "closed": {"gui_light": "front", "textures": textures, "elements": closed, "display": shut},
+            "icon": {"gui_light": "front", "textures": textures, "elements": icon, "display": slot},
+            "closed_icon": {"gui_light": "front", "textures": textures, "elements": folded, "display": slot},
+        }
+        for pose, model in models.items():
+            write(f"models/item/{name}_{pose}", model)
+            if colour in ("crimson", "warped"):
+                # Newer versions can say so here. In the old ones ItemRendererMixin sees to it.
+                write(f"models/item/{name}_{pose}", {**model, "elements": [{**e, "light_emission": 12} for e in model["elements"]]}, NEW)
+        write(f"models/item/{name}", {"parent": f"brollies:item/{name}_icon", "overrides": [
             {"predicate": {"brollies:pose": 0.5}, "model": f"brollies:item/{name}_open"},
+            {"predicate": {"brollies:pose": 0.75}, "model": f"brollies:item/{name}_closed_icon"},
             {"predicate": {"brollies:pose": 1.0}, "model": f"brollies:item/{name}_closed"}]})
 
 
@@ -904,17 +1107,22 @@ def item_files():
         wool = name == "umbrella"
         copper = name == "copper_umbrella"
 
-        def look(pose):
+        def look(pose, slot=False):
             if copper:
                 return choose("brollies:weathering", [(s[:-1], model(f"{s}{name}{pose}")) for s in STAGES[1:]], model(name + pose))
             if not wool:
-                return model(name + pose)
+                shroom = "shroom" in name and pose in ("", "_closed_icon")
+                return model(name + pose, (white,) * 3 + tuple({"type": "minecraft:constant", "value": shade * 0x10101 - 0x1000000} for shade in SHADES) if shroom else ())
             kind = "brollies:glow_model"
-            return choose("brollies:pattern", [(p, model(f"{name}{pose}_{p}", umbrella, kind)) for p in PATTERNS], model(name + pose, umbrella[:1]))
-        # Held or worn it is open. Everywhere else it is an icon. A closed one looks closed everywhere, except on a head.
+            return choose("brollies:pattern", [(p, model(f"{name}{pose}{'_icon' if slot and i >= 3 else ''}_{p}", umbrella, kind)) for i, p in enumerate(PATTERNS)],
+                          model(name + pose, umbrella[:1]))
+        # Held, worn or lying around it is open. Everywhere else it is an icon. A closed one looks closed everywhere, except on a head.
         shown = choose("minecraft:display_context", [(["thirdperson_lefthand", "thirdperson_righthand", "firstperson_lefthand",
-                                                       "firstperson_righthand", "head"], look("_open"))], look(""))
-        item(name, choose("brollies:closed", [("closed", choose("minecraft:display_context", [("head", look("_open"))], look("_closed")))], shown))
+                                                       "firstperson_righthand", "head", "ground"], look("_open"))], look(""))
+        flat = ["gui", "fixed"]
+        slot = look("_closed_icon") if "shroom" in name else look("_closed", True)
+        item(name, choose("brollies:closed", [("closed", choose("minecraft:display_context", [("head", look("_open")), *([(flat, slot)] if slot != look("_closed") else [])],
+                                                                look("_closed")))], shown))
         for pose in ("_open", "_closed"):
             item(name + pose, look(pose))
     for name in ("patio_parasol", "awning", "beach_towel", "deck_chair", "sky_lantern"):

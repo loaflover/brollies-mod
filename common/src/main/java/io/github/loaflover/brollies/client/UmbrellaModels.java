@@ -33,6 +33,8 @@ public final class UmbrellaModels {
     public static final ResourceLocation COPPER = Brollies.id("weathering");
     public static final float OPEN = 0.5F;
     public static final float CLOSED = 1.0F;
+    /** Closed in a slot or an item frame, where some are drawn in another way. */
+    private static final float CLOSED_ICON = 0.75F;
 
     private static final int[] PATTERN_COLOURS = new int[DyeColor.values().length];
 
@@ -42,6 +44,9 @@ public final class UmbrellaModels {
 
     /** The tint index of everything that belongs to a pattern. */
     public static final int PATTERN_TINT = 2;
+    /** From this tint index on: the light and the shadow on the icon of a shroombrella, as in tools/make_models.py. */
+    private static final int FIRST_SHADE = 3;
+    private static final int[] SHADES = {0xFFFFFFFF, 0xFFE0E0E0, 0xFFB8B8B8, 0xFF949494};
 
     private static float pose;
 
@@ -49,7 +54,7 @@ public final class UmbrellaModels {
 
     /** The value of the "brollies:pose" item property. Closed ones look closed in menus too. */
     public static float pose(ItemStack stack) {
-        return pose == 0 && stack.getItem() instanceof UmbrellaItemBase && !UmbrellaItemBase.isOpen(stack) ? CLOSED : pose;
+        return pose == 0 && stack.getItem() instanceof UmbrellaItemBase && !UmbrellaItemBase.isOpen(stack) ? CLOSED_ICON : pose;
     }
 
     public static boolean glows(ItemStack stack) {
@@ -99,7 +104,7 @@ public final class UmbrellaModels {
         boolean hat = stack.is(RainOutfit.Piece.HAT.item());
         if (!(stack.getItem() instanceof UmbrellaItemBase) && !(hat && context == ItemDisplayContext.HEAD)) return model;
         return switch (context) {
-            case FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND, THIRD_PERSON_RIGHT_HAND, HEAD ->
+            case FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND, THIRD_PERSON_RIGHT_HAND, HEAD, GROUND ->
                     // Not the given model: that can be the icon of one pattern already, which knows no poses.
                     posed(Minecraft.getInstance().getItemRenderer().getItemModelShaper().getItemModel(stack), stack,
                             context == ItemDisplayContext.HEAD || UmbrellaItemBase.isOpen(stack) ? OPEN : CLOSED);
@@ -121,6 +126,7 @@ public final class UmbrellaModels {
             int colour = PATTERN_COLOURS[UmbrellaPattern.colourOf(stack).getId()];
             return UmbrellaPattern.glows(stack) ? paler(colour) : colour;
         }
+        if (index >= FIRST_SHADE && index < FIRST_SHADE + SHADES.length) return SHADES[index - FIRST_SHADE];
         return index == 0 ? 0xFF000000 | Compat.colour(stack) : -1;
     }
 }

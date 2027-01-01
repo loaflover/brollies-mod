@@ -1,8 +1,8 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "brollies:item/template_umbrella_icon",
   "textures": {
-    "layer0": "brollies:item/umbrella_canopy",
-    "layer1": "brollies:item/umbrella_handle"
+    "cloth": "brollies:item/umbrella_icon_cloth",
+    "pole": "brollies:item/umbrella_pole"
   },
   "overrides": [
     {
@@ -140,6 +140,82 @@
         "brollies:pattern": 1.0
       },
       "model": "brollies:item/umbrella_open_lightning"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.75
+      },
+      "model": "brollies:item/umbrella_closed"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.75,
+        "brollies:pattern": 0.1
+      },
+      "model": "brollies:item/umbrella_closed_stripes"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.75,
+        "brollies:pattern": 0.2
+      },
+      "model": "brollies:item/umbrella_closed_dots"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.75,
+        "brollies:pattern": 0.3
+      },
+      "model": "brollies:item/umbrella_closed_rim"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.75,
+        "brollies:pattern": 0.4
+      },
+      "model": "brollies:item/umbrella_closed_icon_creeper"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.75,
+        "brollies:pattern": 0.5
+      },
+      "model": "brollies:item/umbrella_closed_icon_flowers"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.75,
+        "brollies:pattern": 0.6
+      },
+      "model": "brollies:item/umbrella_closed_icon_stars"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.75,
+        "brollies:pattern": 0.7
+      },
+      "model": "brollies:item/umbrella_closed_icon_hearts"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.75,
+        "brollies:pattern": 0.8
+      },
+      "model": "brollies:item/umbrella_closed_icon_moon"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.75,
+        "brollies:pattern": 0.9
+      },
+      "model": "brollies:item/umbrella_closed_icon_fish"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.75,
+        "brollies:pattern": 1.0
+      },
+      "model": "brollies:item/umbrella_closed_icon_lightning"
     },
     {
       "predicate": {

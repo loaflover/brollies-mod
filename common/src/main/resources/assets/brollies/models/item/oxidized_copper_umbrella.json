@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "brollies:item/template_umbrella_icon",
   "textures": {
-    "layer0": "brollies:item/oxidized_copper_umbrella"
+    "cloth": "brollies:item/oxidized_copper_umbrella_icon_cloth",
+    "pole": "brollies:item/oxidized_copper_umbrella_pole"
   }
 }

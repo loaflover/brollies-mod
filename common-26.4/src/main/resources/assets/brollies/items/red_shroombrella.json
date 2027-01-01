@@ -15,6 +15,46 @@
                 "type": "minecraft:model",
                 "model": "brollies:item/red_shroombrella_open"
               }
+            },
+            {
+              "when": [
+                "gui",
+                "fixed"
+              ],
+              "model": {
+                "type": "minecraft:model",
+                "model": "brollies:item/red_shroombrella_closed_icon",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": 16777215
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": -2039584
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": -4671304
+                  },
+                  {
+                    "type": "minecraft:constant",
+                    "value": -7039852
+                  }
+                ]
+              }
             }
           ],
           "fallback": {
@@ -34,7 +74,8 @@
             "thirdperson_righthand",
             "firstperson_lefthand",
             "firstperson_righthand",
-            "head"
+            "head",
+            "ground"
           ],
           "model": {
             "type": "minecraft:model",
@@ -44,7 +85,37 @@
       ],
       "fallback": {
         "type": "minecraft:model",
-        "model": "brollies:item/red_shroombrella"
+        "model": "brollies:item/red_shroombrella",
+        "tints": [
+          {
+            "type": "minecraft:constant",
+            "value": 16777215
+          },
+          {
+            "type": "minecraft:constant",
+            "value": 16777215
+          },
+          {
+            "type": "minecraft:constant",
+            "value": 16777215
+          },
+          {
+            "type": "minecraft:constant",
+            "value": -1
+          },
+          {
+            "type": "minecraft:constant",
+            "value": -2039584
+          },
+          {
+            "type": "minecraft:constant",
+            "value": -4671304
+          },
+          {
+            "type": "minecraft:constant",
+            "value": -7039852
+          }
+        ]
       }
     }
   }

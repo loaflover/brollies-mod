@@ -33,17 +33,20 @@ BONE = dict(O="6f6a5c", D="a8a18d", M="d5cfba", L="f3efe0")
 POLE = dict(O="6b5138", D="a8875f", M="c9a87c", L="e3c79d")
 
 
-def art(name, rows, *palettes):
+def draw(rows, *palettes):
     colours = {".": CLEAR}
     for p in palettes:
         colours.update({k: rgb(v) for k, v in p.items()})
     img = Image.new("RGBA", (16, 16), CLEAR)
     for y, row in enumerate(rows):
-        assert len(row) == 16, (name, y, row, len(row))
+        assert len(row) == 16, (y, row, len(row))
         for x, c in enumerate(row):
             img.putpixel((x, y), colours[c])
-    save(name, img)
     return img
+
+
+def art(name, rows, *palettes):
+    save(name, draw(rows, *palettes))
 
 
 def save(name, img):
@@ -96,49 +99,6 @@ def over(base, top):
 
 
 def icons():
-    art("item/umbrella_canopy", DOME, CLOTH)
-    art("item/umbrella_handle", HANDLE, WOOD)
-
-    # Paper: a wide, shallow cone with a painted ring and a straight bamboo handle.
-    art("item/paper_umbrella", [
-        ".......LD.......",
-        ".......LD.......",
-        "......oooo......",
-        ".....ohlmdo.....",
-        "...oohrlmrdoo...",
-        "..ohhrllmmrddo..",
-        ".oaaraaabbrbbbo.",
-        "ohhhrlllmmmrdddo",
-        "ohhrllllmmmmrddo",
-        "oooooooooooooooo",
-        ".......LD.......",
-        ".......LD.......",
-        ".......OD.......",
-        ".......LD.......",
-        ".......LD.......",
-        ".......OO.......",
-    ], PAPER, BAMBOO)
-
-    # Copper: a tall spike to catch lightning. It is clean when it is new, the green comes with age.
-    copper = over(DOME, HANDLE)
-    copper[0] = "......LhLD......"
-    copper[1] = ".......LD......."
-    copper[5] = ".ohhlrlllmmrmmo."
-    copper[6] = ".ohhrllllmmmrdo."
-    copper[7] = "ohllrllllmmmrddo"
-    copper[8] = "ollorlloommroodo"
-    art("item/copper_umbrella", copper, NEW, METAL)
-
-    # Phantom: ragged wing edge, bone handle, and two green glints like a phantom's eyes.
-    phantom = over(DOME, HANDLE)
-    phantom[5] = ".ohhlrlllmmrddo."
-    phantom[6] = ".ohballllmabrdo."
-    phantom[7] = "ohhlrllllmmmrddo"
-    phantom[8] = "ohoorooooooroodo"
-    phantom[9] = "oo..oo.LD.oo..oo"
-    phantom[10] = "o....o.LD.o....o"
-    art("item/phantom_umbrella", phantom, PHANTOM, BONE)
-
     parasol = [
         ".......LD.......",
         "......oooo......",
@@ -263,119 +223,31 @@ def patterns():
         "fish": stamp(FISH, [(4, 6)]) | stamp(["#"], [(5, 5), (3, 12), (12, 13)]),
         "lightning": stamp(BOLT, [(6, 4)]) | stamp([".#", "##", "#."], [(2, 12), (12, 12)]),
     }
-    icon = {
-        "stripes": {(x, y) for x, y in every if y in (3, 4, 7)},
-        "dots": stamp(dot, [(7, 2), (4, 4), (10, 4), (7, 6), (1, 7), (13, 7)]),
-        "rim": {(x, y) for x, y in every if y >= 7},
-        "creeper": stamp(["##..##", "##..##", "..##..", ".####.", ".#..#."], [(5, 3)]),
-        "flowers": stamp(FLOWER, [(6, 2), (2, 5), (10, 5)]),
-        "stars": stamp(STAR, [(6, 2), (1, 5), (10, 5)]),
-        "hearts": stamp(["##.##", "#####", "#####", ".###.", "..#.."], [(5, 3)]),
-        "moon": stamp([".###", "##..", "##..", "##..", ".###"], [(6, 3)]) | stamp(["#"], [(11, 4), (3, 6), (12, 7)]),
-        "fish": stamp([".###..#", "##.####", "#######", ".###..#"], [(4, 4)]),
-        "lightning": stamp(["...##", "..##.", ".####", "..##.", ".##.."], [(5, 3)]),
+    cloth = Image.open(TEX / "item/umbrella_open_cloth.png").convert("RGBA")
+    for name, spots in open_cloth.items():
+        img = Image.new("RGBA", (16, 16), CLEAR)
+        for spot in spots:
+            if cloth.getpixel(spot)[3]:
+                img.putpixel(spot, cloth.getpixel(spot))
+        save(f"item/pattern_{name}", img)
+    # In a slot the cloth is too low for a picture with a shape. There one big one is put on it, and this is its place.
+    motif = {
+        "creeper": ["##..##", "##..##", "..##..", ".####.", ".#..#."],
+        "flowers": ["..##..", "#.##.#", "##..##", "##..##", "..##.."],
+        "stars": ["..#..", "#####", ".###.", ".#.#."],
+        "hearts": ["##.##", "#####", "#####", ".###.", "..#.."],
+        "moon": [".###", "##..", "#...", "##..", ".###"],
+        "fish": [".###..#", "##.####", "#######", ".###..#"],
+        "lightning": ["...##", "..##.", ".####", "..##.", ".##.."],
     }
-    outline = rgb(CLOTH["o"])
-    for shapes, base, ending in ((open_cloth, "item/umbrella_open_cloth", ""), (icon, "item/umbrella_canopy", "_icon")):
-        cloth = Image.open(TEX / f"{base}.png").convert("RGBA")
-        for name, spots in shapes.items():
-            img = Image.new("RGBA", (16, 16), CLEAR)
-            for spot in spots:
-                p = cloth.getpixel(spot)
-                if p[3] and (p != outline or not ending):
-                    img.putpixel(spot, p)
-            save(f"item/pattern_{name}{ending}", img)
+    for name, rows in motif.items():
+        img = Image.new("RGBA", (16, 16), CLEAR)
+        for x, y in stamp(rows, [(8 - (len(rows[0]) + 1) // 2, 0)]):
+            img.putpixel((x, y), rgb("f2f2f4" if y < 3 else "dcdce0"))
+        save(f"item/pattern_{name}_icon", img)
 
 
 # ---------------------------------------------------------------- shroombrellas
-def shroombrellas():
-    art("item/red_shroombrella", [
-        "................",
-        ".....oooooo.....",
-        "...oohhrrrroo...",
-        "..ohhwwrrrrrdo..",
-        ".ohhwwwwrrwwrdo.",
-        ".ohrwwwWrrwWrdo.",
-        "ohrrrwWrrrrrrrdo",
-        "owwrrrrrwwrrrrdo",
-        "owWrrrrwwwWrrwwo",
-        "oorrrrrrwWrrrWoo",
-        ".ooGgGgGgGgGgoo.",
-        "...ooosLsDooo...",
-        "......sLsD......",
-        "......sLsD......",
-        ".....sLLssD.....",
-        ".....oDDDDo.....",
-    ], RED_CAP, RED_STEM)
-    art("item/brown_shroombrella", [
-        "................",
-        "................",
-        "................",
-        ".....oooooo.....",
-        "..ooohhhhrrooo..",
-        ".ohhhwwrrrrrrdo.",
-        "ohhrrrrrrrwWrddo",
-        "ohrrrrwWrrrrrddo",
-        "oodrrrrrrrrdddoo",
-        ".ooGgGgGgGgGgoo.",
-        "...ooosLsDooo...",
-        "......sLsD......",
-        "......sLsD......",
-        "......sLsD......",
-        ".....sLLssD.....",
-        ".....oDDDDo.....",
-    ], BROWN_CAP, BROWN_STEM)
-    art("item/crimson_shroombrella", [
-        "................",
-        ".....oooooo.....",
-        "...oohhrrrroo...",
-        "..ohhrrrrwwrdo..",
-        ".ohrwwrrrwWrrdo.",
-        ".ohrwWrrrrrrrdo.",
-        "ohrrrrrwwrrrrrdo",
-        "orwwrrrwWrrwwrdo",
-        "orwWrrrrrrrwWddo",
-        "oddddddddddddddo",
-        "odGgGgGgGgGgGgdo",
-        "od.ooosLsDooo.do",
-        "oo....sLsD....oo",
-        "......sLsD......",
-        ".....sLLssD.....",
-        ".....oDDDDo.....",
-    ], CRIMSON_CAP, CRIMSON_STEM)
-    art("item/warped_shroombrella", [
-        ".......oo.......",
-        "......ohdo......",
-        ".....ohrrdo.....",
-        ".....ohwrdo.....",
-        "....ohrWrrdo....",
-        "...ohhrrrwrdo...",
-        "..ohrwwrrWrrdo..",
-        ".ohhrwWrrrrwwrdo",
-        "ohrrrrrrrrrwWrdo",
-        "oddddddddddddddo",
-        ".ooGgGgGgGgGgoo.",
-        "...ooosLsDooo...",
-        "......sLsD......",
-        "......sLsD......",
-        ".....sLLssD.....",
-        ".....oDDDDo.....",
-    ], WARPED_CAP, WARPED_STEM)
-    # left, top, width, height of each spot: on the cap from above, on its sides, and on the folded cap
-    red = ([(14, 14, 4, 4), (9, 10, 3, 3), (20, 9, 3, 3), (21, 19, 3, 3), (10, 21, 3, 3), (4, 14, 2, 4), (26, 13, 2, 4), (14, 4, 4, 2),
-            (15, 26, 4, 2), (15, 22, 2, 2), (5, 7, 2, 2), (25, 24, 2, 2)],
-           [(7, 40, 4, 3), (19, 41, 4, 3), (13, 37, 4, 3), (24, 37, 2, 3), (6, 37, 2, 2), (10, 34, 3, 3), (18, 34, 3, 2)],
-           [(49, 36, 2, 3), (52, 39, 2, 2), (48, 41, 2, 2)])
-    shroom_sheet("item/red_shroombrella_model", RED_CAP, RED_STEM, red, (33, 45))
-    shroom_sheet("item/brown_shroombrella_model", BROWN_CAP, BROWN_STEM, ([(8, 9, 4, 2), (19, 12, 3, 2), (12, 21, 5, 2), (23, 21, 3, 2), (4, 17, 3, 2)], [], []), (36, 43))
-    crimson = ([(13, 14, 4, 4), (8, 8, 3, 3), (21, 9, 3, 3), (22, 20, 3, 3), (9, 21, 3, 3), (3, 15, 2, 3), (27, 14, 2, 3), (14, 3, 3, 2), (17, 27, 3, 2)],
-               [(5, 42, 3, 3), (12, 40, 3, 3), (18, 43, 3, 3), (24, 40, 3, 3), (14, 36, 3, 2)], [(49, 36, 2, 2), (52, 40, 2, 2), (48, 43, 2, 2)])
-    warped = ([(10, 10, 3, 3), (20, 12, 3, 3), (12, 20, 3, 3), (22, 22, 2, 2), (5, 15, 2, 2), (16, 5, 2, 2), (26, 8, 2, 2), (7, 25, 2, 2)],
-              [(6, 41, 2, 2), (13, 42, 2, 2), (20, 41, 2, 2), (25, 42, 2, 2), (15, 37, 2, 2)], [(49, 37, 2, 2), (52, 41, 2, 2)])
-    shroom_sheet("item/crimson_shroombrella_model", CRIMSON_CAP, CRIMSON_STEM, crimson, (33, 47))
-    shroom_sheet("item/warped_shroombrella_model", WARPED_CAP, WARPED_STEM, warped, (31, 44))
-
-
 def mushroom_parasols():
     art("item/red_mushroom_parasol", [
         "....oooooooo....",
@@ -463,6 +335,33 @@ def mushroom_parasols():
     for colour, cap, flesh, spots, last in (("red", RED_CAP, RED_STEM, red, 79), ("brown", BROWN_CAP, BROWN_STEM, brown, 76),
                                              ("crimson", CRIMSON_CAP, CRIMSON_STEM, crimson, 81), ("warped", WARPED_CAP, WARPED_STEM, warped, 77)):
         shroom_sheet(f"block/{colour}_mushroom_parasol", cap, flesh, spots, (64, last), 128)
+
+
+def icon_cloths():
+    """The open cloth once more for the item in a slot, with the light in it: the upper part in the shade, and the lower part bright."""
+    for name in ("umbrella", "paper_umbrella", "phantom_umbrella", *(f"{s}copper_umbrella" for s in ("", "exposed_", "weathered_", "oxidized_"))):
+        img = Image.open(TEX / f"item/{name}_open_cloth.png").convert("RGBA")
+        for y in range(16):
+            for x in range(16):
+                *tone, a = img.getpixel((x, y))
+                img.putpixel((x, y), (*(min(255, round(v * (0.78 if y < 10 else 1.25))) for v in tone), a))
+        save(f"item/{name}_icon_cloth", img)
+
+
+def gills():
+    """What the giant mushrooms of the game do not have: gills. Seen from below, the stem in the middle, 32 pixels wide."""
+    for name, base, light, dark in (("shroombrella_gills", "c9ad74", "dbc18a", "ab8f5c"), ("glowing_shroombrella_gills", "fe9a48", "ffc07a", "d9650f")):
+        img = Image.new("RGBA", (32, 32), rgb(base))
+        for x in range(32):
+            for y in range(32):
+                a, b = sorted((max(15 - x, x - 16), max(15 - y, y - 16)))  # the same eight times around
+                if b < 2:
+                    img.putpixel((x, y), rgb(dark))
+                elif a == 0 or b - a == 0 or b > 4 and a * 2 in (b, b + 1):
+                    img.putpixel((x, y), rgb(light))
+                elif b > 8 and (a * 4 in (b, b + 1, b + 2, b + 3) or a * 4 in (b * 3, b * 3 + 1, b * 3 + 2, b * 3 + 3)):
+                    img.putpixel((x, y), rgb(dark))
+        save(f"block/{name}", img)
 
 
 def shroom_sheet(name, cap, flesh, spots, side_rows, size=64):
@@ -980,7 +879,6 @@ def aged_umbrellas():
         rows[6] = ".ohbrllllmmmrao."
         rows[7] = "ohalrllllmaarddo"
         rows[8] = "oaaorlloomaroodo"
-        art(f"item/{stage}copper_umbrella", rows, p, AGED_METAL[stage])
         name = f"item/{stage}copper_umbrella_open_cloth"
         img = canopy(name, p, seed=3)
         spotted(rnd, img, p, SPOTS[stage])
@@ -1429,7 +1327,7 @@ def blocks():
 
 def mod_icon():
     """128x128 picture for the mod list."""
-    canopy_img = Image.open(TEX / "item/umbrella_canopy.png").convert("RGBA")
+    canopy_img = draw(DOME, CLOTH)
     icon = Image.new("RGBA", (16, 16), rgb("8fb7cf"))
     for x, y in ((1, 1), (4, 11), (13, 10), (11, 13), (2, 13), (14, 1), (12, 0), (3, 1)):
         icon.putpixel((x, y), rgb("d9edf7"))
@@ -1440,7 +1338,7 @@ def mod_icon():
             r, g, b, a = canopy_img.getpixel((x, y))
             if a:
                 icon.putpixel((x, y), (r * 0xD8 // 255, g * 0x44 // 255, b * 0x3A // 255, 255))
-    icon.alpha_composite(Image.open(TEX / "item/umbrella_handle.png").convert("RGBA"))
+    icon.alpha_composite(draw(HANDLE, WOOD))
     icon.resize((128, 128), Image.NEAREST).save(ASSETS / "brollies_icon.png")
 
 
@@ -1456,7 +1354,7 @@ if __name__ == "__main__":
     pole("item/copper_umbrella_pole", METAL)
     pole("item/phantom_umbrella_pole", BONE)
     patterns()
-    shroombrellas()
+    gills()
     mushroom_parasols()
     awning_and_chimes()
     rain_drum()
@@ -1467,6 +1365,7 @@ if __name__ == "__main__":
     weather_vane()
     lightning_parasol()
     aged_umbrellas()
+    icon_cloths()
     beach()
     brellasmith()
     lines()

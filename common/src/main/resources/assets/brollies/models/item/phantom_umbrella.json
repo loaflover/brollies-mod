@@ -1,7 +1,8 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "brollies:item/template_umbrella_icon",
   "textures": {
-    "layer0": "brollies:item/phantom_umbrella"
+    "cloth": "brollies:item/phantom_umbrella_icon_cloth",
+    "pole": "brollies:item/phantom_umbrella_pole"
   },
   "overrides": [
     {
@@ -9,6 +10,12 @@
         "brollies:pose": 0.5
       },
       "model": "brollies:item/phantom_umbrella_open"
+    },
+    {
+      "predicate": {
+        "brollies:pose": 0.75
+      },
+      "model": "brollies:item/phantom_umbrella_closed"
     },
     {
       "predicate": {

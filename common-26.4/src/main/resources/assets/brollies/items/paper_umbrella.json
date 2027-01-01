@@ -34,7 +34,8 @@
             "thirdperson_righthand",
             "firstperson_lefthand",
             "firstperson_righthand",
-            "head"
+            "head",
+            "ground"
           ],
           "model": {
             "type": "minecraft:model",
