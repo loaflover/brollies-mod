@@ -2,104 +2,102 @@
 
 ## Summary (under 250 characters)
 
-Umbrellas that really keep the rain and sun off: hold them, hang them up or glide with one. Adds parasols, awnings, string lights, clotheslines, a rain outfit, beach chairs, sky lanterns, raincoats for pets, and a villager who sells it all.
+Umbrellas that keep the rain and sun off. Also parasols, awnings, string lights, clotheslines, a rain outfit, deck chairs, sky lanterns, raincoats for cats and dogs, and a villager who sells it all.
 
 ## Description
 
-**Brollies adds umbrellas that work.** Hold one in either hand and the game treats you as dry and shaded.
+Brollies adds umbrellas. Hold one in either hand and you are dry and in the shade, for everything in the game that cares about that. Right-click to close it, and again to open it.
 
-**Umbrellas**
+### Umbrellas
 
-- **Umbrella** (wool and sticks): takes the colour of the wool you use. Dye it later, or mix your own colour.
-- **Paper Umbrella** (paper and bamboo): cheap, but it wears out fast.
-- **Copper Umbrella**: attracts lightning to whoever holds it in a thunderstorm. You have been warned. It slowly turns green in the rain.
-- **Phantom Umbrella** (phantom membrane): slows your fall while you hold it. Jump over a campfire and the smoke lifts you up; put a hay bale under the fire to go twice as high.
-- **Shroombrella** (mushrooms, mycelium and a stick): a giant mushroom to stand under. The red one is a tall spotted dome, the brown one is wide and flat. The crimson and warped ones glow and do not burn.
+- Umbrella: wool and sticks. It gets the colour of the wool, and can be dyed like leather.
+- Paper umbrella: cheap, and it wears out fast.
+- Copper umbrella: in a thunderstorm it attracts lightning to whoever holds it. It slowly turns green in the rain.
+- Phantom umbrella: you fall slowly while you hold it. Jump over a campfire and the smoke carries you up, twice as high with a hay bale under the fire.
+- Shroombrellas: a giant mushroom to stand under, in red, brown, crimson and warped. The last two glow and do not burn. All four need mycelium, so you have to find a mushroom island first and bring Silk Touch.
 
-**Patterns**: craft the wool umbrella with a dye and string, a slimeball, leather, gunpowder, a flower or glowstone dust for stripes, dots, a rim, a creeper face, flowers or stars. Add a glow ink sac to make the pattern glow. Wandering traders sometimes sell rare ones: hearts, a moon, a fish or lightning.
+Craft the wool umbrella together with a dye and one more item to get a pattern: string for stripes, a slimeball for dots, leather for a rim, gunpowder for a creeper, a flower for flowers, glowstone dust for stars. A glow ink sac makes the pattern glow. Wandering traders sometimes sell hearts, a moon, a fish or lightning, which cannot be crafted.
 
-**Hang them up**: right-click a clothesline with any umbrella. Hang a whole row across a street and stay dry below.
+### For streets, shops and gardens
 
-**Blocks**
+- Patio parasol: covers 3x3 blocks, in 16 colours. Right-click to open or close it, or use redstone. A stick makes it taller, and lanterns and banners can be hung on it.
+- Awning: a striped roof for shop fronts and windows, in 16 colours. A row opens and closes as one piece, also around corners and along the inside of a courtyard. A lantern can hang under each one.
+- String lights: they span up to 16 blocks. Dye the bulbs, switch them by hand or with redstone, or make them twinkle or run. Christmas lights and colorful lights are ready mixed.
+- Clothesline: holds umbrellas, open and over a whole street if you like, and leather armor.
+- Umbrella stand: holds four umbrellas.
+- Mushroom parasols: as big as the patio parasol. You bounce on the red and brown ones, and the crimson and warped ones glow.
+- Beach towel and deck chair: lie down in the sun or sit under a parasol.
+- Sky lanterns in 16 colours: light one and let go. It floats up and fades after a minute, and never sets anything on fire.
 
-- **Patio Parasol**: shelters the 3x3 area beneath it. Comes in 16 colours. Right-click to open or close it, or use redstone. Use a stick to make it taller, up to four lanterns to light it up, and banners to decorate it.
-- **Awning**: a striped roof for shop fronts and windows, in 16 colours. Any width, and around corners: a row opens and closes as one, by hand or with redstone.
-- **String Lights**: hang them across a street or between parasols. Dye the bulbs any colour, and switch them by hand or with redstone.
-- **Clothesline**: for umbrellas, and to hang your leather armor out to dry. A setting allows all armor.
-- **Mushroom Parasol**, red or brown: a giant mushroom that shelters the same area. Land on top and you bounce.
-- **Nether Mushroom Parasol**, crimson or warped: no bounce, but it glows.
-- **Wind Chimes**: they sway and tinkle in the wind, more in rain, and go wild in a thunderstorm. In December you may hear a Christmas tune in them.
-- **Rain Drum**: a steel tongue drum that the rain plays. Put it under the edge of a parasol or awning and it plays faster.
-- **Rain Sensor**: like a daylight detector, but for rain. Connect one to a parasol or awning with redstone and it opens itself when it rains. Keep the sensor out from under it, or it stays dry.
-- **Weather Vane**: a copper rooster that turns with the wind. One minute before rain it spins and gives a redstone signal, so your parasols can open in time.
-- **Lightning Parasol**: catches lightning like a lightning rod, so nothing near it is hit or burns, and gives a strong redstone pulse. Shelters like a parasol.
-- **Umbrella Stand**: holds up to four umbrellas and shows them. Works with comparators.
-- **Beach Towel** and **Deck Chair**: lie down in the sun, or sit under a parasol. In 16 colours. They are not beds.
+### Weather
 
-**Rain outfit**: a rain hat, a raincoat and rubber boots, yellow or dyed like leather. Hat and coat together keep you dry with both hands free. The boots splash when you jump in the rain, and that puts out anyone who burns next to you.
+- Snow piles up on open parasols and awnings. Close one and it lands on whoever stands below. That does not hurt.
+- Wind chimes ring now and then, more in rain and a lot in a thunderstorm. In December they sometimes play a Christmas tune.
+- The rain drum is played by the rain. Put it under the edge of a parasol or awning and it plays faster.
+- The weather vane turns with the wind. One minute before rain it starts to spin and gives a redstone signal.
+- The rain sensor works like a daylight detector, but for rain. With one of these two your parasols open by themselves.
+- The lightning parasol catches lightning like a lightning rod and gives a strong redstone pulse.
+- Copper things turn green like copper blocks. Honeycomb stops that, and an axe or lightning takes the green off. The greener the chimes, the duller they sound, and fully green ones are silent.
+- Rain sounds muffled when you have something over your head.
 
-**Sky lanterns**, in 16 colours: light one and let go. It floats up slowly and fades after a minute. They never set anything on fire.
+### Clothes
 
-**Raincoats for cats and dogs**, yellow or dyed like leather. A pet that wears one is dry and does not run for shelter. It fits over wolf armour.
+Rain hat and raincoat together keep you dry with both hands free. Jump in the rain with the rubber boots and the splash puts out anyone who burns next to you. They are yellow, or dyed like leather. Grown cats and dogs can have a raincoat too, and it fits over wolf armor.
 
-**Copper turns green** like copper blocks do: umbrellas, lightning parasols and weather vanes. Honeycomb stops it, an axe scrapes it off.
+### Villagers, pets and monsters
 
-**The Brellasmith**: a villager who works at an umbrella stand. Sells umbrellas in every colour, some with patterns, most of the blocks above, sky lanterns, the rain outfit and raincoats for pets. Buys wool, paper, bamboo and copper. Some new villages have a Brellasmith's shop.
+- Villagers and wandering traders put up an umbrella when it rains on them.
+- Around midday villagers sit down in your deck chairs, and in the rain they go under parasols and awnings. Click one who has your chair, and it gets up.
+- The Brellasmith works at an umbrella stand, sells most of what is listed here and buys wool, paper, bamboo and copper. About one in three new villages has a Brellasmith's shop.
+- Cats and dogs look for a dry place, also next to you under your umbrella. Pets that you told to sit stay where they are.
+- About one in ten monsters that spawn in the rain or snow brings an umbrella: zombies and skeletons of every kind, witches and illagers. Zombies and skeletons do not burn while they hold one. Sometimes they drop it.
 
-**Snow piles up** on open parasols and awnings. Close one and it slides off with a fwump, onto whoever stands below. It does not hurt.
+### Settings
 
-**Cats and dogs look for shelter** when it rains, also next to you under your umbrella. Pets that sit stay where they are.
+Four things are game rules, so each world has its own: `brollies:villagers_relax`, `brollies:pets_shelter`, `brollies:monster_umbrellas` and `brollies:silent_chimes`. The rest is in `config/brollies.properties`: villager umbrellas, lightning, wear, slow falling, the lift from smoke, the ringing and the Christmas tunes of the chimes, dripping edges, village shops, copper turning green, and whether clotheslines take all armor.
 
-**The mushroom items need mycelium**, so you have to find a mushroom island first (and bring Silk Touch).
+### Good to know
 
-**Rain drips** from the edges of umbrellas, parasols and awnings.
+- The mod has to be on the server and in the game of every player.
+- An umbrella in your hand covers you and the pets beside you, not your horse or the friend next to you.
+- It keeps off rain and sunlight. Lightning can still hit you.
+- Shops only appear in villages that are new. Places you have already visited stay as they are.
+- The canopy of a parasol is wider than its block and goes through walls right next to it.
+- String lights and clotheslines hang in straight lines, not diagonally.
+- The glowing shroombrellas do not light up the ground around you. Hanging on a clothesline they do.
+- The weather command gives no warning, so the weather vane cannot give one either.
+- The umbrellas of villagers are only a picture. Nobody can trade, steal or drop them. Villagers with a changed model from another mod may not show one.
+- Shaders and performance mods that draw their own rain may draw it through a parasol. The place below is still dry. With some of them glowing patterns look like normal ones.
 
-**Rain sounds different** under an umbrella, a parasol or an awning: muffled, with drops tapping on the cloth.
+## Changelog: 2.0.0
 
-**Villagers and wandering traders** put up an umbrella when it rains on them and put it away afterwards.
+Everything since 1.9.0.
 
-**Villagers relax**: they sit down in your deck chairs around midday, and go under parasols and awnings when it rains. Click a villager who has your chair, and it gets up.
+### New
 
-**Some monsters** that spawn in the rain or snow bring an umbrella too: every kind of zombie and skeleton, witches and all illagers. Zombies and skeletons do not burn in daylight while they hold it. Sometimes they drop it when you kill them.
+- Umbrellas can be closed. Right-click to close and open the one in your hand, and sneak and right-click for the one in your off hand. A closed one keeps nothing off and does not wear out. The icon shows which it is.
+- Awnings go around inside corners too, so they fit courtyards and L-shaped shops.
+- A lantern or soul lantern can hang under each awning, and wind chimes can hang there too.
+- String lights can twinkle or run. Sneak and right-click the line with an empty hand to change it.
+- Christmas lights (red, green and white) and colorful lights. Craft four string lights together with the dyes.
+- Wind chimes turn green like other copper, and sound duller with each step. Fully green ones are silent, unless you turn off the game rule `brollies:silent_chimes`.
+- Lightning takes the green off copper umbrellas, lightning parasols, weather vanes and wind chimes, and sparks jump to copper near by, as they do from a lightning rod.
+- Dispensers put raincoats on cats and dogs, and let sky lanterns go.
+- Ten advancements in a tab of their own.
+- Game rules for each world: `brollies:villagers_relax`, `brollies:pets_shelter` and `brollies:monster_umbrellas`. What you set in the settings file is used for worlds that do not have these rules yet.
 
-Fourteen settings in `config/brollies.properties` turn off villager umbrellas, monster umbrellas, lightning, wear, slow falling, the campfire lift, the ringing of wind chimes, their Christmas tunes, the dripping, pets looking for shelter, the village shops, villagers in deck chairs and copper turning green, and allow all armor on clotheslines.
+### Changed
 
-**Limits**
+- All textures are new and closer to the look of the game. Wood, copper, clay and mushroom parts use the game's own blocks, so they also change with your resource pack.
+- Shroombrellas look like the giant mushrooms they are made from, and like young ones when they are closed.
+- The umbrella stand is a clay pot now.
+- String lights shine in stronger colours.
+- On a beach towel your head lies on the towel and turns only a little, and the camera from behind stays out of it.
 
-- It must be installed on both the server and the player's game.
-- An umbrella in your hand shelters only you and the cats and dogs beside you, not the horse you ride or the friend next to you.
-- Only rain and sunlight are blocked. Lightning can still hit you.
-- Rain is drawn stopping at parasols, awnings, hanging umbrellas and players' umbrellas. Shader or performance mods that replace the rain may still draw it falling through. The shelter itself still works.
-- Awnings go around corners that stick out, not ones that go in.
-- String lights and clotheslines hang in a straight line, not diagonally.
-- With some performance mods, glowing patterns may look like normal ones.
-- Village shops only appear in villages that are new. Villages in chunks you have already visited stay as they are.
-- Patterns go on the wool umbrella only. Parasols and awnings always have stripes.
-- The parasol's canopy is wider than its block, so it will poke through walls and blocks placed right next to it. Two parasols keep their distance.
-- The glowing shroombrellas light up themselves, but not the ground around you. On a clothesline they do.
-- The weather vane reads the weather of the world. When someone uses the weather command, rain comes without a warning.
-- Villager umbrellas are only a picture. They cannot be traded for, stolen or dropped, and they do not shelter the villager.
-- Villagers with a changed model from another mod may not show an umbrella.
+### Fixed
 
-## Changelog: 1.9.0
-
-New
-
-- **Raincoats for cats and dogs**, in any colour. Right-click your pet to put one on. It stays dry and no longer runs for shelter.
-- **Sky lanterns** in 16 colours. Light one and let go: it floats up slowly and fades. They never set anything on fire.
-- **Weather vane**: a copper rooster that turns with the wind. One minute before rain it spins, and gives a redstone signal.
-- **Lightning parasol**: catches lightning like a lightning rod, protects everything near it, and gives a strong redstone pulse when it is hit.
-- **Copper turns green**: copper umbrellas, lightning parasols and weather vanes age like copper blocks. Honeycomb stops it, an axe scrapes it off. The setting `copper_ageing` turns it off.
-- **Villagers relax**: they sit in deck chairs around midday, and go under parasols and awnings when it rains. The setting `villagers_relax` turns it off.
-- **More monsters with umbrellas**: every kind of zombie and skeleton, witches, and all illagers, also in raids and patrols, and in snow as well as rain.
-- The Brellasmith also sells pet raincoats and sky lanterns.
-
-Changed
-
-- A new copper umbrella is clean orange copper. It only has green on it when it gets older.
-- Animals, villagers and monsters no longer get stuck at an awning close to the ground.
-- The Brellasmith's shop has one plain umbrella in the stand, and none inside.
-- Rubber boots use the game's own splash sound, and no longer protect farmland.
+- Other players saw you standing on a beach towel instead of lying.
+- On 1.20.1 and 1.21.1 the log no longer complains about a missing picture for the rain hat.
 
 ## Categories
 
@@ -124,4 +122,25 @@ Main: Cosmetic. Also: Armor, Tools, and Weapons; Adventure and RPG.
 
 ## Pictures
 
-Use the ones in `screenshots/`. `icon.png` is the page icon.
+They are in `screenshots/`. `icon.png` is the page icon.
+
+| File | Caption |
+|---|---|
+| `rainy-street.png` | Villagers put up an umbrella when it rains |
+| `village-cafe.png` | Awnings also fit inside corners |
+| `patterns.png` | Umbrellas with patterns, hung across a street |
+| `open-and-closed.png` | Right-click to open or close it |
+| `beach-day.png` | Parasols, deck chairs and towels |
+| `villagers-resting.png` | Villagers sit in your deck chairs around midday |
+| `evening-shops.png` | Lanterns under awnings |
+| `sky-lanterns.png` | String lights and sky lanterns |
+| `lights.gif` | String lights can twinkle and run |
+| `snowy-village.png` | Christmas lights, and snow on an awning |
+| `shroombrellas.png` | Shroombrellas and mushroom parasols |
+| `rain-outfit.png` | The rain outfit |
+| `dog-raincoats.png` | Raincoats for dogs and cats |
+| `umbrella-shop.png` | The shop of a Brellasmith |
+| `copper-stages.png` | Copper turns green |
+| `lightning.png` | The lightning parasol |
+| `rainy-monsters.png` | Monsters do not like rain either |
+| `advancements.png` | Ten advancements |

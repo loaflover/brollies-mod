@@ -1,6 +1,8 @@
 # Brollies
 
-Umbrellas that really keep the rain and sun off.
+Umbrellas that keep the rain and sun off.
+
+![A village street in the rain](screenshots/rainy-street.png)
 
 | Item | Made from | What it does |
 |---|---|---|
@@ -14,10 +16,11 @@ Umbrellas that really keep the rain and sun off.
 | Patio Parasol | 3 wool, 2 wooden fences | Shelters the 3x3 area under it. Two blocks tall; right-click it with a stick to make it taller, up to four. Right-click to open or close it. Takes the colour of its middle wool, and can be dyed in place. |
 | Red or Brown Mushroom Parasol | 3 red or brown mushroom blocks, mushroom stem, mycelium | A giant mushroom that works like the parasol. Land on top and you bounce, with no fall damage. Cannot be dyed. |
 | Crimson or Warped Mushroom Parasol | 2 nether wart or warped wart blocks, shroomlight, crimson or warped stem, mycelium | The same giant mushroom from the Nether. It glows and does not burn, but you do not bounce on it. |
-| Awning (makes 2) | 3 wool, 2 sticks | A striped cloth roof for a wall. Shelters its own space and the one in front. Put several side by side, also around the corners of a building, and they open and close as one, by hand or with redstone. Takes the colour of its middle wool, and each piece can be dyed. |
-| String Lights (makes 8) | 3 string, 2 glass, glowstone dust | Right-click a wall, fence or parasol, and they hang straight across to the other side, up to 16 blocks. One item per block. Right-click for on and off, or use redstone. A dye changes the three bulbs of one block. |
+| Awning (makes 2) | 3 wool, 2 sticks | A striped cloth roof for a wall. Shelters its own space and the one in front. Put several side by side, also around corners and along the inside of a courtyard, and they open and close as one, by hand or with redstone. Right-click one with a lantern or soul lantern to hang it below. Takes the colour of its middle wool, and each piece can be dyed. |
+| String Lights (makes 8) | 3 string, 2 glass, glowstone dust | Right-click a wall, fence or parasol, and they hang straight across to the other side, up to 16 blocks. One item per block. Right-click for on and off, or use redstone. A dye changes the three bulbs of one block. Sneak and right-click with an empty hand to make the line twinkle or run. |
+| Christmas Lights, Colorful Lights (makes 4) | 4 string lights, and red, green and white dye, or red, green, blue and yellow dye | String lights that are already coloured. Dyeing one makes it ordinary string lights again. |
 | Clothesline (makes 8) | 3 string, 2 sticks | Hung up the same way. Right-click it with leather armor to hang that on it, one piece per block, and with an empty hand to take it off. Umbrellas hang from it too. |
-| Wind Chimes | 3 copper ingots, 3 string, stick | Hang them from a ceiling, a wall or a parasol pole. They sway in the wind and ring now and then, more in rain and wildly in a thunderstorm. In December they now and then find a Christmas tune. |
+| Wind Chimes | 3 copper ingots, 3 string, stick | Hang them from a ceiling, a wall or a parasol pole. They sway in the wind and ring now and then, more in rain and wildly in a thunderstorm. In December they now and then find a Christmas tune. They turn green with time and sound duller, and fully green ones are silent. |
 | Rain Drum | 5 iron ingots, note block | A steel tongue drum. Rain falling on it plays soft notes, and it plays faster under the edge of an open parasol, awning or hanging umbrella, where the water runs off. Silent when it is dry or has a roof. Right-click to tap it yourself. |
 | Lightning Parasol | patio parasol, lightning rod, 2 copper ingots | A copper parasol that catches lightning like a lightning rod, so nothing near it is hit or burns. Gives a strong redstone pulse when it is hit. Shelters like the parasol, and is made taller and opened by hand in the same way. |
 | Weather Vane | 4 copper ingots, compass | A copper rooster that turns with the wind. One minute before rain it starts to spin, and gives a redstone signal until the rain is there. |
@@ -26,10 +29,12 @@ Umbrellas that really keep the rain and sun off.
 | Rain Hat | 5 leather, honeycomb | With the raincoat it keeps you dry, just like an umbrella in your hand. No shade from the sun. |
 | Raincoat | 7 leather, honeycomb | The other half. Hat and coat share the wear, about as fast as an umbrella. |
 | Rubber Boots | 4 leather, honeycomb | Jump or land in the rain and it splashes, which puts out anyone burning next to you. |
-| Pet Raincoat | 5 leather, honeycomb | For grown cats and dogs, yellow or dyed like leather. Right-click your pet to put it on. It stays dry then, and does not run for shelter. Take it off with shears, or sneak and use an empty hand. |
-| Sky Lantern (makes 4) | 5 paper, dye, torch | Right-click to light it and let it go. It floats up slowly and is gone after a minute. In 16 colours. Never sets anything on fire. |
+| Pet Raincoat | 5 leather, honeycomb | For grown cats and dogs, yellow or dyed like leather. Right-click your pet to put it on. It stays dry then, and does not run for shelter. Take it off with shears, or sneak and use an empty hand. A dispenser can put it on too. |
+| Sky Lantern (makes 4) | 5 paper, dye, torch | Right-click to light it and let it go. It floats up slowly and is gone after a minute. In 16 colours. Never sets anything on fire. A dispenser can let it go. |
 | Beach Towel | 3 wool, 2 string | Two blocks long. Right-click it to lie down, sneak to get up. Takes the colour of its middle wool, and can be dyed in place. |
 | Deck Chair | 2 wool, 5 sticks | Right-click it to sit down, sneak to get up. In 16 colours, and can be dyed in place. |
+
+**Open and closed:** right-click with an umbrella to close it, and again to open it. For one in your other hand, sneak as well. A closed one keeps nothing off and does not wear out.
 
 **Hang up any umbrella:** right-click a clothesline with it. It hangs there open and
 keeps the space below it dry, and a little on each side. Take it down again with an empty hand.
@@ -64,8 +69,8 @@ Whoever stands below gets it on the head. It does not hurt, but they are slow an
 **Cats and dogs look for shelter when it rains.** They come and stand next to you if you hold an umbrella or are somewhere dry. Otherwise they go to the nearest
 dry place. A pet that you told to sit stays where it is. Stray cats and calm wolves look for a dry place too.
 
-**Copper turns green.** Copper umbrellas, lightning parasols and weather vanes age in the four steps you know from copper blocks. Blocks take as long as
-those do. An umbrella only ages while it keeps rain off you: one step in about 15 minutes of rain, and all green after about 45. Honeycomb stops it, an axe scrapes it off again.
+**Copper turns green.** Copper umbrellas, lightning parasols, weather vanes and wind chimes age in the four steps you know from copper blocks. Blocks take as long as
+those do. An umbrella only ages while it keeps rain off you: one step in about 15 minutes of rain, and all green after about 45. Honeycomb stops it, an axe scrapes it off again. Lightning cleans what it hits, and sparks take a step of green off copper near by.
 For an umbrella, hold the honeycomb or axe in your other hand and right-click.
 
 Villagers and wandering traders put up umbrellas when it rains on them.
@@ -117,14 +122,27 @@ Kill one yourself and there is about a one in four chance that it drops.
 - White wool makes the classic red and white parasol. For white stripes, use white dye on it.
 - The same works for awnings: power any piece and the whole row opens.
 - To take awnings around a corner, put them on both walls first. Then put one more in the gap, by clicking the side of the last one.
-  This works for corners that stick out, not for ones that go in.
+  Where two walls meet on the inside, put one in the corner. It bends by itself.
 - String lights with redstone are on while there is power. Take one piece out of a line and all of it comes down, with everything on it.
 - A closed parasol or awning shelters nobody.
 - A comparator reads 0, 4, 8, 12 or 15 from a stand with none to four umbrellas.
 
+## Advancements
+
+Ten of them, in a tab that appears once you have stayed dry under an umbrella. They ask you to do things, such as riding campfire smoke or closing a snowy awning on somebody.
+
 ## Settings
 
-`config/brollies.properties`, made the first time you run the mod. Restart after changing it.
+These are game rules. Every world has its own, and you can change them while you play: `/gamerule brollies:villagers_relax false`.
+
+| Game rule | Turns off |
+|---|---|
+| `brollies:villagers_relax` | villagers sitting in deck chairs and going under parasols and awnings |
+| `brollies:pets_shelter` | cats and wolves looking for shelter in the rain |
+| `brollies:monster_umbrellas` | monsters that spawn with umbrellas |
+| `brollies:silent_chimes` | the silence of fully green wind chimes. They ring then, but dull |
+
+The rest is in `config/brollies.properties`, made the first time you run the mod. Restart after changing it.
 
 | Setting | Who sets it | Turns off |
 |---|---|---|
@@ -133,16 +151,15 @@ Kill one yourself and there is about a one in four chance that it drops.
 | `durability` | the server | all umbrella wear |
 | `slow_falling` | the server | the phantom umbrella's slow falling |
 | `campfire_lift` | the server | rising on campfire smoke with a phantom umbrella |
-| `monsters` | the server | monsters that spawn with umbrellas |
 | `chimes` | each player | wind chimes ringing by themselves |
 | `drips` | each player | drops falling from the edges of umbrellas, parasols and awnings |
 | `christmas` | each player | Christmas tunes on wind chimes in December |
-| `pets` | the server | cats and wolves looking for shelter in the rain |
 | `village_shops` | the server | Brellasmith's shops in new villages |
-| `villagers_relax` | the server | villagers sitting in deck chairs and going under parasols and awnings |
-| `copper_ageing` | the server | copper umbrellas, lightning parasols and weather vanes turning green |
+| `copper_ageing` | the server | copper umbrellas, lightning parasols, weather vanes and wind chimes turning green, and lightning cleaning them |
 
 One more setting is off until you set it to `true`: `any_armor`, on the server, lets clotheslines hold all armor and not just leather.
+
+`villagers_relax`, `pets`, `monsters` and `silent_chimes` are in that file as well. They are what a world starts with that does not have the game rules yet.
 
 ## Install
 
