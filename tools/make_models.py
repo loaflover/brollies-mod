@@ -96,6 +96,37 @@ def shaft(x0, x1, y0, y1, texture, u, z0=None, z1=None, v=(0, 16), caps=True):
     return box((x0, y0, z0), (x1, y1, z1), faces)
 
 
+# ---------------------------------------------------------------- closed in the hand
+def held(turns, scale, middle, at):
+    """A display entry: turns the model around one axis after the other (they stay where they are) and puts its point `middle` at `at`, from the middle of the hand or slot."""
+    m = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+    for axis, degrees in turns:
+        c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+        r = {"x": [[1, 0, 0], [0, c, -s], [0, s, c]], "y": [[c, 0, s], [0, 1, 0], [-s, 0, c]], "z": [[c, -s, 0], [s, c, 0], [0, 0, 1]]}[axis]
+        m = [[sum(r[i][k] * m[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    # The game turns around z first, then y, then x.
+    y = math.asin(max(-1, min(1, m[0][2])))
+    if abs(m[0][2]) < 0.99999:
+        x, z = math.atan2(-m[1][2], m[2][2]), math.atan2(-m[0][1], m[0][0])
+    else:
+        x, z = math.atan2(m[2][1], m[1][1]), 0
+    off = [sum(m[i][j] * (middle[j] - 8) for j in range(3)) * scale for i in range(3)]
+    return {"rotation": [R(math.degrees(a)) for a in (x, y, z)], "translation": [R(at[i] - off[i]) for i in range(3)], "scale": [scale] * 3}
+
+
+def closed_display(tip, grip, middle, hand, first, icon):
+    """How a closed one is held and shown. tip: 1 when the model stands the right way up, -1 when its tip points down."""
+    up = [] if tip > 0 else [("x", 180)]
+    return {
+        # Third person: y is forward and z is up.
+        "thirdperson_righthand": held([*up, ("x", hand[0])], hand[1], grip, (0, -1.5, 0.5)),
+        "firstperson_righthand": held([*up, ("y", 90), ("x", first[0]), ("z", first[1])], first[2], grip, first[3]),
+        "gui": held([*up, ("y", 90), ("z", -45)], icon, middle, (0, 0, 0)),
+        "fixed": held([*up, ("y", 90), ("z", -45), ("y", 180)], icon, middle, (0, 0, 0)),
+        "ground": held([], 0.5, middle, (0, 5, 0)),
+    }
+
+
 # ---------------------------------------------------------------- umbrellas
 PATTERNS = ("stripes", "dots", "rim", "creeper", "flowers", "stars", "hearts", "moon", "fish", "lightning")  # in the order of UmbrellaPattern
 
@@ -152,9 +183,10 @@ def umbrella_templates():
             shaft(7.25, 8.75, 25, 26.5, "#pole", 8, z0=4.5, z1=8.75, v=(6, 8)),
             shaft(7.25, 8.75, 23.5, 25, "#pole", 8, z0=4.5, z1=6, v=(9, 10)),
     ]
-    write("models/item/template_umbrella_closed", {"gui_light": "side", "textures": {"particle": "#cloth"}, "elements": closed})
+    shut = closed_display(-1, (8, 20, 8), (8, 13.25, 7), (-40, 0.9), (-14, 12, 0.58, (1.5, 3.5, -4)), 0.74)
+    write("models/item/template_umbrella_closed", {"gui_light": "front", "textures": {"particle": "#cloth"}, "elements": closed, "display": shut})
     write("models/item/template_umbrella_closed_pattern", {
-        "gui_light": "side", "textures": {"particle": "#cloth"}, "elements": closed + patterned(closed)})
+        "gui_light": "front", "textures": {"particle": "#cloth"}, "elements": closed + patterned(closed), "display": shut})
 
     for name in ("umbrella", "paper_umbrella", "copper_umbrella", "phantom_umbrella"):
         textures = {"cloth": f"brollies:item/{name}_open_cloth", "pole": f"brollies:item/{name}_pole"}
@@ -273,15 +305,17 @@ def shroombrellas():
     for colour, parts in shapes.items():
         name = f"{colour}_shroombrella"
         closed = [stem(1, 0, buds[colour][0]["from"][1] + 0.5, 34), *buds[colour]]
+        height = closed[-1]["to"][1]
+        shut = closed_display(1, (8, 5, 8), (8, height / 2, 8), (35, 0.9), (-14, 12, 0.58, (1.5, 3.5, -4)), 0.85)
         textures = {"particle": "#shroom", "shroom": f"brollies:item/{name}_model"}
         if colour in ("crimson", "warped"):
             # Newer versions can say so here. In the old ones ItemRendererMixin sees to it.
             for pose, elements in (("open", parts + [stem(2.25, -6, -3)]), ("closed", closed)):
-                write(f"models/item/{name}_{pose}", {"gui_light": "side", "textures": textures, "elements": [{**e, "light_emission": 12} for e in elements],
-                                                     **({"display": {"thirdperson_righthand": hand, "firstperson_righthand": first[colour]}} if pose == "open" else {})}, NEW)
+                write(f"models/item/{name}_{pose}", {"gui_light": "side" if pose == "open" else "front", "textures": textures, "elements": [{**e, "light_emission": 12} for e in elements],
+                                                     "display": {"thirdperson_righthand": hand, "firstperson_righthand": first[colour]} if pose == "open" else shut}, NEW)
         write(f"models/item/{name}_open", {"gui_light": "side", "textures": textures, "elements": parts + [stem(2.25, -6, -3)],
                                            "display": {"thirdperson_righthand": hand, "firstperson_righthand": first[colour]}})
-        write(f"models/item/{name}_closed", {"gui_light": "side", "textures": textures, "elements": closed})
+        write(f"models/item/{name}_closed", {"gui_light": "front", "textures": textures, "elements": closed, "display": shut})
         write(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"brollies:item/{name}"}, "overrides": [
             {"predicate": {"brollies:pose": 0.5}, "model": f"brollies:item/{name}_open"},
             {"predicate": {"brollies:pose": 1.0}, "model": f"brollies:item/{name}_closed"}]})
@@ -789,9 +823,10 @@ def item_files():
                 return model(name + pose)
             kind = "brollies:glow_model"
             return choose("brollies:pattern", [(p, model(f"{name}{pose}_{p}", umbrella, kind)) for p in PATTERNS], model(name + pose, umbrella[:1]))
-        # Held or worn it is open. Everywhere else it is an icon.
-        item(name, choose("minecraft:display_context", [(["thirdperson_lefthand", "thirdperson_righthand", "firstperson_lefthand",
-                                                         "firstperson_righthand", "head"], look("_open"))], look("")))
+        # Held or worn it is open. Everywhere else it is an icon. A closed one looks closed everywhere, except on a head.
+        shown = choose("minecraft:display_context", [(["thirdperson_lefthand", "thirdperson_righthand", "firstperson_lefthand",
+                                                       "firstperson_righthand", "head"], look("_open"))], look(""))
+        item(name, choose("brollies:closed", [("closed", choose("minecraft:display_context", [("head", look("_open"))], look("_closed")))], shown))
         for pose in ("_open", "_closed"):
             item(name + pose, look(pose))
     for name in ("patio_parasol", "awning", "beach_towel", "deck_chair", "sky_lantern"):

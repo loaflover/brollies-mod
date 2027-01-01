@@ -128,4 +128,8 @@ if __name__ == "__main__":
     # The boots use the splash of the game itself, smaller and lighter.
     splash = {"name": "minecraft:entity.fishing_bobber.splash", "type": "event", "volume": 0.3, "pitch": 1.25}
     events["item.rubber_boots.splash"] = {"subtitle": "subtitles.brollies.item.rubber_boots.splash", "sounds": [splash]}
+    # Umbrellas rustle like leather armor.
+    for what, pitch in (("open", 1.2), ("close", 0.95)):
+        rustle = {"name": "minecraft:item.armor.equip_leather", "type": "event", "volume": 0.6, "pitch": pitch}
+        events[f"item.umbrella.{what}"] = {"subtitle": f"subtitles.brollies.item.umbrella.{what}", "sounds": [rustle]}
     (OUT / "sounds.json").write_text(json.dumps(events, indent=2) + "\n")

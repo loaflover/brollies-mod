@@ -30,7 +30,7 @@ public final class BrolliesForgeClient {
 
     @SubscribeEvent
     static void setup(FMLClientSetupEvent event) {
-        ItemPropertyFunction pose = (stack, level, entity, seed) -> UmbrellaModels.currentPose();
+        ItemPropertyFunction pose = (stack, level, entity, seed) -> UmbrellaModels.pose(stack);
         event.enqueueWork(() -> {
             for (Item item : Content.UMBRELLAS.values()) ItemProperties.register(item, UmbrellaModels.PROPERTY, pose);
             ItemProperties.register(RainOutfit.Piece.HAT.item(), UmbrellaModels.PROPERTY, pose);

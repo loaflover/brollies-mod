@@ -101,7 +101,9 @@ public class HangingUmbrellaBlock extends StandBlock implements Canopy {
             boolean glowing = held.getItem() instanceof UmbrellaItemBase umbrella && umbrella.kind.isNether();
             level.setBlock(pos, Content.hanging.defaultBlockState().setValue(LINE, true).setValue(GLOWING, glowing), Block.UPDATE_ALL);
             if (level.getBlockEntity(pos) instanceof StandBlockEntityBase stored) {
-                stored.add(player.getAbilities().instabuild ? held.copyWithCount(1) : held.split(1));
+                ItemStack hung = player.getAbilities().instabuild ? held.copyWithCount(1) : held.split(1);
+                UmbrellaItemBase.setOpen(hung, true); // here they always hang open
+                stored.add(hung);
             }
             level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, 1.2F);
         }

@@ -56,5 +56,27 @@
         "pitch": 1.25
       }
     ]
+  },
+  "item.umbrella.open": {
+    "subtitle": "subtitles.brollies.item.umbrella.open",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_leather",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.2
+      }
+    ]
+  },
+  "item.umbrella.close": {
+    "subtitle": "subtitles.brollies.item.umbrella.close",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_leather",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 0.95
+      }
+    ]
   }
 }

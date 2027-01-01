@@ -31,7 +31,7 @@ abstract class HumanoidModelMixin<T extends HumanoidRenderState> {
 
     @Unique
     private void brollies$raise(T entity, ItemStack held, ModelPart arm, float outwards) {
-        if (entity.swimAmount > 0 || entity.isFallFlying || !(held.getItem() instanceof UmbrellaItemBase)) return;
+        if (entity.swimAmount > 0 || entity.isFallFlying || !UmbrellaItemBase.isOpen(held)) return;
         arm.xRot = -1.4F; // the same angle zombies hold their arms at, so one item pose suits both
         arm.yRot = outwards;
     }

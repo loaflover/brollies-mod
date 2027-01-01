@@ -16,7 +16,11 @@ public class UmbrellaItem extends UmbrellaItemBase {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        return Patina.treat(level, player, hand) ? InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide) : super.use(level, player, hand);
+        return switch (used(level, player, hand)) {
+            case DONE -> InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
+            case AGAIN -> InteractionResultHolder.consume(player.getItemInHand(hand));
+            case NOTHING -> super.use(level, player, hand);
+        };
     }
 
     @Override

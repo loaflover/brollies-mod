@@ -26,10 +26,10 @@ public class BrolliesFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         for (Item item : Content.UMBRELLAS.values()) {
-            ItemProperties.register(item, UmbrellaModels.PROPERTY, (stack, level, entity, seed) -> UmbrellaModels.currentPose());
+            ItemProperties.register(item, UmbrellaModels.PROPERTY, (stack, level, entity, seed) -> UmbrellaModels.pose(stack));
             ColorProviderRegistry.ITEM.register(UmbrellaModels::tint, item);
         }
-        ItemProperties.register(RainOutfit.Piece.HAT.item(), UmbrellaModels.PROPERTY, (stack, level, entity, seed) -> UmbrellaModels.currentPose());
+        ItemProperties.register(RainOutfit.Piece.HAT.item(), UmbrellaModels.PROPERTY, (stack, level, entity, seed) -> UmbrellaModels.pose(stack));
         for (Item item : Content.OUTFIT.values()) ColorProviderRegistry.ITEM.register(UmbrellaModels::tint, item);
         ColorProviderRegistry.ITEM.register(UmbrellaModels::tint, Content.petCoatItem);
         ItemProperties.register(Content.UMBRELLAS.get(UmbrellaKind.WOOL), UmbrellaModels.PATTERN, (stack, level, entity, seed) -> UmbrellaModels.pattern(stack));

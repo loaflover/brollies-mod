@@ -1,25 +1,51 @@
 {
   "model": {
     "type": "minecraft:select",
-    "property": "minecraft:display_context",
+    "property": "brollies:closed",
     "cases": [
       {
-        "when": [
-          "thirdperson_lefthand",
-          "thirdperson_righthand",
-          "firstperson_lefthand",
-          "firstperson_righthand",
-          "head"
-        ],
+        "when": "closed",
         "model": {
-          "type": "minecraft:model",
-          "model": "brollies:item/phantom_umbrella_open"
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "head",
+              "model": {
+                "type": "minecraft:model",
+                "model": "brollies:item/phantom_umbrella_open"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "brollies:item/phantom_umbrella_closed"
+          }
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "brollies:item/phantom_umbrella"
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": [
+            "thirdperson_lefthand",
+            "thirdperson_righthand",
+            "firstperson_lefthand",
+            "firstperson_righthand",
+            "head"
+          ],
+          "model": {
+            "type": "minecraft:model",
+            "model": "brollies:item/phantom_umbrella_open"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "brollies:item/phantom_umbrella"
+      }
     }
   }
 }

@@ -40,7 +40,7 @@ abstract class HumanoidModelMixin<T extends LivingEntity> {
     @Unique
     private void brollies$raise(T entity, ModelPart arm, HumanoidArm side) {
         InteractionHand hand = entity.getMainArm() == side ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-        if (swimAmount > 0 || entity.isFallFlying() || !Shelter.isUmbrella(entity, hand)) return;
+        if (swimAmount > 0 || entity.isFallFlying() || !Shelter.isOpen(entity, hand)) return;
         arm.xRot = -1.4F; // the same angle zombies hold their arms at, so one item pose suits both
         arm.yRot = side == HumanoidArm.RIGHT ? -0.15F : 0.15F;
     }

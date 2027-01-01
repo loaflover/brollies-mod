@@ -68,6 +68,8 @@ public final class Content {
     public static SoundEvent bounceSound;
     public static SoundEvent snowSound;
     public static SoundEvent splashSound;
+    public static SoundEvent openSound;
+    public static SoundEvent closeSound;
     public static SoundEvent lanternSound;
     public static SoundEvent vaneSound;
 
@@ -102,6 +104,8 @@ public final class Content {
         bounceSound = sound(out, "block.mushroom_parasol.bounce");
         snowSound = sound(out, "block.canopy.snow");
         splashSound = sound(out, "item.rubber_boots.splash");
+        openSound = sound(out, "item.umbrella.open");
+        closeSound = sound(out, "item.umbrella.close");
         lanternSound = sound(out, "entity.sky_lantern.release");
         vaneSound = sound(out, "block.weather_vane.creak");
     }

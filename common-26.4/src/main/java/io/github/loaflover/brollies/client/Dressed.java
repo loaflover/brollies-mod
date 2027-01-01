@@ -30,7 +30,7 @@ public interface Dressed {
         } else if (mob instanceof Witch || mob instanceof AbstractIllager) {
             ItemStackRenderState held = brollies$held() == null ? new ItemStackRenderState() : brollies$held();
             held.clear();
-            if (Shelter.isUmbrella(mob, InteractionHand.OFF_HAND)) UmbrellaModels.pose(held, mob.getOffhandItem(), true, mob.level());
+            if (Shelter.isOpen(mob, InteractionHand.OFF_HAND)) UmbrellaModels.pose(held, mob.getOffhandItem(), true, mob.level());
             brollies$dress(0, held);
         }
     }

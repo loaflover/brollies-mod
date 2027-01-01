@@ -21,7 +21,7 @@ abstract class IllagerModelMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/IllagerRenderState;)V", at = @At("TAIL"))
     private void brollies$raise(IllagerRenderState illager, CallbackInfo ci) {
         boolean right = illager.mainArm == HumanoidArm.LEFT;
-        if (!((right ? illager.rightHandItemStack : illager.leftHandItemStack).getItem() instanceof UmbrellaItemBase)) return;
+        if (!UmbrellaItemBase.isOpen(right ? illager.rightHandItemStack : illager.leftHandItemStack)) return;
         ModelPart arm = right ? rightArm : leftArm;
         arm.xRot = -1.4F;
         arm.yRot = right ? -0.15F : 0.15F;

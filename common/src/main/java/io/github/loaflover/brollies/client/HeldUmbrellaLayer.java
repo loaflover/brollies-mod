@@ -19,7 +19,7 @@ public class HeldUmbrellaLayer<T extends LivingEntity, M extends EntityModel<T>>
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, T mob, float limbSwing, float limbSwingAmount,
                        float partialTick, float age, float headYaw, float headPitch) {
-        if (mob.isInvisible() || !Shelter.isUmbrella(mob, InteractionHand.OFF_HAND)) return;
+        if (mob.isInvisible() || !Shelter.isOpen(mob, InteractionHand.OFF_HAND)) return;
         if (mob instanceof AbstractIllager illager && illager.getArmPose() != AbstractIllager.IllagerArmPose.CROSSED) return;
         VillagerUmbrellaLayer.draw(mob.getOffhandItem(), pose, buffers, light);
     }

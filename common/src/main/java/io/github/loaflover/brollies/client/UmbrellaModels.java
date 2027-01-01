@@ -21,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Each umbrella has three looks: a flat icon, an open 3D model and a closed 3D model.
+ * Each umbrella has three looks: a flat icon of an open one, an open 3D model and a closed 3D model, which is its own icon.
  * The item's JSON lists the last two as overrides on the "brollies:pose" number, and this
  * class sets that number while it asks for one of them. Render thread only.
  */
@@ -47,9 +47,9 @@ public final class UmbrellaModels {
 
     private UmbrellaModels() {}
 
-    /** The value of the "brollies:pose" item property. */
-    public static float currentPose() {
-        return pose;
+    /** The value of the "brollies:pose" item property. Closed ones look closed in menus too. */
+    public static float pose(ItemStack stack) {
+        return pose == 0 && stack.getItem() instanceof UmbrellaItemBase && !UmbrellaItemBase.isOpen(stack) ? CLOSED : pose;
     }
 
     public static boolean glows(ItemStack stack) {
@@ -100,7 +100,8 @@ public final class UmbrellaModels {
         return switch (context) {
             case FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND, THIRD_PERSON_RIGHT_HAND, HEAD ->
                     // Not the given model: that can be the icon of one pattern already, which knows no poses.
-                    posed(Minecraft.getInstance().getItemRenderer().getItemModelShaper().getItemModel(stack), stack, OPEN);
+                    posed(Minecraft.getInstance().getItemRenderer().getItemModelShaper().getItemModel(stack), stack,
+                            context == ItemDisplayContext.HEAD || UmbrellaItemBase.isOpen(stack) ? OPEN : CLOSED);
             default -> model;
         };
     }

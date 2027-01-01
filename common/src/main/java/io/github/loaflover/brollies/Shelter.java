@@ -38,8 +38,9 @@ public final class Shelter {
 
     private Shelter() {}
 
-    public static boolean isUmbrella(LivingEntity entity, InteractionHand hand) {
-        return entity.getItemInHand(hand).getItem() instanceof UmbrellaItemBase;
+    /** A closed one keeps nothing off and does nothing else either, so all of this only looks at open ones. */
+    public static boolean isOpen(LivingEntity entity, InteractionHand hand) {
+        return UmbrellaItemBase.isOpen(entity.getItemInHand(hand));
     }
 
     public static boolean isHolding(LivingEntity entity, UmbrellaKind kind) {
@@ -47,8 +48,8 @@ public final class Shelter {
     }
 
     private static InteractionHand handWith(LivingEntity entity, UmbrellaKind kind) {
-        if (entity.getMainHandItem().getItem() instanceof UmbrellaItemBase u && u.kind == kind) return InteractionHand.MAIN_HAND;
-        if (entity.getOffhandItem().getItem() instanceof UmbrellaItemBase u && u.kind == kind) return InteractionHand.OFF_HAND;
+        if (entity.getMainHandItem().getItem() instanceof UmbrellaItemBase u && u.kind == kind && isOpen(entity, InteractionHand.MAIN_HAND)) return InteractionHand.MAIN_HAND;
+        if (entity.getOffhandItem().getItem() instanceof UmbrellaItemBase u && u.kind == kind && isOpen(entity, InteractionHand.OFF_HAND)) return InteractionHand.OFF_HAND;
         return null;
     }
 
@@ -57,8 +58,8 @@ public final class Shelter {
     }
 
     private static InteractionHand handWithAny(LivingEntity entity) {
-        if (isUmbrella(entity, InteractionHand.MAIN_HAND)) return InteractionHand.MAIN_HAND;
-        if (isUmbrella(entity, InteractionHand.OFF_HAND)) return InteractionHand.OFF_HAND;
+        if (isOpen(entity, InteractionHand.MAIN_HAND)) return InteractionHand.MAIN_HAND;
+        if (isOpen(entity, InteractionHand.OFF_HAND)) return InteractionHand.OFF_HAND;
         return null;
     }
 

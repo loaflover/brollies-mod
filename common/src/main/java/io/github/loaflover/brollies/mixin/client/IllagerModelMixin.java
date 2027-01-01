@@ -21,7 +21,7 @@ abstract class IllagerModelMixin {
 
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/monster/AbstractIllager;FFFFF)V", at = @At("TAIL"))
     private void brollies$raise(AbstractIllager illager, float walk, float speed, float age, float yaw, float pitch, CallbackInfo ci) {
-        if (!Shelter.isUmbrella(illager, InteractionHand.OFF_HAND)) return;
+        if (!Shelter.isOpen(illager, InteractionHand.OFF_HAND)) return;
         boolean right = illager.getMainArm() == HumanoidArm.LEFT;
         ModelPart arm = right ? rightArm : leftArm;
         arm.xRot = -1.4F;
