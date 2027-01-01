@@ -756,9 +756,10 @@ def sky_lantern():
 
 def chimes():
     """The chimes themselves are drawn by ChimesRenderer. This is only for the bits that fly off when they break."""
-    write("models/block/wind_chimes", {"textures": {"particle": "brollies:block/wind_chimes"}})
-    write("blockstates/wind_chimes", {"variants": {"": {"model": "brollies:block/wind_chimes"}}})
-    write("models/item/wind_chimes", {"parent": "minecraft:item/generated", "textures": {"layer0": "brollies:item/wind_chimes"}})
+    for stage in STAGES:
+        write(f"models/block/{stage}wind_chimes", {"textures": {"particle": f"brollies:block/{stage}wind_chimes"}})
+    write("blockstates/wind_chimes", {"variants": {f"weathering={s[:-1] or 'unaffected'}": {"model": f"brollies:block/{s}wind_chimes"} for s in STAGES}})
+    copper_item("wind_chimes")
 
 
 def rain_drum():
@@ -912,9 +913,9 @@ def item_files():
         item(name, model(name, (yellow,)))
         write(f"equipment/{name}", {"layers": {"humanoid": [{"dyeable": {"color_when_undyed": 0xF7C540 - 0x1000000}, "texture": f"brollies:{name}"},
                                                             {"texture": f"brollies:{name}_overlay"}]}}, NEW)
-    for name in ("lightning_parasol", "weather_vane"):
+    for name in ("lightning_parasol", "weather_vane", "wind_chimes"):
         item(name, choose("brollies:weathering", [(s[:-1], model(s + name)) for s in STAGES[1:]], model(name)))
-    for name in ("wind_chimes", "string_lights", "clothesline", "umbrella_stand", "rain_sensor", "rain_drum",
+    for name in ("string_lights", "clothesline", "umbrella_stand", "rain_sensor", "rain_drum",
                  *(f"{c}_mushroom_parasol" for c in ("red", "brown", "crimson", "warped"))):
         item(name, model(name))
 

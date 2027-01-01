@@ -527,39 +527,42 @@ def awning_and_chimes():
     art("item/awning_stripes", ["".join(c if c in "oRS" else "." for c in row) for row in awning], dict(o="6e6e6e", R="ffffff", S="cacaca"))
     tube = dict(A="6b2f1c", B="a8522f", C="e38c5f", E="fbc29b")
     line = dict(t="d9d2c0", u="b5ad98")
-    art("item/wind_chimes", [
-        ".......tu.......",
-        "......t..u......",
-        "...OMMMMMMMMO...",
-        "...ODDDDDDDDO...",
-        "....t..t..t.t...",
-        "...EB..t.EB.EB..",
-        "...CB.LMMCB.CB..",
-        "...CB.DDDCB.CB..",
-        "...CB..t.CB.CB..",
-        "...CB..t.CB.CB..",
-        "...CB..t.CB.AA..",
-        "...AA..t.CB.....",
-        "......LM.CB.....",
-        "......MD.AA.....",
-        "......DO........",
-        "................",
-    ], tube, line, WOOD)
-    # Tubes on the left, string on the right, and wood for the disc, the clapper and the arm below them.
-    img = Image.new("RGBA", (16, 16), rgb(WOOD["M"]))
-    for y in range(16):
-        for x in range(16):
-            if y < 8:
-                key = "ECB"[min(x, 2)] if x < 8 else "tu"[y % 2]
-                img.putpixel((x, y), rgb({**tube, **line}[key]))
-            elif (x * 3 + y * 5) % 7 < 2 or y == 15:
-                img.putpixel((x, y), rgb(WOOD["L" if y % 2 else "D"]))
-    save("block/wind_chimes", img)
-    small_parts(tube, line)
+    for stage, p in AGED.items():
+        if stage:
+            tube = dict(A=p["o"], B=p["d"], C=p["l"], E=p["h"])
+        art(f"item/{stage}wind_chimes", [
+            ".......tu.......",
+            "......t..u......",
+            "...OMMMMMMMMO...",
+            "...ODDDDDDDDO...",
+            "....t..t..t.t...",
+            "...EB..t.EB.EB..",
+            "...CB.LMMCB.CB..",
+            "...CB.DDDCB.CB..",
+            "...CB..t.CB.CB..",
+            "...CB..t.CB.CB..",
+            "...CB..t.CB.AA..",
+            "...AA..t.CB.....",
+            "......LM.CB.....",
+            "......MD.AA.....",
+            "......DO........",
+            "................",
+        ], tube, line, WOOD)
+        # Tubes on the left, string on the right, and wood for the disc, the clapper and the arm below them.
+        img = Image.new("RGBA", (16, 16), rgb(WOOD["M"]))
+        for y in range(16):
+            for x in range(16):
+                if y < 8:
+                    key = "ECB"[min(x, 2)] if x < 8 else "tu"[y % 2]
+                    img.putpixel((x, y), rgb({**tube, **line}[key]))
+                elif (x * 3 + y * 5) % 7 < 2 or y == 15:
+                    img.putpixel((x, y), rgb(WOOD["L" if y % 2 else "D"]))
+        save(f"block/{stage}wind_chimes", img)
+        small_parts(stage, tube, line)
 
 
-def small_parts(tube, line):
-    """64x64, laid out like the skins of creatures: see client/SmallParts.java for what is where."""
+def small_parts(stage, tube, line):
+    """64x64, laid out like the skins of creatures: see client/SmallParts.java for what is where. Only the tubes turn green."""
     img = Image.new("RGBA", (64, 64), CLEAR)
 
     def fill(x0, y0, w, h, tone):
@@ -577,7 +580,7 @@ def small_parts(tube, line):
     fill(12, 15, 5, 3, lambda x, y: WOOD["L" if y == 0 else "M" if y == 1 else "D"])
     fill(0, 32, 35, 18, grain(WOOD))
     fill(28, 0, 34, 17, grain(POLE))
-    save("entity/small_parts", img)
+    save("entity/small_parts" + (f"_{stage[:-1]}" if stage else ""), img)
 
 
 def brellasmith():

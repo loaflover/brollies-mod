@@ -35,7 +35,7 @@ public final class BrolliesForgeClient {
             for (Item item : Content.UMBRELLAS.values()) ItemProperties.register(item, UmbrellaModels.PROPERTY, pose);
             ItemProperties.register(RainOutfit.Piece.HAT.item(), UmbrellaModels.PROPERTY, pose);
             ItemProperties.register(Content.UMBRELLAS.get(UmbrellaKind.WOOL), UmbrellaModels.PATTERN, (stack, level, entity, seed) -> UmbrellaModels.pattern(stack));
-            for (Item copper : List.of(Content.UMBRELLAS.get(UmbrellaKind.COPPER), Content.vaneItem, Content.lightningParasolItem)) {
+            for (Item copper : List.of(Content.UMBRELLAS.get(UmbrellaKind.COPPER), Content.vaneItem, Content.chimesItem, Content.lightningParasolItem)) {
                 ItemProperties.register(copper, UmbrellaModels.COPPER, (stack, level, entity, seed) -> UmbrellaModels.weathering(stack));
             }
         });

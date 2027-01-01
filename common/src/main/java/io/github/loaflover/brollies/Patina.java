@@ -13,6 +13,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -21,11 +22,13 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChangeOverTimeBlock;
+import net.minecraft.world.level.block.LightningRodBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.AABB;
 
 /**
  * How our copper things turn green: in the four steps of the game, as fast as the game's own copper blocks. Honeycomb keeps them as
@@ -62,7 +65,7 @@ public final class Patina {
     private static final String WAXED_KEY = "brollies_waxed";
 
     /** The clouds of small sparks the game shows for these. */
-    private static final int WAX_ON = 3003, WAX_OFF = 3004, SCRAPE = 3005;
+    private static final int WAX_ON = 3003, WAX_OFF = 3004, SCRAPE = 3005, SPARK = 3002;
 
     private Patina() {}
 
@@ -116,6 +119,62 @@ public final class Patina {
     private static int stage(BlockState state) {
         if (state.getBlock() instanceof Copper copper) return copper.counts(state) && !state.getValue(WAXED) ? state.getValue(STAGE).ordinal() : -1;
         return state.getBlock() instanceof ChangeOverTimeBlock<?> block && block.getAge() instanceof WeatheringCopper.WeatherState age ? age.ordinal() : -1;
+    }
+
+    /**
+     * Lightning cleans copper the way the game does it: the block it hits is as new again, and from there a few sparks jump from copper
+     * to copper and take one step of green off each. The game does not know our blocks, so the sparks are sent once more for them.
+     */
+    static void struck(ServerLevel level, BlockPos hit) {
+        if (!Config.copperAgeing) return;
+        BlockState state = level.getBlockState(hit);
+        boolean ours = state.getBlock() instanceof Copper;
+        if (!ours && !isGameCopper(state) && state.getBlock() instanceof LightningRodBlock) {
+            hit = hit.relative(state.getValue(LightningRodBlock.FACING).getOpposite());
+            state = level.getBlockState(hit);
+        }
+        if (!ours && !isGameCopper(state)) return;
+        if (ours && !state.getValue(WAXED)) ((Copper) state.getBlock()).change(level, hit, s -> s.setValue(STAGE, Stage.UNAFFECTED));
+        RandomSource random = level.random;
+        for (int sparks = 3 + random.nextInt(3); sparks > 0; sparks--) {
+            BlockPos at = hit;
+            for (int jumps = 1 + random.nextInt(8); jumps > 0 && at != null; jumps--) at = jump(level, at, ours);
+        }
+    }
+
+    private static boolean isGameCopper(BlockState state) {
+        //#if old
+        return state.getBlock() instanceof WeatheringCopper;
+        //#else
+        //$ return state.getBlock() instanceof WeatheringCopper || net.minecraft.world.item.HoneycombItem.WAX_OFF_BY_BLOCK.get().containsKey(state.getBlock());
+        //#endif
+    }
+
+    /** To the first copper found around here, or null. all: also cleans the game's own. */
+    private static BlockPos jump(ServerLevel level, BlockPos from, boolean all) {
+        for (BlockPos near : BlockPos.randomInCube(level.random, 10, from, 1)) {
+            BlockState state = level.getBlockState(near);
+            if (stage(state) < 0) continue;
+            BlockPos at = near.immutable();
+            if (state.getBlock() instanceof Copper copper) {
+                if (state.getValue(STAGE) != Stage.UNAFFECTED) copper.change(level, at, s -> s.setValue(STAGE, s.getValue(STAGE).step(-1)));
+            } else if (all) WeatheringCopper.getPrevious(state).ifPresent(younger -> level.setBlockAndUpdate(at, younger));
+            if (all || state.getBlock() instanceof Copper) level.levelEvent(SPARK, at, -1);
+            return at;
+        }
+        return null;
+    }
+
+    /** Copper umbrellas held by someone who is hit. The box is the one the game uses. */
+    public static void struckHolders(ServerLevel level, LightningBolt bolt) {
+        if (!Config.copperAgeing) return;
+        AABB hit = new AABB(bolt.getX() - 3, bolt.getY() - 3, bolt.getZ() - 3, bolt.getX() + 3, bolt.getY() + 9, bolt.getZ() + 3);
+        for (LivingEntity holder : level.getEntitiesOfClass(LivingEntity.class, hit, LivingEntity::isAlive)) {
+            for (InteractionHand hand : InteractionHand.values()) {
+                ItemStack held = holder.getItemInHand(hand);
+                if (isUmbrella(held) && !isWaxed(held) && stage(held) != Stage.UNAFFECTED) write(held, Stage.UNAFFECTED, false);
+            }
+        }
     }
 
     private static boolean isAxe(ItemStack stack) {

@@ -39,6 +39,24 @@ def chime(rnd):
     return out + tap
 
 
+def dull_chime(rnd):
+    """The same tube with a first coat of green: a little lower, the bright overtones mostly gone, and it does not ring as long."""
+    t = seconds(1.9)
+    f = CHIME * 2 ** (-0.6 / 12) * (1 + rnd.uniform(-0.0012, 0.0012))
+    out = ring(t, [(f, 1, 0.42), (f * 1.003, 0.30, 0.46), (f * 2.74, 0.13 * rnd.uniform(0.7, 1.2), 0.12), (f * 5.38, 0.02, 0.04)], 0.003)
+    tap = soft_noise(rnd, len(t), 16) * np.exp(-t / 0.006) * 0.07
+    return out + tap
+
+
+def muffled_chime(rnd):
+    """A thick crust: more of a knock than a ring. Every tube is a few hundredths of a tone off, and its two halves no longer agree."""
+    t = seconds(0.9)
+    f = CHIME * 2 ** ((-1.1 + rnd.uniform(-0.14, 0.14)) / 12)
+    out = ring(t, [(f, 1, 0.13), (f * 1.013, 0.40, 0.15), (f * 2.66, 0.05, 0.04)], 0.004)
+    knock = soft_noise(rnd, len(t), 34) * np.exp(-t / 0.012) * 0.16
+    return out + knock
+
+
 def drum(rnd):
     """A steel tongue. It is tuned so that its overtones are an octave and a twelfth, and a drop hits it softly."""
     t = seconds(2.2)
@@ -114,7 +132,8 @@ def save(name, wave):
                     "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", "4", str(file)], input=wave.astype("<f4").tobytes(), check=True)
 
 
-SOUNDS = {"block.wind_chimes.ring": ("wind_chimes", chime, 3), "block.rain_drum.note": ("rain_drum", drum, 3),
+SOUNDS = {"block.wind_chimes.ring": ("wind_chimes", chime, 3), "block.wind_chimes.ring_exposed": ("wind_chimes_exposed", dull_chime, 3), "block.wind_chimes.ring_weathered": ("wind_chimes_weathered", muffled_chime, 3),
+          "block.rain_drum.note": ("rain_drum", drum, 3),
           "block.mushroom_parasol.bounce": ("mushroom_bounce", bounce, 2), "block.canopy.snow": ("snow_slide", snow_slide, 3),
           "entity.sky_lantern.release": ("sky_lantern", lantern, 3),
           "block.weather_vane.creak": ("weather_vane", creak, 3)}

@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Properties;
 
-/** Fourteen on/off switches in config/brollies.properties. Read once at start-up. */
+/** Fifteen on/off switches in config/brollies.properties. Read once at start-up. */
 public final class Config {
     public static boolean villagers = true;
     public static boolean lightning = true;
@@ -24,6 +24,7 @@ public final class Config {
     public static boolean shops = true;
     public static boolean villagersRelax = true;
     public static boolean copperAgeing = true;
+    public static boolean silentChimes = true;
 
     private Config() {}
 
@@ -53,8 +54,9 @@ public final class Config {
         shops = flag(read, "village_shops");
         villagersRelax = flag(read, "villagers_relax");
         copperAgeing = flag(read, "copper_ageing");
+        silentChimes = flag(read, "silent_chimes");
         if (read.keySet().containsAll(List.of("villagers", "lightning", "durability", "slow_falling", "campfire_lift", "monsters", "chimes", "drips", "any_armor", "christmas",
-                "pets", "village_shops", "villagers_relax", "copper_ageing"))) return;
+                "pets", "village_shops", "villagers_relax", "copper_ageing", "silent_chimes"))) return;
         try {
             Files.createDirectories(configDir);
             Files.writeString(file, """
@@ -103,9 +105,13 @@ public final class Config {
                     # its own switch for this one, the game rule brollies:villagers_relax. What is here counts for worlds that do not have it yet.
                     villagers_relax=%s
 
-                    # Copper umbrellas, lightning parasols and weather vanes slowly turn green. Set on the server.
+                    # Copper umbrellas, lightning parasols, weather vanes and wind chimes slowly turn green, and lightning cleans them. Set on the server.
                     copper_ageing=%s
-                    """.formatted(villagers, lightning, durability, slowFalling, campfireLift, monsters, chimes, drips, anyArmor, christmas, pets, shops, villagersRelax, copperAgeing));
+
+                    # Wind chimes that are all green make no sound. Each world has its own switch for this one,
+                    # the game rule brollies:silent_chimes. What is here counts for worlds that do not have it yet.
+                    silent_chimes=%s
+                    """.formatted(villagers, lightning, durability, slowFalling, campfireLift, monsters, chimes, drips, anyArmor, christmas, pets, shops, villagersRelax, copperAgeing, silentChimes));
         } catch (IOException e) {
             Brollies.LOG.warn("Could not write {}", file, e);
         }

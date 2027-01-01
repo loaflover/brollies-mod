@@ -19,14 +19,16 @@ import net.minecraft.world.level.GameRules;
 //$ import net.minecraft.world.level.gamerules.GameRuleTypeVisitor;
 //#endif
 
-/** What mobs do with our things. Each is a game rule, so every world has its own setting. A world that has none yet takes it from the settings file. */
+/** What mobs do with our things, and whether green chimes are silent. Each is a game rule, so every world has its own setting. A world that has none yet takes it from the settings file. */
 public enum Switch {
     VILLAGERS_RELAX("villagers_relax", () -> Config.villagersRelax),
     PETS_SHELTER("pets_shelter", () -> Config.pets),
-    MONSTER_UMBRELLAS("monster_umbrellas", () -> Config.monsters);
+    MONSTER_UMBRELLAS("monster_umbrellas", () -> Config.monsters),
+    SILENT_CHIMES("silent_chimes", () -> Config.silentChimes, false);
 
     private final String id;
     private final BooleanSupplier start;
+    private final boolean mobs;
     //#if old
     private GameRules.Key<GameRules.BooleanValue> rule;
     //#else
@@ -34,8 +36,13 @@ public enum Switch {
     //#endif
 
     Switch(String id, BooleanSupplier start) {
+        this(id, start, true);
+    }
+
+    Switch(String id, BooleanSupplier start, boolean mobs) {
         this.id = id;
         this.start = start;
+        this.mobs = mobs;
     }
 
     /** Only the server knows. */
@@ -51,7 +58,7 @@ public enum Switch {
     /** The name is written as the newer versions of the game write it. */
     static void register() {
         for (Switch each : values()) {
-            each.rule = GameRulesInvoker.brollies$register(Brollies.ID + ":" + each.id, GameRules.Category.MOBS, BooleanValueInvoker.brollies$create(each.start.getAsBoolean()));
+            each.rule = GameRulesInvoker.brollies$register(Brollies.ID + ":" + each.id, each.mobs ? GameRules.Category.MOBS : GameRules.Category.MISC, BooleanValueInvoker.brollies$create(each.start.getAsBoolean()));
         }
     }
     //#else
@@ -60,7 +67,7 @@ public enum Switch {
     //$
     //$ public static void register(BiConsumer<Identifier, GameRule<Boolean>> out) {
     //$     for (Switch each : values()) {
-    //$         each.rule = new GameRule<>(GameRuleCategory.MOBS, GameRuleType.BOOL, BooleanArgument.INSTANCE, GameRuleTypeVisitor::visitBoolean, VALUE,
+    //$         each.rule = new GameRule<>(each.mobs ? GameRuleCategory.MOBS : GameRuleCategory.MISC, GameRuleType.BOOL, BooleanArgument.INSTANCE, GameRuleTypeVisitor::visitBoolean, VALUE,
     //$                 on -> on ? 1 : 0, each.start.getAsBoolean(), FeatureFlagSet.of());
     //$         out.accept(Brollies.id(each.id), each.rule);
     //$     }

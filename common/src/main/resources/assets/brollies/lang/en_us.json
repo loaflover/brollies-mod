@@ -118,5 +118,11 @@
   "gamerule.brollies:monster_umbrellas": "Monsters with umbrellas",
   "gamerule.brollies:monster_umbrellas.description": "Some monsters that spawn in the rain hold an umbrella. Those that have one already keep it",
   "gamerule.brollies.monster_umbrellas": "Monsters with umbrellas",
-  "gamerule.brollies.monster_umbrellas.description": "Some monsters that spawn in the rain hold an umbrella. Those that have one already keep it"
+  "gamerule.brollies.monster_umbrellas.description": "Some monsters that spawn in the rain hold an umbrella. Those that have one already keep it",
+  "gamerule.brollies:silent_chimes": "Green chimes are silent",
+  "gamerule.brollies:silent_chimes.description": "Fully oxidized wind chimes make no sound. When turned off they still ring, but dull",
+  "gamerule.brollies.silent_chimes": "Green chimes are silent",
+  "gamerule.brollies.silent_chimes.description": "Fully oxidized wind chimes make no sound. When turned off they still ring, but dull",
+  "subtitles.brollies.block.wind_chimes.ring_exposed": "Wind chimes ring",
+  "subtitles.brollies.block.wind_chimes.ring_weathered": "Wind chimes clink"
 }

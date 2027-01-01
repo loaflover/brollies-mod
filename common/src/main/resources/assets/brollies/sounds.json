@@ -7,6 +7,22 @@
       "brollies:wind_chimes3"
     ]
   },
+  "block.wind_chimes.ring_exposed": {
+    "subtitle": "subtitles.brollies.block.wind_chimes.ring_exposed",
+    "sounds": [
+      "brollies:wind_chimes_exposed1",
+      "brollies:wind_chimes_exposed2",
+      "brollies:wind_chimes_exposed3"
+    ]
+  },
+  "block.wind_chimes.ring_weathered": {
+    "subtitle": "subtitles.brollies.block.wind_chimes.ring_weathered",
+    "sounds": [
+      "brollies:wind_chimes_weathered1",
+      "brollies:wind_chimes_weathered2",
+      "brollies:wind_chimes_weathered3"
+    ]
+  },
   "block.rain_drum.note": {
     "subtitle": "subtitles.brollies.block.rain_drum.note",
     "sounds": [

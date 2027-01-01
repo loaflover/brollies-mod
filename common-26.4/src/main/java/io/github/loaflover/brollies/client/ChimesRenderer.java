@@ -34,7 +34,7 @@ public class ChimesRenderer implements BlockEntityRenderer<ChimesBlockEntity, Ch
 
     @Override
     public void submit(State state, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
-        SmallParts.chimes(state.look, pose, part -> out.submitModelPart(part, pose, RenderTypes.entityCutout(SmallParts.TEXTURE), state.lightCoords, OverlayTexture.NO_OVERLAY, null));
+        SmallParts.chimes(state.look, pose, part -> out.submitModelPart(part, pose, RenderTypes.entityCutout(state.look.texture()), state.lightCoords, OverlayTexture.NO_OVERLAY, null));
     }
 
     /** NeoForge asks this to know when it is out of view. The string and the arm stick out. */

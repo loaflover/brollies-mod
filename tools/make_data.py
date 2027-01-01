@@ -76,7 +76,7 @@ SMITH_SELLS = {1: [("paper_umbrella", 1, 2, 12, 1, None), ("umbrella", 1, 4, 12,
 DYES = ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")
 PARASOLS = [n for n in RECIPES if n.endswith("parasol")]
 # Things that turn green. Their items remember it.
-COPPER = ("lightning_parasol", "weather_vane")
+COPPER = ("lightning_parasol", "weather_vane", "wind_chimes")
 UMBRELLAS = [f"{MOD}:{n}" for n in RECIPES if n.endswith("brella")]
 
 
@@ -201,7 +201,7 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
         write(base, f"{MOD}/loot_table{s}/blocks/{block}.json", shorter(loot) if newest else loot)
 
     write(base, f"minecraft/tags/block{s}/mineable/axe.json", tag(*(f"{MOD}:{b}" for b in (*(p for p in PARASOLS if p not in COPPER), "awning", "wind_chimes", "rain_sensor", "deck_chair"))))
-    write(base, f"minecraft/tags/block{s}/mineable/pickaxe.json", tag(f"{MOD}:umbrella_stand", f"{MOD}:rain_drum", *(f"{MOD}:{b}" for b in COPPER)))
+    write(base, f"minecraft/tags/block{s}/mineable/pickaxe.json", tag(f"{MOD}:umbrella_stand", f"{MOD}:rain_drum", *(f"{MOD}:{b}" for b in COPPER if b != "wind_chimes")))
     write(base, "minecraft/tags/point_of_interest_type/acquirable_job_site.json", tag(f"{MOD}:brellasmith"))
     # The game would lay its snow in the block above, half inside the cloth. SnowLoad.java takes care of it instead.
     write(base, f"minecraft/tags/block{s}/{'cannot_support_snow_layer' if newer else 'snow_layer_cannot_survive_on'}.json", tag(*(f"{MOD}:{b}" for b in (*PARASOLS, "awning"))))

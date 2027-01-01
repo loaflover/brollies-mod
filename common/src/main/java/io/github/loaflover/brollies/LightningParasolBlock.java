@@ -63,6 +63,7 @@ public class LightningParasolBlock extends ParasolBlock implements Patina.Copper
     /** Called for each lightning before it does anything. */
     public static void catches(ServerLevel level, LightningBolt bolt) {
         BlockPos top = BlockPos.containing(bolt.getX(), bolt.getY() - 1.0E-6, bolt.getZ());
+        Patina.struck(level, top);
         BlockState state = level.getBlockState(top);
         if (!(state.getBlock() instanceof LightningParasolBlock parasol) || !isTop(state)) return;
         bolt.setVisualOnly(true); // no fire, and nobody is hurt

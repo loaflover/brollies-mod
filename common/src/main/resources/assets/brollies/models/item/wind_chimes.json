@@ -2,5 +2,25 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "brollies:item/wind_chimes"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "brollies:weathering": 0.1
+      },
+      "model": "brollies:item/exposed_wind_chimes"
+    },
+    {
+      "predicate": {
+        "brollies:weathering": 0.2
+      },
+      "model": "brollies:item/weathered_wind_chimes"
+    },
+    {
+      "predicate": {
+        "brollies:weathering": 0.3
+      },
+      "model": "brollies:item/oxidized_wind_chimes"
+    }
+  ]
 }

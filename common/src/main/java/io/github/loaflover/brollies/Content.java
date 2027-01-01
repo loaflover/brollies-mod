@@ -64,6 +64,8 @@ public final class Content {
     public static EntityType<SeatEntity> seatEntity;
     public static EntityType<SkyLantern> lanternEntity;
     public static SoundEvent chimeSound;
+    public static SoundEvent dullChimeSound;
+    public static SoundEvent muffledChimeSound;
     public static SoundEvent drumSound;
     public static SoundEvent bounceSound;
     public static SoundEvent snowSound;
@@ -100,6 +102,8 @@ public final class Content {
     /** Made by tools/make_sounds.py. */
     public static void sounds(BiConsumer<ResourceLocation, SoundEvent> out) {
         chimeSound = sound(out, "block.wind_chimes.ring");
+        dullChimeSound = sound(out, "block.wind_chimes.ring_exposed");
+        muffledChimeSound = sound(out, "block.wind_chimes.ring_weathered");
         drumSound = sound(out, "block.rain_drum.note");
         bounceSound = sound(out, "block.mushroom_parasol.bounce");
         snowSound = sound(out, "block.canopy.snow");

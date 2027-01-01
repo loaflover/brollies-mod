@@ -4,7 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.loaflover.brollies.Brollies;
 import io.github.loaflover.brollies.ChimesBlockEntity;
+import io.github.loaflover.brollies.Patina;
 import io.github.loaflover.brollies.WindChimesBlock;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -21,6 +24,15 @@ import net.minecraft.world.level.Level;
  */
 public final class SmallParts {
     public static final ResourceLocation TEXTURE = Brollies.id("textures/entity/small_parts.png");
+    /** The same picture, only the tubes are greener. */
+    private static final Map<Patina.Stage, ResourceLocation> AGED = new EnumMap<>(Patina.Stage.class);
+
+    static {
+        for (Patina.Stage stage : Patina.Stage.values()) {
+            AGED.put(stage, stage == Patina.Stage.UNAFFECTED ? TEXTURE : Brollies.id("textures/entity/small_parts_" + stage.getSerializedName() + ".png"));
+        }
+    }
+
     /** Where the tubes hang, in pixels from the middle, and how long they are. */
     private static final float[][] TUBES = {{-2.2F, -2.2F, 6.5F}, {2.2F, -2.2F, 8}, {2.2F, 2.2F, 9}, {-2.2F, 2.2F, 7.3F}};
     private static final float TUBE = 9;
@@ -71,17 +83,24 @@ public final class SmallParts {
         private float clapper;
         private int clapperTo;
         private float lag;
+        private ResourceLocation texture = TEXTURE;
+
+        public ResourceLocation texture() {
+            return texture;
+        }
 
         public void update(ChimesBlockEntity chimes, float partialTick) {
             Level level = chimes.getLevel();
             hang = null;
             if (level == null) return;
+            texture = AGED.get(chimes.getBlockState().getValue(Patina.STAGE));
             held = chimes.getBlockState().getValue(WindChimesBlock.HELD);
             hang = WindChimesBlock.hang(chimes.getBlockState(), level, chimes.getBlockPos());
             float time = level.getGameTime() % 24000 + partialTick;
             int own = chimes.own();
             // A gentle breeze, more in the rain, and a real wind in a thunderstorm.
             float wind = (1.2F + 2.8F * level.getRainLevel(partialTick) + 4 * level.getThunderLevel(partialTick)) * (0.6F + chimes.gust(time));
+            if (WindChimesBlock.isSilent(chimes.getBlockState())) wind *= 0.12F; // stuck
             bodyX = wind * Mth.sin(time * SWAY_SPEED + own);
             bodyZ = wind * 0.7F * Mth.sin(time * SWAY_SPEED * 2 + own * 3);
             lag = wind * 0.6F * Mth.sin(time * SWAY_SPEED * 3 + own * 2);

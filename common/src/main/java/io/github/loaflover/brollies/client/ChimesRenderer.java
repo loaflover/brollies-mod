@@ -17,8 +17,8 @@ public class ChimesRenderer implements BlockEntityRenderer<ChimesBlockEntity> {
 
     @Override
     public void render(ChimesBlockEntity chimes, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(SmallParts.TEXTURE));
         look.update(chimes, partialTick);
+        VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(look.texture()));
         SmallParts.chimes(look, pose, part -> part.render(pose, out, light, overlay));
     }
 

@@ -63,6 +63,10 @@ public class ChimesBlockEntity extends BlockEntity {
 
     void tick(Level level) {
         if (!Config.chimes) return;
+        if (WindChimesBlock.isSilent(getBlockState())) {
+            tune = null;
+            return;
+        }
         long now = level.getGameTime();
         RandomSource random = level.random;
         if (tune == null) {
@@ -89,7 +93,7 @@ public class ChimesBlockEntity extends BlockEntity {
     private void ring(Level level, int step, float loudness) {
         strike(level, Math.floorMod(step, TUBES), 0.4F + loudness);
         BlockPos pos = getBlockPos();
-        level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, Content.chimeSound, SoundSource.BLOCKS, loudness, pitch(step), false);
+        level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, WindChimesBlock.sound(getBlockState()), SoundSource.BLOCKS, loudness, pitch(step), false);
     }
 
     /** Someone pushed the chimes. Everybody hears that, but only their own chimes are seen to move. */

@@ -7,7 +7,40 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "brollies:wind_chimes"
+          "name": "brollies:wind_chimes",
+          "modifier": [
+            {
+              "type": "minecraft:copy_state",
+              "block": "brollies:wind_chimes",
+              "properties": [
+                "weathering"
+              ],
+              "condition": {
+                "type": "minecraft:inverted",
+                "term": {
+                  "type": "minecraft:match_block",
+                  "blocks": "brollies:wind_chimes",
+                  "state": {
+                    "weathering": "unaffected"
+                  }
+                }
+              }
+            },
+            {
+              "type": "minecraft:copy_state",
+              "block": "brollies:wind_chimes",
+              "properties": [
+                "waxed"
+              ],
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "brollies:wind_chimes",
+                "state": {
+                  "waxed": "true"
+                }
+              }
+            }
+          ]
         }
       ],
       "condition": {

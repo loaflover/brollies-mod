@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
+    "weathering=unaffected": {
       "model": "brollies:block/wind_chimes"
+    },
+    "weathering=exposed": {
+      "model": "brollies:block/exposed_wind_chimes"
+    },
+    "weathering=weathered": {
+      "model": "brollies:block/weathered_wind_chimes"
+    },
+    "weathering=oxidized": {
+      "model": "brollies:block/oxidized_wind_chimes"
     }
   }
 }
