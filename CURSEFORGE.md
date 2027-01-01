@@ -46,12 +46,12 @@ Parasols and awnings also work with redstone. Snow piles up on them, and if you 
 
 ### Settings
 
-You can switch these off for each world with game rules:
+Each world has its own game rules for these:
 
-- `brollies:villagers_relax`
-- `brollies:pets_shelter`
-- `brollies:monster_umbrellas`
-- `brollies:silent_chimes`
+- `brollies:villagers_relax`: villagers sit down in deck chairs and take shelter
+- `brollies:pets_shelter`: cats and dogs look for a dry place
+- `brollies:monster_umbrellas`: monsters carry umbrellas
+- `brollies:silent_chimes`: fully green wind chimes make no sound
 
 Everything else is in `config/brollies.properties`.
 
