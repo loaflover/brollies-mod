@@ -65,8 +65,21 @@ public final class UmbrellaModels {
     public static int bulbTint(BlockState state, int bulb) {
         if (bulb < 0 || bulb >= StringLightsBlock.BULBS) return -1;
         DyeColor colour = StringLightsBlock.colourOf(state, bulb);
-        int rgb = colour == DyeColor.WHITE ? state.is(Content.lights) ? 0xFFDF9A : 0xFFF0D2 : Compat.dyeColour(colour);
-        return state.getValue(StringLightsBlock.LIT) ? paler(rgb) : 0xFF000000 | (rgb >> 2 & 0x3F3F3F) + 0x101010;
+        int rgb = colour == DyeColor.WHITE ? state.is(Content.lights) ? 0xFFDF9A : 0xFFF0D2
+                : colour == DyeColor.GREEN ? 0x3F9F38 : Compat.dyeColour(colour); // green dye is olive, and no lamp is
+        return state.getValue(StringLightsBlock.LIT) ? shining(rgb) : 0xFF000000 | (rgb >> 2 & 0x3F3F3F) + 0x101010;
+    }
+
+    /** As bright as the colour gets, and a little to white. */
+    private static int shining(int rgb) {
+        int most = Math.max(rgb & 0xFF, Math.max(rgb >> 8 & 0xFF, rgb >> 16 & 0xFF));
+        float more = Math.min(2, 245F / most);
+        int out = 0xFF000000;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            int part = Math.min(255, (int) ((rgb >> shift & 0xFF) * more));
+            out |= part + (255 - part) / 8 << shift;
+        }
+        return out;
     }
 
     /** Part of the way to white, because light looks paler than paint. */
