@@ -1,0 +1,19 @@
+{
+  "parent": "brollies:root",
+  "display": {
+    "icon": {
+      "id": "brollies:phantom_umbrella"
+    },
+    "title": {
+      "translate": "advancements.brollies.smoke.title"
+    },
+    "description": {
+      "translate": "advancements.brollies.smoke.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

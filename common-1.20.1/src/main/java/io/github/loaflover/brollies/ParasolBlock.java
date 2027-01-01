@@ -25,7 +25,7 @@ public class ParasolBlock extends ParasolBlockBase {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         InteractionResult result = useOn(level, pos, player, hand);
-        return result.consumesAction() || isTool(player.getItemInHand(hand)) ? result : toggle(level, pos);
+        return result.consumesAction() || isTool(player.getItemInHand(hand)) ? result : toggle(level, pos, player);
     }
 
     @Override

@@ -331,7 +331,7 @@ public abstract class ParasolBlockBase extends Block implements Canopy, EntityBl
         return out;
     }
 
-    protected static InteractionResult toggle(Level level, BlockPos pos) {
+    protected static InteractionResult toggle(Level level, BlockPos pos, Player player) {
         BlockPos base = end(level, pos, false);
         BlockPos top = end(level, pos, true);
         if (base == null || top == null) return InteractionResult.PASS;
@@ -340,7 +340,7 @@ public abstract class ParasolBlockBase extends Block implements Canopy, EntityBl
             boolean open = !old.getValue(OPEN);
             changeAll(level, base, top, s -> s.setValue(OPEN, open));
             flap(level, top, open);
-            if (!open) SnowLoad.slideOff(level, List.of(top), List.of(old));
+            if (!open) SnowLoad.slideOff(level, List.of(top), List.of(old), player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -363,7 +363,7 @@ public abstract class ParasolBlockBase extends Block implements Canopy, EntityBl
         boolean on = powered;
         changeAll(level, base, top, s -> s.setValue(POWERED, on).setValue(OPEN, on));
         if (old.getValue(OPEN) != on) flap(level, top, on);
-        if (!on) SnowLoad.slideOff(level, List.of(top), List.of(old));
+        if (!on) SnowLoad.slideOff(level, List.of(top), List.of(old), null);
     }
 
     /** Raises the canopy by one block for one stick. */

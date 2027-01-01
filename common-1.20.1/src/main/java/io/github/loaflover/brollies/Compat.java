@@ -1,12 +1,14 @@
 package io.github.loaflover.brollies;
 
 import java.util.List;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -177,5 +179,11 @@ public final class Compat {
                 return stack;
             }
         });
+    }
+
+    /** Gives one part of an advancement. Nothing happens when they have it, or when a data pack has taken it out. */
+    static void award(ServerPlayer player, String name, String part) {
+        Advancement goal = player.server.getAdvancements().getAdvancement(Brollies.id(name));
+        if (goal != null) player.getAdvancements().award(goal, part);
     }
 }

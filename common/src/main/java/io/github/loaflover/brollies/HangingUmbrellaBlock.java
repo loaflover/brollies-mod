@@ -104,6 +104,7 @@ public class HangingUmbrellaBlock extends StandBlock implements Canopy {
                 ItemStack hung = player.getAbilities().instabuild ? held.copyWithCount(1) : held.split(1);
                 UmbrellaItemBase.setOpen(hung, true); // here they always hang open
                 stored.add(hung);
+                Goals.hungUp(player);
             }
             level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, 1.2F);
         }

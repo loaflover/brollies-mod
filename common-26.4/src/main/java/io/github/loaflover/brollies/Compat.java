@@ -4,6 +4,7 @@ import io.github.loaflover.brollies.mixin.CauldronDispatcherAccessor;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.core.component.DataComponents;
@@ -15,6 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.CommonColors;
 import net.minecraft.world.InteractionHand;
@@ -188,5 +190,11 @@ public final class Compat {
                 return stack;
             }
         });
+    }
+
+    /** Gives one part of an advancement. Nothing happens when they have it, or when a data pack has taken it out. */
+    static void award(ServerPlayer player, String name, String part) {
+        AdvancementHolder goal = player.level().getServer().getAdvancements().get(Brollies.id(name));
+        if (goal != null) player.getAdvancements().award(goal, part);
     }
 }

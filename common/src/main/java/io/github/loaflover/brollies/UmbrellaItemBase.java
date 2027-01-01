@@ -43,6 +43,11 @@ public abstract class UmbrellaItemBase extends Item {
         return kind.isNether() ? item.fireResistant() : item;
     }
 
+    @Override
+    public void onCraftedBy(ItemStack stack, Level level, Player player) {
+        Goals.crafted(player, stack);
+    }
+
     public static boolean isOpen(ItemStack stack) {
         return stack.getItem() instanceof UmbrellaItemBase && !Compat.extra(stack).getBoolean(CLOSED_KEY);
     }

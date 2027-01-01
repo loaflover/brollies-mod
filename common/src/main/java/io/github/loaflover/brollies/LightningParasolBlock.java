@@ -71,6 +71,7 @@ public class LightningParasolBlock extends ParasolBlock implements Patina.Copper
         if (base == null) return;
         parasol.power(level, base, top, true);
         level.scheduleTick(base, parasol, PULSE_TICKS);
+        Goals.caught(level, top);
         level.levelEvent(SPARKS, top.above(), Direction.Axis.Y.ordinal());
     }
 

@@ -1,0 +1,19 @@
+{
+  "parent": "brollies:pattern",
+  "display": {
+    "icon": {
+      "id": "brollies:umbrella_stand"
+    },
+    "title": {
+      "translate": "advancements.brollies.trade.title"
+    },
+    "description": {
+      "translate": "advancements.brollies.trade.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

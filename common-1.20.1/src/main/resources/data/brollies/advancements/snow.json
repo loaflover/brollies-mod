@@ -1,0 +1,19 @@
+{
+  "parent": "brollies:clothesline",
+  "display": {
+    "icon": {
+      "item": "brollies:awning"
+    },
+    "title": {
+      "translate": "advancements.brollies.snow.title"
+    },
+    "description": {
+      "translate": "advancements.brollies.snow.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

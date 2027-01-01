@@ -408,7 +408,7 @@ public class AwningBlock extends UsableBlock implements Canopy, EntityBlock {
             List<BlockState> before = row.stream().map(level::getBlockState).toList();
             changeRow(level, row, s -> s.setValue(OPEN, open));
             flap(level, pos, open);
-            if (!open) SnowLoad.slideOff(level, row, before);
+            if (!open) SnowLoad.slideOff(level, row, before, player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -466,7 +466,7 @@ public class AwningBlock extends UsableBlock implements Canopy, EntityBlock {
         List<BlockState> before = row.stream().map(level::getBlockState).toList();
         changeRow(level, row, s -> s.setValue(POWERED, on).setValue(OPEN, on));
         if (now.getValue(OPEN) != on) flap(level, pos, on);
-        if (!on) SnowLoad.slideOff(level, row, before);
+        if (!on) SnowLoad.slideOff(level, row, before, null);
     }
 
     /** Keeps the snow that lies on it. */

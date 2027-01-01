@@ -1,0 +1,32 @@
+{
+  "parent": "brollies:root",
+  "display": {
+    "icon": {
+      "id": "brollies:red_shroombrella"
+    },
+    "title": {
+      "translate": "advancements.brollies.shroombrellas.title"
+    },
+    "description": {
+      "translate": "advancements.brollies.shroombrellas.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "red": {
+      "trigger": "minecraft:impossible"
+    },
+    "brown": {
+      "trigger": "minecraft:impossible"
+    },
+    "crimson": {
+      "trigger": "minecraft:impossible"
+    },
+    "warped": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

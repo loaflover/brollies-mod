@@ -1,0 +1,19 @@
+{
+  "parent": "brollies:raincoat",
+  "display": {
+    "icon": {
+      "id": "brollies:sky_lantern"
+    },
+    "title": {
+      "translate": "advancements.brollies.sky_lantern.title"
+    },
+    "description": {
+      "translate": "advancements.brollies.sky_lantern.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

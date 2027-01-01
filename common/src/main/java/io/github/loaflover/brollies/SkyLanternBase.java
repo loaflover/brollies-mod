@@ -60,6 +60,7 @@ public abstract class SkyLanternBase extends Entity {
         // Not into a wall.
         if (!level.getBlockState(BlockPos.containing(to)).getCollisionShape(level, BlockPos.containing(to)).isEmpty()) to = from.add(0, -0.7, 0);
         release(level, to, colour, SoundSource.PLAYERS);
+        Goals.letGo(player);
     }
 
     /** Always true. */

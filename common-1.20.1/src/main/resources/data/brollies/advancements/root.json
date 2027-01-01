@@ -1,0 +1,19 @@
+{
+  "display": {
+    "icon": {
+      "item": "brollies:umbrella"
+    },
+    "title": {
+      "translate": "advancements.brollies.root.title"
+    },
+    "description": {
+      "translate": "advancements.brollies.root.description"
+    },
+    "background": "minecraft:textures/gui/advancements/backgrounds/adventure.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -56,6 +56,7 @@ public final class PetCoat {
             ItemStack old = worn.copy();
             pet.setItemSlot(PLACE, on ? held.copyWithCount(1) : ItemStack.EMPTY);
             if (on) {
+                Goals.dressedPet(player);
                 pet.setGuaranteedDrop(PLACE);
                 if (!player.getAbilities().instabuild) held.shrink(1);
             } else if (shears) Compat.damageHeld(player, hand);

@@ -1,6 +1,7 @@
 package io.github.loaflover.brollies;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -145,6 +146,7 @@ public final class Shelter {
             Patina.rainOn(entity, entity.getItemInHand(hand));
             wear(entity, hand, 1);
         }
+        if (entity instanceof ServerPlayer player && player.tickCount % 20 == 0 && rainReaches(player) && !isUnderParasol(player)) Goals.dry(player, player.getItemInHand(hand));
         if (Config.slowFalling || Config.campfireLift) glide(entity);
     }
 
@@ -179,6 +181,7 @@ public final class Shelter {
         entity.addEffect(new MobEffectInstance(MobEffects.LEVITATION, GLIDE_TICKS, LIFT_STRENGTH, false, false, false));
         entity.resetFallDistance();
         wear(entity, hand, GLIDE_WEAR);
+        if (entity instanceof Player player) Goals.rodeSmoke(player);
         return true;
     }
 

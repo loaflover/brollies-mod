@@ -1,0 +1,19 @@
+{
+  "parent": "brollies:root",
+  "display": {
+    "icon": {
+      "id": "brollies:pet_raincoat"
+    },
+    "title": {
+      "translate": "advancements.brollies.raincoat.title"
+    },
+    "description": {
+      "translate": "advancements.brollies.raincoat.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

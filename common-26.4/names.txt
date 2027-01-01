@@ -60,6 +60,8 @@ SoundEvents\.LEASH_KNOT_PLACE\b => SoundEvents.LEAD_TIED
 # The pose is turned with an axis and an angle
 [SmallParts.java] pose\.mulPose\(Axis\.(\w+)\.rotationDegrees\((.*)\)\); => pose.rotateDegrees(Axis.$1, $2);
 
+onCraftedBy\(ItemStack (\w+), Level level, Player player\) => onCraftedBy(ItemStack $1, Player player)
+
 # Snow, pets and shops
 level\.getGameRules\(\)\.getInt\(net\.minecraft\.world\.level\.GameRules\.RULE_SNOW_ACCUMULATION_HEIGHT\) => ((ServerLevel) level).getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MAX_SNOW_ACCUMULATION_HEIGHT)
 [VillageShops.java] registryOrThrow\( => lookupOrThrow(

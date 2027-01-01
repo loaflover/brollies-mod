@@ -34,7 +34,7 @@ public class ParasolBlock extends ParasolBlockBase {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        return toggle(level, pos);
+        return toggle(level, pos, player);
     }
 
     @Override

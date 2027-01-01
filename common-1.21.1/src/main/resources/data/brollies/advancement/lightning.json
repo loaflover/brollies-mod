@@ -1,0 +1,19 @@
+{
+  "parent": "brollies:smoke",
+  "display": {
+    "icon": {
+      "id": "brollies:lightning_parasol"
+    },
+    "title": {
+      "translate": "advancements.brollies.lightning.title"
+    },
+    "description": {
+      "translate": "advancements.brollies.lightning.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

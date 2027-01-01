@@ -12,6 +12,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -82,8 +83,8 @@ public final class SnowLoad {
         if (level.getBlockEntity(pos) instanceof StandBlockEntityBase stored && stored.snow() > 0) stored.setSnow(stored.snow() - 1);
     }
 
-    /** Everything slides off these canopies, which have just been closed. The state is how they were before. */
-    static void slideOff(Level world, List<BlockPos> canopies, List<BlockState> before) {
+    /** Everything slides off these canopies, which have just been closed. The state is how they were before. closer: who did it, or null for redstone. */
+    static void slideOff(Level world, List<BlockPos> canopies, List<BlockState> before, Player closer) {
         if (!(world instanceof ServerLevel level)) return;
         int total = 0;
         BlockPos loudest = null;
@@ -92,7 +93,7 @@ public final class SnowLoad {
             if (!isOpen(before.get(i)) || !(level.getBlockEntity(pos) instanceof StandBlockEntityBase stored) || stored.snow() == 0) continue;
             int load = stored.snow();
             stored.setSnow(0);
-            slideOff(level, pos, before.get(i), load);
+            slideOff(level, pos, before.get(i), load, closer);
             if (loudest == null) loudest = pos;
             total += load;
         }
@@ -101,7 +102,7 @@ public final class SnowLoad {
         }
     }
 
-    private static void slideOff(ServerLevel level, BlockPos pos, BlockState state, int load) {
+    private static void slideOff(ServerLevel level, BlockPos pos, BlockState state, int load, Player closer) {
         Canopy canopy = (Canopy) state.getBlock();
         RandomSource random = level.random;
         BlockParticleOption lumps = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState());
@@ -128,7 +129,10 @@ public final class SnowLoad {
             below.add(ground(level, pos.relative(state.getValue(AwningBlock.FACING)).relative(AwningBlock.fromSecondWall(state))));
         }
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, area.inflate(0.4, 0, 0.4), LivingEntity::isAlive)) {
-            if (!victim.isSpectator() && isOpenAbove(level, victim, pos.getY())) bury(level, victim, lumps);
+            if (!victim.isSpectator() && isOpenAbove(level, victim, pos.getY())) {
+                bury(level, victim, lumps);
+                if (closer != null && victim != closer) Goals.buried(closer);
+            }
         }
         for (int i = 0; i < load && !below.isEmpty(); i++) {
             BlockPos spot = below.get(random.nextInt(below.size()));

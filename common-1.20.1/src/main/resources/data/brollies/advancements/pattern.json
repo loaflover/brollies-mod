@@ -1,0 +1,19 @@
+{
+  "parent": "brollies:root",
+  "display": {
+    "icon": {
+      "item": "brollies:umbrella"
+    },
+    "title": {
+      "translate": "advancements.brollies.pattern.title"
+    },
+    "description": {
+      "translate": "advancements.brollies.pattern.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

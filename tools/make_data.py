@@ -75,6 +75,19 @@ SMITH_SELLS = {1: [("paper_umbrella", 1, 2, 12, 1, None), ("umbrella", 1, 4, 12,
                    ("rain_hat", 1, 5, 12, 10, None), ("rubber_boots", 1, 5, 12, 10, None), ("deck_chair", 1, 3, 12, 10, "coloured")],
                4: [("copper_umbrella", 1, 9, 6, 15, None), ("rain_sensor", 1, 6, 12, 15, None), ("raincoat", 1, 9, 12, 15, None), ("pet_raincoat", 1, 6, 12, 15, "coloured")],
                5: [("rain_drum", 1, 10, 12, 30, None), ("umbrella", 1, 12, 6, 30, "glowing")]}
+# Our advancements: parent, icon, title, what to do. Goals.java gives them.
+GOALS = {
+    "root": (None, "umbrella", "Brollies", "Stay dry under an umbrella in the rain"),
+    "pattern": ("root", "umbrella", "Make It Yours", "Craft an umbrella with a pattern"),
+    "trade": ("pattern", "umbrella_stand", "Shady Business", "Trade with a Brellasmith"),
+    "smoke": ("root", "phantom_umbrella", "Practically Perfect", "Ride campfire smoke with a phantom umbrella"),
+    "lightning": ("smoke", "lightning_parasol", "Better You Than Me", "Be there when lightning hits a lightning parasol"),
+    "clothesline": ("root", "clothesline", "Hung Out to Dry", "Hang an umbrella on a clothesline"),
+    "snow": ("clothesline", "awning", "Cold Shoulder", "Close a snowy awning or parasol on somebody"),
+    "raincoat": ("root", "pet_raincoat", "Raining Cats and Dogs", "Put a raincoat on your cat or dog"),
+    "sky_lantern": ("raincoat", "sky_lantern", "Up Past Bedtime", "Let a sky lantern go at night"),
+    "shroombrellas": ("root", "red_shroombrella", "Mushroom for One More", "Stay dry under all four shroombrellas"),
+}
 DYES = ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")
 PARASOLS = [n for n in RECIPES if n.endswith("parasol")]
 # Things that turn green. Their items remember it.
@@ -168,6 +181,18 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
             },
             "requirements": [["has_material", "has_the_recipe"]],
             "rewards": {"recipes": [f"{MOD}:{name}"]},
+        })
+
+    for name, (parent, icon, *_) in GOALS.items():
+        hard = name == "shroombrellas"
+        picture = "gui/advancements/backgrounds/adventure"
+        write(base, f"{MOD}/advancement{s}/{name}.json", {
+            **({"parent": f"{MOD}:{parent}"} if parent else {}),
+            "display": {"icon": {"id" if new else "item": f"{MOD}:{icon}"}, "title": {"translate": f"advancements.{MOD}.{name}.title"},
+                        "description": {"translate": f"advancements.{MOD}.{name}.description"}, **({"frame": "challenge"} if hard else {}),
+                        **({} if parent else {"background": f"minecraft:{picture}" if newer else f"minecraft:textures/{picture}.png"})},
+            "criteria": {part: {"trigger": "minecraft:impossible"} for part in (("red", "brown", "crimson", "warped") if hard else ("done",))},
+            **({"rewards": {"experience": 50}} if hard else {}),
         })
 
     for block in (*PARASOLS, "awning", "beach_towel", "deck_chair", "wind_chimes", "string_lights", "christmas_lights", "colorful_lights", "clothesline", "umbrella_stand", "rain_sensor", "rain_drum", "weather_vane"):
