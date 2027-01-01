@@ -4,7 +4,7 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "particle": "brollies:block/patio_parasol_cloth",
-    "pole": "brollies:block/patio_parasol_pole",
+    "pole": "minecraft:block/stripped_oak_log",
     "valley": "brollies:block/patio_parasol_valley",
     "valley_stripes": "brollies:block/patio_parasol_valley_stripes"
   },

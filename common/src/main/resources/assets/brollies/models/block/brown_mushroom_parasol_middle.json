@@ -3,7 +3,7 @@
   "ambientocclusion": false,
   "textures": {
     "particle": "minecraft:block/brown_mushroom_block",
-    "shroom": "brollies:block/brown_mushroom_parasol"
+    "stem": "minecraft:block/mushroom_stem"
   },
   "elements": [
     {
@@ -20,57 +20,57 @@
       "faces": {
         "north": {
           "uv": [
-            11.6875,
-            8.0,
-            12.3125,
-            10.0
+            5.0,
+            0.0,
+            10.0,
+            16.0
           ],
-          "texture": "#shroom"
+          "texture": "#stem"
         },
         "south": {
           "uv": [
-            11.6875,
-            8.0,
-            12.3125,
-            10.0
+            5.0,
+            0.0,
+            10.0,
+            16.0
           ],
-          "texture": "#shroom"
+          "texture": "#stem"
         },
         "east": {
           "uv": [
-            11.6875,
-            8.0,
-            12.3125,
-            10.0
+            5.0,
+            0.0,
+            10.0,
+            16.0
           ],
-          "texture": "#shroom"
+          "texture": "#stem"
         },
         "west": {
           "uv": [
-            11.6875,
-            8.0,
-            12.3125,
-            10.0
+            5.0,
+            0.0,
+            10.0,
+            16.0
           ],
-          "texture": "#shroom"
+          "texture": "#stem"
         },
         "up": {
           "uv": [
-            11.6875,
-            10.8125,
-            12.3125,
-            11.4375
+            5.0,
+            5.0,
+            10.0,
+            10.0
           ],
-          "texture": "#shroom"
+          "texture": "#stem"
         },
         "down": {
           "uv": [
-            11.6875,
-            10.8125,
-            12.3125,
-            11.4375
+            5.0,
+            5.0,
+            10.0,
+            10.0
           ],
-          "texture": "#shroom"
+          "texture": "#stem"
         }
       }
     }

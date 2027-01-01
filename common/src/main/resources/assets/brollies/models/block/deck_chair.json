@@ -3,8 +3,8 @@
   "ambientocclusion": false,
   "render_type": "minecraft:cutout",
   "textures": {
-    "particle": "brollies:block/deck_chair_wood",
-    "wood": "brollies:block/deck_chair_wood",
+    "particle": "minecraft:block/stripped_oak_log",
+    "wood": "minecraft:block/stripped_oak_log",
     "cloth": "brollies:block/deck_chair",
     "cloth_stripes": "brollies:block/deck_chair_stripes"
   },

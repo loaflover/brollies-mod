@@ -23,25 +23,20 @@ Folder: `assets/brollies/textures/item/`
 |---|---|---|
 | `patio_parasol.png` | Parasol icon without its stripes | |
 | `patio_parasol_stripes.png` | The stripes and outline of the icon | Draw in grey: the game colours it. Leave no pixel filled in both pictures |
-| `paper_umbrella.png` | Paper umbrella icon | |
-| `copper_umbrella.png` | Copper umbrella icon | `exposed_`, `weathered_` and `oxidized_copper_umbrella.png` are the greener ones |
 | `weather_vane.png`, `lightning_parasol.png` | Weather vane and lightning parasol icons | The greener ones have the same three words in front |
 | `sky_lantern.png`, `sky_lantern_paper.png` | Sky lantern icon: what keeps its own colour, and the paper | Draw the paper in grey: the game colours it |
 | `pet_raincoat.png`, `pet_raincoat_overlay.png` | Pet raincoat icon, and the parts that keep their own colour | **Use only greys** in the first |
-| `phantom_umbrella.png` | Phantom umbrella icon | |
-| `red_shroombrella.png`, `brown_`, `crimson_` and `warped_shroombrella.png` | Shroombrella icons | |
 | `red_mushroom_parasol.png`, `brown_`, `crimson_` and `warped_mushroom_parasol.png` | Mushroom parasol icons | |
 | `awning.png` | Awning icon without its stripes | |
 | `awning_stripes.png` | The stripes and outline of the icon | Draw in grey: the game colours it. Leave no pixel filled in both pictures |
-| `wind_chimes.png` | Wind chimes icon | |
-| `string_lights.png`, `clothesline.png` | String lights and clothesline icons | |
-| `pattern_stripes_icon.png` and the other `pattern_..._icon.png` | Patterns on the wool umbrella icon | **Use only greys**, and stay inside the shape of `umbrella_canopy.png` |
+| `wind_chimes.png` | Wind chimes icon | The greener ones have `exposed_`, `weathered_` or `oxidized_` in front |
+| `string_lights.png`, `christmas_lights.png`, `colorful_lights.png`, `clothesline.png` | String lights and clothesline icons | |
+| `umbrella_icon_cloth.png` and the other `_icon_cloth.png` | Cloth of an open umbrella in the inventory. The rest of that icon is the 3D umbrella itself | **Use only greys** in the one of the wool umbrella |
+| `pattern_stars_icon.png` and the other `pattern_..._icon.png` | The one big shape on an open umbrella icon, and the small one on a closed umbrella | **Use only greys** |
 | `rain_hat.png`, `raincoat.png`, `rubber_boots.png` | Rain outfit icons | **Use only greys.** The game adds the dye colour |
 | `rain_hat_overlay.png` and the other two `_overlay.png` | The parts that keep their own colour, laid over the icon | |
 | `beach_towel.png`, `deck_chair.png` | Towel and chair icons without their stripes | |
 | `beach_towel_stripes.png`, `deck_chair_stripes.png` | Their stripes | Draw in grey: the game colours them. Leave no pixel filled in both pictures |
-| `umbrella_handle.png` | Handle and tip of the wool umbrella icon | Drawn on top of the canopy below |
-| `umbrella_canopy.png` | Cloth of the wool umbrella icon | **Use only greys.** The game adds the dye colour |
 
 ## 2. Easy: block textures (16x16)
 
@@ -49,28 +44,22 @@ Folder: `assets/brollies/textures/block/`
 
 | File | What it is | Watch out for |
 |---|---|---|
-| `umbrella_stand_side.png` | Sides of the stand | Only the middle 10 columns and bottom 11 rows show |
-| `umbrella_stand_top.png` | Rim and inside floor of the stand | The rim is the 10x10 ring in the middle |
-| `patio_parasol_pole.png` | Parasol pole | Only the left 4 columns show |
-| `patio_parasol_base.png` | Parasol foot | Only the middle 8x8 shows |
 | `patio_parasol_cloth.png` | Parasol cloth, also used for the awning | The left and right edges must match, as it repeats |
 | `patio_parasol_corner.png` | The same cloth cut along the diagonal | Keep the see-through half exactly as it is |
 | `patio_parasol_fringe.png` | Fringe around the rim | Only the top 3 rows show |
 | `patio_parasol_cloth_stripes.png`, `_corner_stripes.png`, `_fringe_stripes.png` | The coloured stripes, laid over the three pictures above | Draw in grey: the game colours them |
-| `wind_chimes.png` | The bits that fly off when wind chimes break | |
 | `rain_drum_top.png` | Rain drum from above | The middle 10x10 is the raised part with the tongues |
 | `rain_drum_side.png` | Rain drum from the side | Only the top 8 rows show |
-| `lightning_parasol_cloth.png`, `_corner.png`, `_fringe.png`, `_pole.png` | Lightning parasol | Cut like the parasol's. The greener ones have `exposed_`, `weathered_` or `oxidized_` in front |
+| `lightning_parasol_cloth.png`, `_corner.png`, `_fringe.png` | Lightning parasol | Cut like the parasol's. The greener ones have `exposed_`, `weathered_` or `oxidized_` in front |
 | `lightning_parasol_rod_on.png` | Its rod in the moment it is hit | |
 | `weather_vane.png` | Foot and pole of the weather vane | The rooster itself is `textures/entity/weather_vane_....png` |
 | `string_lights.png` | String lights | Top left: the glass of a bulb, **only greys**. The 2x2 to its right: the socket. The bottom rows: the wire |
+| `string_lights_running_0.png` to `_2`, `string_lights_twinkling_0.png` to `_5` | The same picture once for each step of the light, one below the other | The `.mcmeta` beside each says how fast |
 | `clothesline.png` | Clothesline | Top half: the rope. Bottom half: the pegs |
 | `rain_sensor_top.png`, `rain_sensor_wet_top.png` | Rain sensor from above, dry and wet | |
 | `rain_sensor_inverted_top.png`, `rain_sensor_inverted_wet_top.png` | The same when reversed | |
 | `rain_sensor_side.png` | Rain sensor from the side | Only the bottom 6 rows show |
 | `beach_towel.png`, `deck_chair.png` and their `_stripes.png` | Cloth of the towel and the chair | Draw the stripes in grey: the game colours them |
-| `deck_chair_wood.png` | Frame of the deck chair | |
-| `snow_cover.png` | The snow on parasols and awnings | |
 
 ## 3. Medium: cloth and poles for the 3D umbrellas (16x16)
 
@@ -94,26 +83,27 @@ These cover the open umbrella in your hand and the closed one in the stand.
   Keep the wedge shape, or gaps will show where the sides meet.
 - On the poles, the left 4 columns are the shaft and columns 9 to 12 are the grip.
 
-**Shroombrellas** use one bigger picture each (64x64): `red_shroombrella_model.png`, and the same for `brown`, `crimson` and `warped`.
+## 4. What uses the game's own textures
 
-| Part of the picture | What it is |
+These have no picture of ours. They name a block of the game in their model, so they also change with a resource pack.
+
+| Part | Block of the game |
 |---|---|
-| Top left, 32x32 | The cap seen from above |
-| Top right, 32x32 | The gills seen from below |
-| Left, rows 33 to 48 | The sides of the cap |
-| Columns 41 to 46, below the gills | The stem |
-| Columns 49 to 54, below the gills | The folded cap in the stand |
+| Caps of the shroombrellas and mushroom parasols | `red_mushroom_block`, `brown_mushroom_block`, `nether_wart_block`, `warped_wart_block` |
+| Their spots | `mushroom_stem` on red, `shroomlight` on crimson and warped |
+| Their stems | `mushroom_stem`, `stripped_crimson_stem`, `stripped_warped_stem` |
+| Poles of parasols, the bar of awnings, frame of the deck chair | `stripped_oak_log` |
+| Foot of the patio parasol | `smooth_stone` |
+| Pole and foot of the lightning parasol, and the bits that fly off broken wind chimes | `copper_block`, `exposed_copper`, `weathered_copper`, `oxidized_copper` |
+| Umbrella stand | `terracotta`, `white_terracotta`, `brown_terracotta` |
+| Bottom of the rain sensor | `oak_planks` |
 
-**Mushroom parasols** use one 128x128 picture each, in `assets/brollies/textures/block/`: `red_mushroom_parasol.png`,
-`brown_mushroom_parasol.png`, `crimson_mushroom_parasol.png` and `warped_mushroom_parasol.png`.
+The game has no gills, so these are ours, in `textures/block/`: `shroombrella_gills.png` (32x32), `mushroom_parasol_gills.png` (48x48), and both with `glowing_` in front
+for the two from the Nether. Seen from below, with the stem in the middle.
 
-| Part of the picture | What it is |
-|---|---|
-| Top left, 48x48 | The cap seen from above |
-| Columns 65 to 112, top 48 rows | The gills seen from below |
-| Left, rows 65 to 80 | The sides of the cap |
-| Columns 65 to 80, rows 65 to 80 | The sides of the closed cap |
-| Columns 92 to 101, rows 65 to 94 | The stem, with its ends below row 84 |
+To change one of these parts, draw a picture, put it in `textures/block/` and write its name into `tools/make_models.py` (the word `SKINS`, `WOOD` or `COPPER`, or the function `stand`).
+
+## 5. Worn and moving things
 
 **The rain outfit when worn**: the hat is `rain_hat_worn.png` in `textures/item/`. Coat and boots are laid out like leather armor and are there three times, because the game keeps moving the folder:
 `common-1.20.1/src/main/resources/assets/minecraft/textures/models/armor/`, `common-1.21.1/src/main/resources/assets/brollies/textures/models/armor/` and
@@ -124,6 +114,7 @@ These cover the open umbrella in your hand and the closed one in the stand.
 | File | What it is |
 |---|---|
 | `small_parts.png` | Wind chimes, and the arms that hold them and the lanterns. Top left: the wooden disc. Below it: a tube, the string, the clapper and its sail. Lower half: the arm of the chimes. Top right: the arm of a lantern |
+| `snow_cover.png` (256x512) | The snow on parasols and awnings. `client/SnowCover.java` says what is where |
 | `weather_vane_unaffected.png`, `_exposed.png`, `_weathered.png`, `_oxidized.png` | The rooster and the arrow of the weather vane, in its four steps |
 | `sky_lantern.png`, `sky_lantern_flame.png` | The flying lantern: its paper, **only greys**, and the light in it |
 | `raincoat_cat.png`, `raincoat_wolf.png` and their `_trim.png` | The pet raincoats, laid out like the cat and the wolf. **Use only greys** in the ones without `_trim` |
@@ -132,7 +123,7 @@ These cover the open umbrella in your hand and the closed one in the stand.
 
 The shapes of the chimes are in `client/SmallParts.java`, not in a model file.
 
-## 4. The mod's icon (128x128)
+## 6. The mod's icon (128x128)
 
 | File | Where it shows |
 |---|---|

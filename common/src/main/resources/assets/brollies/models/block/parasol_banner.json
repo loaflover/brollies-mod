@@ -2,8 +2,8 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
   "textures": {
-    "particle": "brollies:block/patio_parasol_pole",
-    "pole": "brollies:block/patio_parasol_pole"
+    "particle": "minecraft:block/stripped_oak_log",
+    "pole": "minecraft:block/stripped_oak_log"
   },
   "elements": [
     {

@@ -2,8 +2,8 @@
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
   "textures": {
-    "particle": "brollies:block/oxidized_lightning_parasol_pole",
-    "pole": "brollies:block/oxidized_lightning_parasol_pole"
+    "particle": "minecraft:block/oxidized_copper",
+    "pole": "minecraft:block/oxidized_copper"
   },
   "elements": [
     {

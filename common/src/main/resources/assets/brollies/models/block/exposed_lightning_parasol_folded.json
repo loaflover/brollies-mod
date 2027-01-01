@@ -4,8 +4,8 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "particle": "brollies:block/exposed_lightning_parasol_cloth",
-    "pole": "brollies:block/exposed_lightning_parasol_pole",
-    "base": "brollies:block/exposed_lightning_parasol_cloth",
+    "pole": "minecraft:block/exposed_copper",
+    "base": "minecraft:block/exposed_copper",
     "cloth": "brollies:block/exposed_lightning_parasol_cloth",
     "corner": "brollies:block/exposed_lightning_parasol_corner",
     "fringe": "brollies:block/exposed_lightning_parasol_fringe"

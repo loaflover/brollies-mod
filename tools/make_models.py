@@ -96,6 +96,11 @@ def shaft(x0, x1, y0, y1, texture, u, z0=None, z1=None, v=(0, 16), caps=True):
     return box((x0, y0, z0), (x1, y1, z1), faces)
 
 
+# Parts that are of a plain material look like the game's own block of it.
+WOOD = "minecraft:block/stripped_oak_log"
+COPPER = {"": "minecraft:block/copper_block", "exposed_": "minecraft:block/exposed_copper", "weathered_": "minecraft:block/weathered_copper", "oxidized_": "minecraft:block/oxidized_copper"}
+
+
 # ---------------------------------------------------------------- closed in the hand
 def held(turns, scale, middle, at):
     """A display entry: turns the model around one axis after the other (they stay where they are) and puts its point `middle` at `at`, from the middle of the hand or slot."""
@@ -243,49 +248,11 @@ def px(*n, size=64):
     return tuple(v * 16 / size for v in n)
 
 
-# How the picture of a giant one is laid out: its size, the middle of the cap, the middle of the gills, and the row of y = 0 on the sides.
-PARASOL = (128, 24, 88, 88)
-
-
-def cap_box(x0, y0, z0, x1, y1, z1, skip=(), down="gills", sheet=PARASOL):
-    """A piece of the cap. Coordinates are from the middle of the stem; every pixel lands where it belongs on the cap."""
-    size, mid, gills, bottom = sheet
-    at = lambda *n: px(*n, size=size)
-    under = gills if down == "gills" else mid
-    faces = {"up": at(x0 + mid, z0 + mid, x1 + mid, z1 + mid), "down": at(x0 + under, z1 + mid, x1 + under, z0 + mid),
-             "north": at(mid - x1, bottom - y1, mid - x0, bottom - y0), "south": at(x0 + mid, bottom - y1, x1 + mid, bottom - y0),
-             "west": at(z0 + mid, bottom - y1, z1 + mid, bottom - y0), "east": at(mid - z1, bottom - y1, mid - z0, bottom - y0)}
-    return box((8 + x0, y0, 8 + z0), (8 + x1, y1, 8 + z1), {s: ("#shroom", uv) for s, uv in faces.items() if s not in skip})
-
-
-def cap_layer(radius, corner, y0, y1, sheet=PARASOL):
-    """A square slab with its corners cut off, so the cap looks round."""
-    c = radius - corner
-    return [cap_box(-c, y0, -radius, c, y1, radius, sheet=sheet), cap_box(c, y0, -c, radius, y1, c, ("west",), sheet=sheet),
-            cap_box(-radius, y0, -c, -c, y1, c, ("east",), sheet=sheet)]
-
-
-def cap_lip(radius, corner, y0, y1, sheet=PARASOL):
-    """The rim that hangs down around the gills."""
-    c, i = radius - corner, radius - 2
-    out = []
-    for s in (-1, 1):
-        lo, hi = sorted((s * i, s * radius))
-        out += [cap_box(-c, y0, lo, c, y1, hi, ("up",), "cap", sheet), cap_box(lo, y0, -c, hi, y1, c, ("up",), "cap", sheet)]
-        for t in (-1, 1):
-            x0, x1 = sorted((s * (c - 2), s * c))
-            z0, z1 = sorted((t * (c - 2), t * i))
-            out.append(cap_box(x0, y0, z0, x1, y1, z1, ("up",), "cap", sheet))
-            x0, x1 = sorted((s * c, s * i))
-            z0, z1 = sorted((t * (c - 2), t * c))
-            out.append(cap_box(x0, y0, z0, x1, y1, z1, ("up",), "cap", sheet))
-    return out
-
-
-# The caps of the ones to hold are put together from cubes of one pixel, and their skin is the game's own giant mushroom, in the same place as on a block.
+# Every cap is put together from cubes of one pixel, and its skin is the game's own giant mushroom, in the same place as on a block.
 class Cap:
-    def __init__(self):
-        self.cells, self.look = set(), {}
+    def __init__(self, under=16):
+        """under: how far the picture of the gills reaches from the middle."""
+        self.cells, self.look, self.under = set(), {}, under
 
     def slab(self, radius, corner, y0, y1, hole=0):
         """A square with its corners cut off, so that it looks round. hole: how far the inside is empty."""
@@ -374,7 +341,8 @@ class Cap:
             a, b = ((8 + i0, j0, 8 + depth), (8 + i1, j1, 8 + depth)) if side in ("north", "south") else ((8 + depth, j0, 8 + i0), (8 + depth, j1, 8 + i1))
             u, v = (i0 + 8, i1 + 8) if side in ("south", "west") else (8 - i1, 8 - i0), (-j1, -j0)
         if skin == "#gills":
-            uv = ((i0 + 16) / 2, (16 - j1) / 2, (i1 + 16) / 2, (16 - j0) / 2)
+            r = self.under
+            uv = tuple(8 * n / r for n in (i0 + r, r - j1, i1 + r, r - j0))
         elif skin == "#spots":
             # The lightest corner of the picture.
             at = self.look[side, i0, j0]
@@ -574,13 +542,13 @@ def parasol():
     ]
     write("models/block/patio_parasol_lower", {
         "parent": "minecraft:block/block",
-        "textures": {"particle": "brollies:block/patio_parasol_cloth", "pole": "brollies:block/patio_parasol_pole",
-                     "base": "brollies:block/patio_parasol_base"}, "elements": lower})
+        "textures": {"particle": "brollies:block/patio_parasol_cloth", "pole": WOOD,
+                     "base": "minecraft:block/smooth_stone"}, "elements": lower})
 
     # The extra piece in a parasol that was made taller.
     write("models/block/patio_parasol_middle", {
         "parent": "minecraft:block/block",
-        "textures": {"particle": "brollies:block/patio_parasol_pole", "pole": "brollies:block/patio_parasol_pole"},
+        "textures": {"particle": WOOD, "pole": WOOD},
         "elements": [shaft(7, 9, 0, 16, pole, 0, caps=False)]})
 
     cos, sin, rim_y = math.cos(math.radians(22.5)), math.sin(math.radians(22.5)), 16
@@ -600,7 +568,7 @@ def parasol():
             cap = (f"#cloth{layer}", (8 - half, 8 - half, 8 + half, 8 + half))
             folded.append(box((8 - half, y0, 8 - half), (8 + half, y1, 8 + half),
                               {**{s: wall for s in ("north", "south", "east", "west")}, "up": cap, "down": cap}, tint))
-    textures = {"particle": "brollies:block/patio_parasol_cloth", "pole": "brollies:block/patio_parasol_pole",
+    textures = {"particle": "brollies:block/patio_parasol_cloth", "pole": WOOD,
                 **{t + l: f"brollies:block/patio_parasol_{t}{l}" for t in ("cloth", "corner", "fringe") for l, _ in layers}}
     for name, parts in (("upper", upper), ("folded", folded)):
         write(f"models/block/patio_parasol_{name}", {
@@ -618,7 +586,7 @@ def lightning_parasol(lower, upper, folded, top):
     out = []
     for stage in STAGES:
         named = lambda part: f"brollies:block/{stage}lightning_parasol_{part}"
-        textures = {"particle": named("cloth"), "pole": named("pole"), "base": named("cloth"), **{t: named(t) for t in ("cloth", "corner", "fringe")}}
+        textures = {"particle": named("cloth"), "pole": COPPER[stage], "base": COPPER[stage], **{t: named(t) for t in ("cloth", "corner", "fringe")}}
         shapes = {"lower": lower, "middle": [shaft(7, 9, 0, 16, "#pole", 0, caps=False)], "upper": plain(upper), "folded": plain(folded)}
         when = {"weathering": stage[:-1] or "unaffected"}
         for (state, part) in PARASOL_PARTS:
@@ -627,7 +595,7 @@ def lightning_parasol(lower, upper, folded, top):
             out.append({"when": {**when, **state}, "apply": {"model": named(part)}})
         for powered, t in (("false", "pole"), ("true", "rod_on")):
             name = f"{stage}lightning_parasol_rod" if powered == "false" else "lightning_parasol_rod_on"
-            texture = named("pole") if powered == "false" else "brollies:block/lightning_parasol_rod_on"
+            texture = COPPER[stage] if powered == "false" else "brollies:block/lightning_parasol_rod_on"
             low = R(top + 1.6)
             write(f"models/block/{name}", {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": {"particle": texture, "pole": texture}, "elements": [
                 shaft(6.7, 9.3, low, low + 0.9, "#pole", 0, v=(8, 9)), shaft(7.4, 8.6, low, 29.8, "#pole", 0, v=(0, 3)), shaft(6.9, 9.1, 29.8, 32, "#pole", 0, v=(9, 11.2))]})
@@ -676,40 +644,53 @@ def parasol_state(name):
 
 def mushroom_parasols():
     """The giant mushrooms. The solid shape in MushroomParasolBlock follows the lower two steps of each cap."""
-    def trunk(half, y0, y1):
-        side = px(96 - half, 80 - y1, 96 + half, 80 - y0, size=128)
-        end = px(96 - half, 89 - half, 96 + half, 89 + half, size=128)
-        return box((8 - half, y0, 8 - half), (8 + half, y1, 8 + half), {
-            **{s: ("#shroom", side) for s in ("north", "south", "east", "west")}, "up": ("#shroom", end), "down": ("#shroom", end)})
-
-    def bud(half, y0, y1):
-        """A piece of the closed cap, which looks like a young, round mushroom."""
-        side = px(72 - half, 82 - y1, 72 + half, 82 - y0, size=128)
-        up, down = px(24 - half, 24 - half, 24 + half, 24 + half, size=128), px(88 - half, 24 - half, 88 + half, 24 + half, size=128)
-        return box((8 - half, y0, 8 - half), (8 + half, y1, 8 + half), {
-            **{s: ("#shroom", side) for s in ("north", "south", "east", "west")}, "up": ("#shroom", up), "down": ("#shroom", down)})
-
-    P = PARASOL
+    # Radius, how much is cut off the corners, and from where to where. The first is the lip that hangs down around the gills.
     caps = {
-        "red": cap_lip(24, 8, 9, 13, P) + cap_layer(24, 8, 13, 16, P) + cap_layer(20, 6, 16, 19, P) + cap_layer(14, 5, 19, 22, P)
-               + cap_layer(7, 2, 22, 23, P) + [trunk(2.5, 0, 13), trunk(4, 5, 7)],
-        "brown": cap_lip(24, 8, 12, 14, P) + cap_layer(24, 8, 14, 16, P) + cap_layer(16, 6, 16, 18, P) + cap_layer(7, 2, 18, 19, P)
-                 + [trunk(2.5, 0, 14), trunk(4, 7, 9)],
+        "red": ((24, 8, 9, 13), (24, 8, 13, 16), (20, 6, 16, 19), (14, 5, 19, 22), (7, 2, 22, 23)),
+        "brown": ((24, 8, 12, 14), (24, 8, 14, 16), (16, 6, 16, 18), (7, 2, 18, 19)),
         # The Nether ones: a drooping crimson dome, and a pointed warped hat.
-        "crimson": cap_lip(24, 8, 7, 13, P) + cap_layer(24, 8, 13, 16, P) + cap_layer(20, 6, 16, 19, P) + cap_layer(13, 4, 19, 21, P)
-                   + [trunk(2.5, 0, 13), trunk(4, 5, 7)],
-        "warped": cap_lip(24, 8, 11, 14, P) + cap_layer(24, 8, 14, 16, P) + cap_layer(17, 6, 16, 18, P) + cap_layer(11, 4, 18, 20, P)
-                  + cap_layer(6, 2, 20, 22, P) + cap_layer(3, 1, 22, 24, P) + [trunk(2.5, 0, 14), trunk(4, 7, 9)],
+        "crimson": ((24, 8, 7, 13), (24, 8, 13, 16), (20, 6, 16, 19), (13, 4, 19, 21)),
+        "warped": ((24, 8, 11, 14), (24, 8, 14, 16), (17, 6, 16, 18), (11, 4, 18, 20), (6, 2, 20, 22), (3, 1, 22, 24)),
+    }
+    # The side, where from the middle, how high (from above: how far to the south), and how big.
+    spots = {
+        "red": {"up": ((-3, -3, 5, 5), (-12, -4, 3, 4), (9, 1, 4, 4), (-2, 9, 4, 3), (3, -13, 4, 3), (-17, 7, 2, 4), (16, -8, 2, 4), (-8, 16, 4, 2), (-10, -18, 4, 2), (9, 15, 3, 2)),
+                **{side: ((-13 + k, 11, 4, 4), (1 - k, 10, 3, 3), (9 + k, 12, 4, 3), (-5 - k, 14, 3, 2), (-9 + k, 17, 3, 2), (4 + k, 16, 4, 3), (-4, 20, 3, 2)) for k, side in enumerate(("south", "east", "north", "west"))}},
+        "crimson": {"up": ((-2, -2, 4, 4), (-10, 5, 3, 3), (8, -9, 3, 3), (6, 7, 2, 2), (-9, -9, 2, 2), (15, 2, 2, 3), (-17, -5, 2, 3), (-3, 15, 3, 2), (2, -17, 3, 2)),
+                    **{side: ((-12 + k, 9, 3, 3), (2 - k, 11, 4, 4), (11 - k, 8, 2, 2), (-4 - k, 8, 2, 2), (-8 + 2 * k, 17, 2, 2), (5 + k, 17, 3, 2)) for k, side in enumerate(("south", "east", "north", "west"))}},
+        "warped": {"up": ((-9, 3, 2, 2), (7, -7, 2, 2), (4, 8, 2, 2), (-6, -9, 2, 2), (15, 3, 2, 2), (-16, -4, 2, 2), (-4, 18, 2, 2), (3, -19, 2, 2)),
+                   **{side: ((-11 + k, 12, 2, 2), (3 - k, 13, 2, 2), (11 - k, 12, 2, 2), (-4 + k, 16, 2, 2), (6 - k, 18, 2, 2), (0, 21, 2, 2)) for k, side in enumerate(("south", "east", "north", "west"))}},
     }
     particles = {"red": "red_mushroom_block", "brown": "brown_mushroom_block", "crimson": "nether_wart_block", "warped": "warped_wart_block"}
-    for colour, cap in caps.items():
-        name = f"{colour}_mushroom_parasol"
-        parts = {"lower": [trunk(4.5, 0, 3), trunk(3.5, 3, 5), trunk(2.5, 5, 16)], "middle": [trunk(2.5, 0, 16)], "upper": cap,
-                 "folded": [trunk(2.5, 0, 5), bud(7, 5, 14), bud(5, 14, 17)]}
+    for colour, (lip, *layers) in caps.items():
+        name, skin = f"{colour}_mushroom_parasol", SKINS[colour]
+        rim = 1 if "rim" in skin else None
+        cap, bud = Cap(24), Cap(24)
+        cap.light = bud.light = (6, 0) if colour == "red" else (9, 4)
+        cap.slab(*lip, hole=lip[0] - 2)
+        for layer in layers:
+            cap.slab(*layer)
+        for side, each in spots.get(colour, {}).items():
+            for spot in each:
+                cap.spot(side, *spot)
+        # Folded it looks like a young, round mushroom.
+        bud.slab(7, 2, 5, 14).slab(5, 2, 14, 17)
+        if colour in spots:
+            big = 3 if colour == "red" else 2
+            for k, side in enumerate(("south", "east", "north", "west")):
+                for across, up in ((-5 + k, 10), (1 + k, 7 + k % 2), (0 - k, 13)):
+                    bud.spot(side, across, up, big, big)
+            bud.spot("up", -1, -2, big, big)
+        ring = 5 if lip[2] in (7, 9) else 7
+        parts = {"lower": [stem(9, 0, 3), stem(7, 3, 5), stem(5, 5, 16)], "middle": [stem(5, 0, 16)],
+                 "upper": cap.faces(under=layers[0][2], rim=rim) + [stem(5, 0, layers[0][2]), stem(8, ring, ring + 2)],
+                 "folded": [stem(5, 0, 5)] + bud.faces(rim=rim)}
+        textures = {"particle": f"minecraft:block/{particles[colour]}", **{k: f"minecraft:block/{v}" for k, v in skin.items()},
+                    "gills": "brollies:block/" + ("mushroom_parasol_gills" if colour in ("red", "brown") else "glowing_mushroom_parasol_gills")}
         for part, elements in parts.items():
-            write(f"models/block/{name}_{part}", {
-                "parent": "minecraft:block/block", "ambientocclusion": False,
-                "textures": {"particle": f"minecraft:block/{particles[colour]}", "shroom": f"brollies:block/{name}"}, "elements": elements})
+            used = {f["texture"][1:] for e in elements for f in e["faces"].values()}
+            write(f"models/block/{name}_{part}", {"parent": "minecraft:block/block", "ambientocclusion": False,
+                                                  "textures": {k: v for k, v in textures.items() if k in used or k == "particle"}, "elements": elements})
         parasol_state(name)
         write(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"brollies:item/{name}"}})
 
@@ -733,25 +714,21 @@ def canopy(out, layer, tint, step, cos):
 
 
 def stand():
-    side, top = "#side", "#top"
-
-    def wall(a, b):
-        faces = {"up": (top, (a[0], a[2], b[0], b[2])), "down": (top, (3, 3, 3 + b[0] - a[0], 3 + b[2] - a[2]))}
-        for s in ("north", "south"):
-            faces[s] = (side, (a[0], 5, b[0], 16))
-        for s in ("west", "east"):
-            faces[s] = (side, (a[2], 5, b[2], 16))
-        return box(a, b, faces)
+    """A clay pot with a pale band around it."""
+    def ring(r, t, y0, y1, skin, ends=("up", "down")):
+        """Four walls, r from the middle to the outside and t thick."""
+        out = []
+        for a, b in (((8 - r, 8 - r), (8 + r, 8 - r + t)), ((8 - r, 8 + r - t), (8 + r, 8 + r)), ((8 - r, 8 - r + t), (8 - r + t, 8 + r - t)), ((8 + r - t, 8 - r + t), (8 + r, 8 + r - t))):
+            faces = {"up": (a[0], a[1], b[0], b[1]), "down": (a[0], 16 - b[1], b[0], 16 - a[1]), "north": (16 - b[0], 16 - y1, 16 - a[0], 16 - y0), "south": (a[0], 16 - y1, b[0], 16 - y0),
+                     "west": (a[1], 16 - y1, b[1], 16 - y0), "east": (16 - b[1], 16 - y1, 16 - a[1], 16 - y0)}
+            out.append(box((a[0], y0, a[1]), (b[0], y1, b[1]), {s: (skin, uv) for s, uv in faces.items() if s in ends or s not in ("up", "down")}))
+        return out
 
     write("models/block/umbrella_stand", {
         "parent": "minecraft:block/block",
-        "textures": {"particle": "brollies:block/umbrella_stand_side", "side": "brollies:block/umbrella_stand_side",
-                     "top": "brollies:block/umbrella_stand_top"},
-        "elements": [
-            wall((3, 0, 3), (13, 11, 5)), wall((3, 0, 11), (13, 11, 13)),
-            wall((3, 0, 5), (5, 11, 11)), wall((11, 0, 5), (13, 11, 11)),
-            box((5, 0, 5), (11, 2, 11), {"up": (top, (5, 5, 11, 11)), "down": (top, (3, 3, 9, 5))}),
-        ]})
+        "textures": {"particle": "#clay", "clay": "minecraft:block/terracotta", "band": "minecraft:block/white_terracotta", "floor": "minecraft:block/brown_terracotta"},
+        "elements": ring(5, 2, 0, 5, "#clay", ("down",)) + ring(5, 2, 5, 7, "#band", ()) + ring(5, 2, 7, 11, "#clay", ("up",))
+        + [box((5, 0, 5), (11, 2, 11), {"up": ("#floor", (5, 5, 11, 11)), "down": ("#clay", (5, 5, 11, 11))})]})
     write("blockstates/umbrella_stand", {"variants": {"": {"model": "brollies:block/umbrella_stand"}}})
     write("models/item/umbrella_stand", {"parent": "brollies:block/umbrella_stand"})
 
@@ -864,7 +841,7 @@ def awning():
         tucked += [box((11.8, 11, 0), (15.8, 15, 4.2), {**{s: side for s in ("south", "west")}, "up": (cloth, (0, 0, 4, 4)), "down": (cloth, (0, 0, 4, 4))}, tint),
                    box((13, 8, 3), (16, 11, 3), {s: (f"#fringe{layer}", (0, 0, 3, 3)) for s in ("north", "south")}, tint),
                    box((13, 8, 0), (13, 11, 3), {s: (f"#fringe{layer}", (0, 0, 3, 3)) for s in ("west", "east")}, tint)]
-    textures = {"particle": "brollies:block/patio_parasol_cloth", "pole": "brollies:block/patio_parasol_pole",
+    textures = {"particle": "brollies:block/patio_parasol_cloth", "pole": WOOD,
                 **{t + l: f"brollies:block/patio_parasol_{t}{l}" for t in ("cloth", "corner", "fringe", "valley") for l, _ in layers}}
     bends = {"none": (False, False), "left": (True, False), "right": (False, True), "both": (True, True)}
     shapes = {"closed": closed, "corner_closed": tucked, "inside_right_open": inside, "inside_right_closed": inside_closed,
@@ -947,7 +924,7 @@ def beach():
                   {**box((2.3, 5.6, 12.4), (13.7, 20, 12.4), {"north": uv(2, 16), "south": uv(2, 16)}, tint), "rotation": {"origin": [8, 5.6, 12.4], "axis": "x", "angle": 22.5}},
                   {**box((2.3, 19, 12.2), (13.7, 20.5, 13.6), {"up": uv(0, 1), "down": uv(0, 1), "north": uv(0, 2), "south": uv(0, 2)}, tint), "rotation": {"origin": [8, 5.6, 12.4], "axis": "x", "angle": 22.5}}]
     write("models/block/deck_chair", {"parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout", "textures": {
-        "particle": "brollies:block/deck_chair_wood", "wood": "brollies:block/deck_chair_wood", **{f"cloth{l}": f"brollies:block/deck_chair{l}" for l, _ in layers}}, "elements": parts})
+        "particle": WOOD, "wood": WOOD, **{f"cloth{l}": f"brollies:block/deck_chair{l}" for l, _ in layers}}, "elements": parts})
     write("blockstates/deck_chair", {"variants": {f"facing={f}": {"model": "brollies:block/deck_chair", **({"y": y} if y else {})} for f, y in turns}})
     for name in ("beach_towel", "deck_chair"):
         write(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"brollies:item/{name}", "layer1": f"brollies:item/{name}_stripes"}})
@@ -960,7 +937,7 @@ def sky_lantern():
 def chimes():
     """The chimes themselves are drawn by ChimesRenderer. This is only for the bits that fly off when they break."""
     for stage in STAGES:
-        write(f"models/block/{stage}wind_chimes", {"textures": {"particle": f"brollies:block/{stage}wind_chimes"}})
+        write(f"models/block/{stage}wind_chimes", {"textures": {"particle": COPPER[stage]}})
     write("blockstates/wind_chimes", {"variants": {f"weathering={s[:-1] or 'unaffected'}": {"model": f"brollies:block/{s}wind_chimes"} for s in STAGES}})
     copper_item("wind_chimes")
 
@@ -1060,7 +1037,7 @@ def parasol_banner():
     bar = box((1, 11.5, 0), (15, 12.5, 1), {**{s: face for s in ("north", "south", "up", "down")}, "east": end, "west": end})
     arm = box((7.5, 11.5, -7), (8.5, 12.5, 0), {s: ("#pole", (0, 0, 1, 7)) for s in ("east", "west", "up", "down")})
     write("models/block/parasol_banner", {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": {
-        "particle": "brollies:block/patio_parasol_pole", "pole": "brollies:block/patio_parasol_pole"}, "elements": [bar, arm]})
+        "particle": WOOD, "pole": WOOD}, "elements": [bar, arm]})
     write("blockstates/parasol_banner", {"variants": {f"facing={f}": {"model": "brollies:block/parasol_banner", **({"y": y} if y else {})}
                                                       for f, y in (("south", 0), ("west", 90), ("north", 180), ("east", 270))}})
 

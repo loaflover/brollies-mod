@@ -30,7 +30,8 @@ WOOD = dict(O="3b2412", D="5e3b1e", M="855630", L="a97445")
 BAMBOO = dict(O="4d5a1d", D="7a8b2f", M="a3b545", L="c8d66e")
 METAL = dict(O="54291a", D="8f4529", M="c0683f", L="eaa07a")
 BONE = dict(O="6f6a5c", D="a8a18d", M="d5cfba", L="f3efe0")
-POLE = dict(O="6b5138", D="a8875f", M="c9a87c", L="e3c79d")
+POLE = dict(O="67502c", D="8f7443", M="b0905a", L="c9a96e")  # the game's stripped oak
+TIMBER = dict(O="3e2a17", D="5a4424", M="7a5a34", L="8f6d40")  # and its spruce
 
 
 def draw(rows, *palettes):
@@ -53,6 +54,35 @@ def save(name, img):
     file = TEX / f"{name}.png"
     file.parent.mkdir(parents=True, exist_ok=True)
     img.save(file)
+
+
+def tile(rows):
+    """A small picture of letters that repeats: says which shade a pixel has."""
+    return lambda x, y: rows[y % len(rows)][x % len(rows[0])]
+
+
+# The thread of woven cloth: mostly plain, with short dashes like the game's wool. 'm' is plain.
+WEAVE = tile(["mmmmmmmmmmmmmmmm",
+              "mllmmmmmmmdddmmm",
+              "mmmmmmmmmmmmmmmm",
+              "mmmmmdddmmmmmmll",
+              "mmmmmmmmmmmmmmmm",
+              "ddmmmmmmmlllmmmm",
+              "mmmmmmmmmmmmmmmm",
+              "mmmlllmmmmmmmddm"])
+
+
+def draped(i, j, w, h):
+    """Smooth cloth on a body, a pixel i across and j down: light from the left, and two long folds."""
+    if i == 0 and w > 3:
+        return "l"
+    if i == w - 1:
+        return "d"
+    if w > 5 and i == w // 2 + 1 and h // 3 <= j < h - 1:
+        return "d"
+    if w > 5 and i == w // 2 - 1 and j < h // 2:
+        return "l"
+    return "m"
 
 
 # ---------------------------------------------------------------- icons
@@ -98,28 +128,37 @@ def over(base, top):
     return ["".join(t if t != "." else b for b, t in zip(br, tr)) for br, tr in zip(base, top)]
 
 
+# Icons have two outlines, both of the colour of the thing itself: 'o' where the light comes from, and 'O' for the rest.
+CANVAS = dict(h="fbf7ee", w="e6dccb", W="c9bda8")
+STRIPE = dict(o="8f8f8f", O="6c6c6c", R="f8f8f8", r="e2e2e2", S="bcbcbc")  # grey: the game tints it
+OAK = dict(P="c9a96e", p="b0905a", q="8f7443", Q="5f4828")
+
+
+def striped(name, rows, *rest):
+    """Two pictures: what keeps its colour, and the stripes with the outline of the cloth, which the game tints."""
+    art(f"item/{name}", ["".join("." if c in STRIPE else c for c in row) for row in rows], CANVAS, OAK, *rest)
+    art(f"item/{name}_stripes", ["".join(c if c in STRIPE else "." for c in row) for row in rows], STRIPE)
+
+
 def icons():
-    parasol = [
-        ".......LD.......",
-        "......oooo......",
-        "....oohRRwoo....",
-        "..oohhRRRRwwoo..",
-        ".ohhhRRRRRSwwwo.",
-        "ohhhRRRRRRSSwwwo",
-        "owwwRRRRRSSSwwwo",
-        "oowoSRoRSoSSowoo",
-        ".o.o.o.LD.o.o.o.",
-        ".......LD.......",
-        ".......LD.......",
-        ".......LD.......",
-        ".......LD.......",
-        ".......LD.......",
-        ".....OMMMDO.....",
-        "....OLMMMDDO....",
-    ]
-    art("item/patio_parasol", ["".join("." if c in "oRS" else c for c in row) for row in parasol], dict(h="fffaf0", w="dfd3c0"), POLE)
-    art("item/patio_parasol_stripes", ["".join(c if c in "oRS" else "." for c in row) for row in parasol],
-        dict(o="6e6e6e", R="ffffff", S="cacaca"))
+    striped("patio_parasol", [
+        "................",
+        ".......Pq.......",
+        "......oooO......",
+        "....oorhhSOO....",
+        "...oRrhhwwSSO...",
+        "..oRRrhhwwSSSO..",
+        ".oRRrhhhwwwSSSO.",
+        ".oRRrhhhwwwSSSO.",
+        ".OSSOwwOOWWOSSO.",
+        "..OO.OO..OO.OO..",
+        ".......Pq.......",
+        ".......Pq.......",
+        ".......Pq.......",
+        ".......Pq.......",
+        ".....PppqqQ.....",
+        "................",
+    ])
 
 
 # ---------------------------------------------------------------- cloth for the 3D umbrellas
@@ -182,15 +221,13 @@ def pole(name, p, joints=()):
 
 
 # ---------------------------------------------------------------- mushroom colours
-RED_CAP = dict(o="5e1414", d="9c2220", r="c4302a", h="e2564a", w="f6eee0", W="d9ccb8")
-BROWN_CAP = dict(o="4a3220", d="775538", r="977051", h="b48f6d", w="c9a986", W="b08c69")
-RED_STEM = dict(g="efe4d0", G="cdbb9c", s="e9dfcb", L="fbf5e8", D="b9a98c")
-# The Nether ones: 'w' and 'W' are glowing shroomlight, and so are the gills.
-CRIMSON_CAP = dict(o="330808", d="5e0f10", r="80191a", h="a63226", w="ffd68a", W="f08a3c")
-WARPED_CAP = dict(o="0a3336", d="0f6266", r="17817c", h="2cab9d", w="ffd68a", W="f08a3c")
-CRIMSON_STEM = dict(g="f2a052", G="8a2a22", s="7a3550", L="97486a", D="55243a")
-WARPED_STEM = dict(g="f2b45e", G="1d6f6d", s="2f7f80", L="48a39d", D="1f5558")
-BROWN_STEM = dict(g="dcc4a0", G="b39670", s="e0d2b8", L="f3e9d6", D="ab987a")
+RED_CAP = dict(o="8f1d1d", O="641212", d="a82323", r="c62a29", h="dd4640", w="e8e1d6", W="c3baac")
+BROWN_CAP = dict(o="6b4d35", O="4b3423", d="7c5a3f", r="95704f", h="ab8562", w="ab8562", W="95704f")
+CRIMSON_CAP = dict(o="5c0405", O="390203", d="6a0405", r="860a0a", h="a3201c", w="ffd68a", W="f09a4a")
+WARPED_CAP = dict(o="0e5257", O="093539", d="10646a", r="177a7e", h="21968f", w="ffd68a", W="f09a4a")
+PALE_STEM = dict(g="c9ad74", G="a08655", s="d3ccc0", L="e8e3d9", D="ada597", X="7d7566")
+CRIMSON_STEM = dict(g="fe9a48", G="d9650f", s="873a58", L="9f4a6c", D="6b2c46", X="46192d")
+WARPED_STEM = dict(g="fe9a48", G="d9650f", s="398382", L="4aa09d", D="2b6767", X="194445")
 
 
 # ---------------------------------------------------------------- patterns
@@ -249,92 +286,52 @@ def patterns():
 
 # ---------------------------------------------------------------- shroombrellas
 def mushroom_parasols():
+    stem = [".......LsD......"] * 4 + ["......LssDX.....", ".....XXXXXXX....", "................"]
     art("item/red_mushroom_parasol", [
-        "....oooooooo....",
-        "..oohhrwwrrroo..",
-        ".ohhrrwwwwrrrdo.",
-        "ohwwrrwwwWrwwrdo",
-        "owwwwrrWWrwwwWdo",
-        "owwWWrrrrrrwWrdo",
-        "orrrrrwwrrrrrddo",
-        "oddddrwWrddddddo",
-        "ooGgGgGgGgGgGgoo",
-        ".oooosLssDDoooo.",
-        "....DsLssDDD....",
-        ".....sLssD......",
-        ".....sLssD......",
-        ".....sLssD......",
-        "....sLLsssD.....",
-        "....DDDDDDD.....",
-    ], RED_CAP, RED_STEM)
+        "................",
+        ".....ooooooo....",
+        "...oohrwwrrrOO..",
+        "..ohhrrwWrrrrdO.",
+        "..ohwwrrrrwwrdO.",
+        "..orwWrrrrwWddO.",
+        "..ordrrwwrrdddO.",
+        "..OOddddddddOOO.",
+        "...OGgGggGgGgO..",
+    ] + stem, RED_CAP, PALE_STEM)
     art("item/brown_mushroom_parasol", [
         "................",
         "................",
-        "....oooooooo....",
-        ".oooohhhrrroooo.",
-        "ohhhhhrrrwWrrrdo",
-        "ohrrwWrrrrrrrrdo",
-        "orrrrrrrrrrrrddo",
-        "oddddddddddddddo",
-        "ooGgGgGgGgGgGgoo",
-        ".oooosLssDDoooo.",
-        "....DsLssDDD....",
-        ".....sLssD......",
-        ".....sLssD......",
-        ".....sLssD......",
-        "....sLLsssD.....",
-        "....DDDDDDD.....",
-    ], BROWN_CAP, BROWN_STEM)
+        "................",
+        "....ooooooooo...",
+        "..oohhhhrrrrrOO.",
+        ".ohhhhrrrrrrrrdO",
+        ".orrrrrrrrrddddO",
+        ".OOdddddddddOOO.",
+        "...OGgGggGgGgO..",
+    ] + stem, BROWN_CAP, PALE_STEM)
     art("item/crimson_mushroom_parasol", [
-        "....oooooooo....",
-        "..oohhrrrrrroo..",
-        ".ohhrrrwwrrrrdo.",
-        "ohwwrrrwWrrwwrdo",
-        "ohwWrrrrrrrwWrdo",
-        "orrrrrwwrrrrrddo",
-        "orwwrrwWrrwwrddo",
-        "odwWddddddwWdddo",
-        "odGgGgGgGgGgGgdo",
-        "od.oosLssDDoo.do",
-        "oo..DsLssDDD..oo",
-        ".....sLssD......",
-        ".....sLssD......",
-        ".....sLssD......",
-        "....sLLsssD.....",
-        "....DDDDDDD.....",
-    ], CRIMSON_CAP, CRIMSON_STEM)
+        "................",
+        ".....ooooooo....",
+        "...oohhrrrrrOO..",
+        "..ohhrrwwrrrrdO.",
+        "..ohrrrwWrrwwdO.",
+        ".ohwwrrrrrrwWddO",
+        ".orwWrrrrrrrrddO",
+        ".ordddddddddddOO",
+        ".OdOGgGggGgGgOdO",
+        ".OO....LsD....OO",
+    ] + stem[1:], CRIMSON_CAP, CRIMSON_STEM)
     art("item/warped_mushroom_parasol", [
-        "......oooo......",
-        ".....ohrrdo.....",
-        "....ohrwrrdo....",
-        "...ohhrWrrrdo...",
-        "..ohhrrrrwrrdo..",
-        ".ohrwwrrrWrrrdo.",
-        "ohhrwWrrrrrwwrdo",
-        "oddddddddddwWddo",
-        "ooGgGgGgGgGgGgoo",
-        ".oooosLssDDoooo.",
-        "....DsLssDDD....",
-        ".....sLssD......",
-        ".....sLssD......",
-        ".....sLssD......",
-        "....sLLsssD.....",
-        "....DDDDDDD.....",
-    ], WARPED_CAP, WARPED_STEM)
-    crimson = ([(21, 21, 5, 5), (11, 14, 4, 4), (32, 10, 4, 4), (34, 31, 4, 4), (13, 34, 4, 4), (22, 3, 4, 3), (42, 21, 3, 4), (3, 26, 3, 4), (26, 42, 4, 3)],
-               [(5, 72, 4, 4), (14, 75, 4, 4), (22, 72, 4, 4), (31, 75, 4, 4), (40, 72, 4, 4), (12, 69, 3, 2), (27, 69, 3, 2)],
-               [(66, 70, 4, 4), (74, 72, 4, 4), (71, 66, 3, 3)])
-    warped = ([(16, 13, 3, 3), (30, 17, 3, 3), (18, 31, 3, 3), (33, 33, 3, 3), (7, 22, 3, 3), (23, 6, 3, 3), (38, 11, 3, 3), (10, 38, 3, 3)],
-              [(7, 73, 3, 3), (20, 73, 3, 3), (34, 73, 3, 3), (14, 70, 2, 2), (29, 70, 2, 2)],
-              [(67, 69, 3, 3), (74, 74, 3, 3)])
-    red = ([(21, 21, 6, 6), (13, 16, 4, 4), (31, 12, 4, 4), (32, 30, 4, 4), (15, 32, 4, 4), (22, 5, 4, 4), (40, 21, 3, 4), (5, 28, 4, 4),
-            (28, 39, 4, 4), (9, 8, 3, 3), (38, 36, 3, 3), (12, 0, 5, 3), (33, 1, 4, 2), (0, 13, 3, 5), (45, 31, 3, 5), (16, 45, 5, 3)],
-           [(3, 73, 5, 4), (13, 74, 4, 4), (23, 73, 5, 4), (34, 74, 4, 4), (42, 73, 4, 4), (10, 69, 4, 2), (29, 69, 4, 3), (17, 66, 4, 3), (28, 66, 3, 2)],
-           [(66, 69, 4, 4), (74, 71, 4, 4), (71, 74, 3, 2), (74, 66, 3, 3), (69, 65, 3, 2)])
-    brown = ([(11, 13, 6, 3), (30, 18, 5, 3), (17, 31, 7, 3), (35, 32, 5, 3), (5, 26, 5, 3), (24, 4, 6, 2)], [], [])
-    for colour, cap, flesh, spots, last in (("red", RED_CAP, RED_STEM, red, 79), ("brown", BROWN_CAP, BROWN_STEM, brown, 76),
-                                             ("crimson", CRIMSON_CAP, CRIMSON_STEM, crimson, 81), ("warped", WARPED_CAP, WARPED_STEM, warped, 77)):
-        shroom_sheet(f"block/{colour}_mushroom_parasol", cap, flesh, spots, (64, last), 128)
+        "........oO......",
+        ".......ohrO.....",
+        "......ohrrdO....",
+        ".....ohhrrrdO...",
+        "....ohwwrrrddO..",
+        "...ohrwWrrwwddO.",
+        "..ohrrrrrrwWdddO",
+        "..OOddddddddOOO.",
+        "...OGgGggGgGgO..",
+    ] + stem, WARPED_CAP, WARPED_STEM)
 
 
 def icon_cloths():
@@ -349,116 +346,71 @@ def icon_cloths():
 
 
 def gills():
-    """What the giant mushrooms of the game do not have: gills. Seen from below, the stem in the middle, 32 pixels wide."""
-    for name, base, light, dark in (("shroombrella_gills", "c9ad74", "dbc18a", "ab8f5c"), ("glowing_shroombrella_gills", "fe9a48", "ffc07a", "d9650f")):
-        img = Image.new("RGBA", (32, 32), rgb(base))
-        for x in range(32):
-            for y in range(32):
-                a, b = sorted((max(15 - x, x - 16), max(15 - y, y - 16)))  # the same eight times around
-                if b < 2:
-                    img.putpixel((x, y), rgb(dark))
-                elif a == 0 or b - a == 0 or b > 4 and a * 2 in (b, b + 1):
-                    img.putpixel((x, y), rgb(light))
-                elif b > 8 and (a * 4 in (b, b + 1, b + 2, b + 3) or a * 4 in (b * 3, b * 3 + 1, b * 3 + 2, b * 3 + 3)):
-                    img.putpixel((x, y), rgb(dark))
-        save(f"block/{name}", img)
-
-
-def shroom_sheet(name, cap, flesh, spots, side_rows, size=64):
-    """64x64 picture for a 3D shroombrella, 128x128 for a giant one. tools/make_models.py says which part goes where."""
-    big, half, wide = size == 128, size // 2, 48 if size == 128 else 32
-    rnd = random.Random(7)
-    img = Image.new("RGBA", (size, size), rgb(cap["d"]))
-    first, last = side_rows
-
-    def paint(x0, y0, w, h, tone):
-        for y in range(y0, y0 + h):
-            for x in range(x0, x0 + w):
-                img.putpixel((x, y), rgb(tone(x, y)))
-
-    def speckle(base, x, y):
-        roll = rnd.random()
-        return cap["h"] if base == "r" and roll < 0.08 else cap["d"] if base == "r" and roll > 0.92 else cap[base]
-    middle = wide / 2 - 0.5
-    paint(0, 0, wide, wide, lambda x, y: speckle("h" if math.hypot(x - middle, y - middle) < wide * 7 / 64 and cap is BROWN_CAP else "r", x, y))
-    paint(0, half, wide, 16, lambda x, y: cap["d"] if y >= last - 1 else speckle("r", x, y))
-    paint(*((64, 64, 16, 16) if big else (48, 32, 6, 32)), lambda x, y: speckle("r", x, y))
-
-    def gills(x, y):
-        dx, dy = x - half - middle, y - middle
-        if math.hypot(dx, dy) < (4 if big else 2.6):
-            return flesh["G"]
-        return flesh["G" if int((math.atan2(dy, dx) + math.pi) / math.pi * (30 if big else 18)) % 2 else "g"]
-    paint(half, 0, wide, wide, gills)
-    light, dark = (94, 100) if big else (42, 45)
-    paint(*((91, 64, 10, 16) if big else (40, 32, 6, 24)), lambda x, y: flesh["L" if x == light else "D" if x == dark or (x * 5 + y * 3) % 13 == 0 else "s"])
-    paint(*((91, 84, 10, 10) if big else (40, 56, 6, 8)), lambda x, y: flesh["s" if (x + y) % 3 else "D"])
-    for group, limit in zip(spots, ((0, wide), (first, last), (half, size))):
-        for x0, y0, w, h in group:
-            for y in range(y0, min(y0 + h, limit[1])):
-                for x in range(x0, x0 + w):
-                    if (w > 3 or h > 3) and w > 2 and h > 2 and x in (x0, x0 + w - 1) and y in (y0, y0 + h - 1):
-                        continue  # round off the big ones
-                    img.putpixel((x, y), rgb(cap["W" if y == y0 + h - 1 or x == x0 + w - 1 else "w"]))
-    save(name, img)
+    """What the giant mushrooms of the game do not have: gills. Seen from below, with the stem in the middle."""
+    for size, name in ((32, "shroombrella"), (48, "mushroom_parasol")):
+        for glow, base, light, dark in (("", "c9ad74", "dbc18a", "ab8f5c"), ("glowing_", "fe9a48", "ffc07a", "d9650f")):
+            img, half = Image.new("RGBA", (size, size), rgb(base)), size // 2
+            for x in range(size):
+                for y in range(size):
+                    a, b = sorted((max(half - 1 - x, x - half), max(half - 1 - y, y - half)))  # the same eight times around
+                    if b < 2:
+                        img.putpixel((x, y), rgb(dark))
+                    elif a == 0 or b - a == 0 or b > 4 and a * 2 in (b, b + 1):
+                        img.putpixel((x, y), rgb(light))
+                    elif b > 8 and (a * 4 in (b, b + 1, b + 2, b + 3) or a * 4 in (b * 3, b * 3 + 1, b * 3 + 2, b * 3 + 3)):
+                        img.putpixel((x, y), rgb(dark))
+            save(f"block/{glow}{name}_gills", img)
 
 
 # ---------------------------------------------------------------- awning and wind chimes
 def awning_and_chimes():
-    awning = [
-        "OMMMMMMMMMMMMMMO",
-        ".oRRRhhRRRhhRRo.",
-        ".oRRRhhRRRhhRRo.",
-        ".oRRRhhRRRhhRRo.",
-        "oRRRhhhRRRhhhRRo",
-        "oRRRhhhRRRhhhRRo",
-        "oRRRhhhRRRhhhRRo",
-        "oRRRhhhRRRhhhRRo",
-        "oSSSwwwSSSwwwSSo",
-        "oSSSwwwSSSwwwSSo",
-        "oooooooooooooooo",
-        "oRRohhhoRRohhoRo",
-        ".oo.ooo.oo.oo.o.",
+    striped("awning", [
+        "................",
+        ".PPPPPPPPPPPPPq.",
+        ".qqqqqqqqqqqqqQ.",
+        "..oRrhhRrhhRSO..",
+        "..oRrhhRrhhRSO..",
+        "..oRrhhRrhhRSO..",
+        "..oRrhhRrhhRSO..",
+        ".oRRrhhRrhhRSSO.",
+        ".oRRrhhRrhhRSSO.",
+        ".oSSSwwSSwwSSSO.",
+        ".OOOOOOOOOOOOOO.",
+        ".ORrOhwOrSOwwOO.",
+        "..OO.WW.OO.WW...",
         "................",
         "................",
         "................",
-    ]
-    art("item/awning", ["".join("." if c in "oRS" else c for c in row) for row in awning], dict(h="fffaf0", w="dfd3c0"), POLE)
-    art("item/awning_stripes", ["".join(c if c in "oRS" else "." for c in row) for row in awning], dict(o="6e6e6e", R="ffffff", S="cacaca"))
-    tube = dict(A="6b2f1c", B="a8522f", C="e38c5f", E="fbc29b")
+    ])
+    tube = dict(A="8a4632", B="b26247", C="d67b5b", E="f0a284")
     line = dict(t="d9d2c0", u="b5ad98")
     for stage, p in AGED.items():
         if stage:
+            p = SHEET[stage]
             tube = dict(A=p["o"], B=p["d"], C=p["l"], E=p["h"])
         art(f"item/{stage}wind_chimes", [
+            "................",
             ".......tu.......",
             "......t..u......",
-            "...OMMMMMMMMO...",
-            "...ODDDDDDDDO...",
-            "....t..t..t.t...",
+            "...LLLLLMMMM....",
+            "...MMMMMDDDDO...",
+            "....t..t..t.....",
             "...EB..t.EB.EB..",
-            "...CB.LMMCB.CB..",
-            "...CB.DDDCB.CB..",
+            "...CB.LMDCB.CB..",
+            "...CB.DDOCB.CB..",
             "...CB..t.CB.CB..",
             "...CB..t.CB.CB..",
-            "...CB..t.CB.AA..",
-            "...AA..t.CB.....",
+            "...AA..t.CB.AA..",
             "......LM.CB.....",
             "......MD.AA.....",
             "......DO........",
             "................",
-        ], tube, line, WOOD)
-        # Tubes on the left, string on the right, and wood for the disc, the clapper and the arm below them.
-        img = Image.new("RGBA", (16, 16), rgb(WOOD["M"]))
-        for y in range(16):
-            for x in range(16):
-                if y < 8:
-                    key = "ECB"[min(x, 2)] if x < 8 else "tu"[y % 2]
-                    img.putpixel((x, y), rgb({**tube, **line}[key]))
-                elif (x * 3 + y * 5) % 7 < 2 or y == 15:
-                    img.putpixel((x, y), rgb(WOOD["L" if y % 2 else "D"]))
-        save(f"block/{stage}wind_chimes", img)
+        ], tube, line, TIMBER)
         small_parts(stage, tube, line)
+
+
+# The grain of wood, as long streaks.
+GRAIN = tile(["MMMMLLLMMMMMMMMM", "MMMMMMMMMMDDDDMM", "LLMMMMMMMMMMMMLL", "MMMDDDDMMMMMMMMM"])
 
 
 def small_parts(stage, tube, line):
@@ -469,17 +421,14 @@ def small_parts(stage, tube, line):
         for y in range(y0, y0 + h):
             for x in range(x0, x0 + w):
                 img.putpixel((x, y), rgb(tone(x - x0, y - y0)))
-
-    def grain(p):
-        return lambda x, y: p["L" if (x * 3 + y * 5) % 7 == 0 else "D" if (x * 5 + y * 2) % 9 == 0 else "M"]
-    fill(0, 0, 24, 6, grain(WOOD))
-    fill(0, 6, 24, 2, lambda x, y: WOOD["D"])
+    fill(0, 0, 24, 6, lambda x, y: TIMBER[GRAIN(x, y)])
+    fill(0, 6, 24, 2, lambda x, y: TIMBER["D"])
     fill(0, 9, 6, 11, lambda x, y: tube["A" if y == 10 else "ECB"[min(x % 3, 2)] if y > 1 else "B"])
-    fill(8, 9, 2, 17, lambda x, y: line["tu"[y % 2]])
-    fill(12, 9, 8, 4, grain(WOOD))
-    fill(12, 15, 5, 3, lambda x, y: WOOD["L" if y == 0 else "M" if y == 1 else "D"])
-    fill(0, 32, 35, 18, grain(WOOD))
-    fill(28, 0, 34, 17, grain(POLE))
+    fill(8, 9, 2, 17, lambda x, y: line["tu"[y // 2 % 2]])
+    fill(12, 9, 8, 4, lambda x, y: TIMBER[GRAIN(x, y)])
+    fill(12, 15, 5, 3, lambda x, y: TIMBER["L" if y == 0 else "M" if y == 1 else "D"])
+    fill(0, 32, 35, 18, lambda x, y: TIMBER[GRAIN(x, y)])
+    fill(28, 0, 34, 17, lambda x, y: POLE[GRAIN(x, y)])
     save("entity/small_parts" + (f"_{stage[:-1]}" if stage else ""), img)
 
 
@@ -488,15 +437,14 @@ def brellasmith():
     coat = dict(o="8a5a10", d="c98a1c", m="e8b02c", l="f7cc4e", h="ffe58a")
     button, umbrella = "3b4a66", ("b33a34", "f1e6d2", "5e3b1e")
     for folder, arms in (("villager", 8), ("zombie_villager", 12)):
-        rnd = random.Random(5)
         img = Image.new("RGBA", (64, 64), CLEAR)
 
         def cloth(x0, y0, w, h, edge=True):
+            """With an edge, a hat or its brim. Else a piece of the coat, with folds in it."""
             for y in range(y0, y0 + h):
                 for x in range(x0, x0 + w):
-                    side = x in (x0, x0 + w - 1)
-                    tone = "d" if edge and (side or y == y0 + h - 1) else rnd.choice("mmmmmml" if (x - x0) * 2 < w else "mmmmmmd")
-                    img.putpixel((x, y), rgb(coat[tone]))
+                    rim = x in (x0, x0 + w - 1) or y == y0 + h - 1
+                    img.putpixel((x, y), rgb(coat[("d" if rim else "l" if y == y0 else "m") if edge else draped(x - x0, y - y0, w, h)]))
 
         def dot(colour, *points):
             for x, y in points:
@@ -545,31 +493,31 @@ def brellasmith():
 
 
 def rain_drum():
-    """A steel drum seen from above, with eight bronze tongues around the middle, and its side."""
-    steel = dict(O="1f3a40", D="2c545b", M="3f7f86", L="62a9ab", S="c4ece8", B="e0a356")
+    """A drum of dark iron seen from above, with eight tongues around the middle, and its side."""
+    iron = dict(O="2f3134", D="45484c", M="62666a", L="7f8488", B="9a9fa3", b="83888c")
     art("block/rain_drum_top", [
         "OOOOOOOOOOOOOOOO",
-        "OOODLLLLLLLLDOOO",
-        "OODLMMMMMMMMLDOO",
-        "ODLMMMDBBDMMMLDO",
-        "OLMMBBDBBDBBMMLO",
-        "OLMMBBMDDMBBMMLO",
-        "OLMDDMLLLLMDDMLO",
-        "OLMBBDLSLLDBBMLO",
-        "OLMBBDLLLLDBBMLO",
-        "OLMDDMLLLLMDDMLO",
-        "OLMMBBMDDMBBMMLO",
-        "OLMMBBDBBDBBMMLO",
-        "ODLMMMDBBDMMMLDO",
-        "OODLMMMMMMMMLDOO",
-        "OOODLLLLLLLLDOOO",
+        "OOOOLLLLLLLLOOOO",
+        "OOLLMMMMMMMMMDOO",
+        "OOLMMMOOOOMMMDOO",
+        "OLMMOOOBbOOOMMDO",
+        "OLMMOBObbOBOMMDO",
+        "OLMOOOOOOOOOOMDO",
+        "OLMOBbOLMOBbOMDO",
+        "OLMObbOMMObbOMDO",
+        "OLMOOOOOOOOOOMDO",
+        "OLMMOBOBbOBOMMDO",
+        "OLMMOOObbOOOMMDO",
+        "OOLMMMOOOOMMMDOO",
+        "OOMMMMMMMMMMMDOO",
+        "OOOODDDDDDDDOOOO",
         "OOOOOOOOOOOOOOOO",
-    ], steel)
-    art("block/rain_drum_side", ["L" * 16, "M" * 16, "L" * 16, "M" * 16, "M" * 16, "M" * 16, "D" * 16, "O" * 16] + ["O" * 16] * 8, steel)
+    ], iron)
+    art("block/rain_drum_side", ["L" * 16, "MMMMMMLLLLMMMMMM", "M" * 16, "M" * 16, "DDDDMMMMMMMMDDDD", "D" * 16, "D" * 16, "O" * 16] + ["O" * 16] * 8, iron)
 
 
 # ---------------------------------------------------------------- rain outfit
-RUBBER = dict(O="7c7c7c", d="bdbdbd", m="e0e0e0", l="f4f4f4", h="ffffff")  # grey: the game tints it
+RUBBER = dict(O="6c6c6c", o="8f8f8f", d="bcbcbc", m="dedede", l="f6f6f6", h="ffffff")  # grey: the game tints it
 TRIM = dict(K="3b4a66", k="28344a", S="4a4038", s="6a5d50", W="f1e6d2", R="b33a34", P="5e3b1e")
 
 
@@ -581,64 +529,67 @@ def outfit():
     icon("rain_hat", [
         "................",
         "................",
-        ".....OOOOOO.....",
-        "....OlhhlmmO....",
-        "...OlhhlmmmdO...",
-        "...OlhlmmmmdO...",
-        "...OllmmmmddO...",
-        "...KkKKKKKkkK...",
-        "..OllmmmmmmddO..",
-        ".OlhhllmmmmmddO.",
-        "OlhhllmmmmmmmddO",
-        "OdddOOOOOOOOdddO",
-        ".OOO........OOO.",
+        "................",
+        "......ooooO.....",
+        ".....olllmdO....",
+        "....ollmmmddO...",
+        "....olmmmmmdO...",
+        "....KKKKKKkkk...",
+        "...olmmmmmmddO..",
+        "..olllmmmmmmddO.",
+        ".ollllmmmmmmmddO",
+        ".OddddddddddddOO",
+        "..OOO......OOO..",
         "................",
         "................",
         "................",
     ])
     icon("raincoat", [
         "................",
-        "....OO....OO....",
-        "..OOlhO..OhmOO..",
-        ".OlhlldOOdlmmdO.",
-        ".OlhlmmllOmmmdO.",
-        "OllmOlmmmOmmOmdO",
-        "OlmdOlmKmOmmOmdO",
-        "OlmdOlmmmOmmOmdO",
-        "OddOOlmKmOmmOddO",
-        ".OO.OlmmmOmmO.OO",
-        "....OlmKmOmmO...",
-        "....OlddmOddO...",
-        "...OllmmmOmmdO..",
-        "...OllmmmOmmdO..",
-        "...OddddddddddO.".replace("dddddO.", "ddddO.."),
-        "....OOOOOOOOO...",
+        "....oo....oO....",
+        "..ooldo..odmOO..",
+        ".ollmldooddmmdO.",
+        ".olmmllddmmmmdO.",
+        ".olmOlmmdmmOmdO.",
+        ".olmOlmKdmmOmdO.",
+        ".oddOlmmdmmOddO.",
+        "..OOOlmKdmmOOO..",
+        "....olmmdmmO....",
+        "....olmKdmmO....",
+        "....olmmdmmO....",
+        "...ollmmdmmdO...",
+        "...oddddddddO...",
+        "....OOOOOOOO....",
+        "................",
     ])
     icon("rubber_boots", [
         "................",
         "................",
         "................",
-        ".OOOOO....OOOOO.",
-        ".WWWWW....WWWWW.",
-        ".OhlmO....OhlmO.",
-        ".OhlmO....OhlmO.",
-        ".OhlmO....OhlmO.",
-        ".OllmO....OllmO.",
-        ".OllmOO..OOllmO.".replace("OO..OO", "O....O"),
-        "OOlmmO....OlmmOO",
-        "OhlmmO....OlmmdO",
-        "OllmdO....OlmmdO",
-        "SsSsSS....SsSsSS",
-        "SSSSSS....SSSSSS",
+        "...WWWW..WWWW...",
+        "...olmO..olmO...",
+        "...olmO..olmO...",
+        "...olmO..olmO...",
+        "...olmO..olmO...",
+        "...olmO..olmO...",
+        "..oolmO..olmOO..",
+        ".ollmmO..olmmdO.",
+        ".olmmdO..olmmdO.",
+        ".SsssSS..SsssSS.",
+        "................",
+        "................",
         "................",
     ])
-    rnd = random.Random(9)
     coat, over_coat, boots, over_boots = (Image.new("RGBA", (64, 32), CLEAR) for _ in range(4))
 
     def cloth(img, x0, y0, w, h, dark=()):
         for y in range(y0, y0 + h):
             for x in range(x0, x0 + w):
-                img.putpixel((x, y), rgb(RUBBER["d" if y in dark else rnd.choice("mmmmmll" if (x - x0) * 2 < w else "mmmmmmd")]))
+                # Every four pixels are one side of an arm or leg, and the body has a wide front and back.
+                part = 4 if w % 8 == 0 and w != 24 else w
+                i = (x - x0) % part if w != 24 else (x - x0 if x < x0 + 4 else x - x0 - 4 if x < x0 + 12 else x - x0 - 12 if x < x0 + 16 else x - x0 - 16)
+                wide = part if w != 24 else 4 if x < x0 + 4 or x0 + 12 <= x < x0 + 16 else 8
+                img.putpixel((x, y), rgb(RUBBER["d" if y in dark else draped(i, y - y0, wide, h)]))
 
     def dot(img, colour, *points):
         for x, y in points:
@@ -676,10 +627,10 @@ def outfit():
     img = Image.new("RGBA", (32, 32), CLEAR)
     for y in range(32):
         for x in range(32):
-            if y < 24:
-                img.putpixel((x, y), rgb(RUBBER["d" if (x * 5 + y * 11) % 17 == 0 else "l" if (x * 3 + y * 7) % 8 == 0 else "m"]))
+            if y < 24:  # two pixels here are one on the head
+                img.putpixel((x, y), rgb(RUBBER["l" if y < 2 or x < 2 else "m"]))
             else:
-                img.putpixel((x, y), rgb(TRIM["k" if (x + y) % 5 == 0 else "K"]) if x < 24 else rgb(RUBBER["d"]))
+                img.putpixel((x, y), rgb(TRIM["K" if y < 28 else "k"]) if x < 24 else rgb(RUBBER["d"]))
     save("item/rain_hat_worn", img)
 
 
@@ -690,24 +641,22 @@ def pet_coats():
         "................",
         "................",
         "................",
-        "...........OOO..",
-        "..OOOOOOOOOlmdO.",
-        ".OlhhWllllKmmdO.",
-        ".OhllWlmmmKmddO.",
-        ".OlllWmmmmKmmdO.",
-        ".OllmWmmmmKmddO.",
-        ".OlmmWmmmmKmdO..",
-        ".OdddOOdddOOdO..",
-        ".OlmO.OOOOOlmO..",
-        ".OdmO.....OdmO..",
-        "..OO.......OO...",
+        "...........ooO..",
+        "...ooooooooolmO.",
+        "..ollWllllmKmdO.",
+        ".ollmWmmmmmKmdO.",
+        ".ollmWmmmmmKmdO.",
+        ".olmmWmmmmmKmdO.",
+        ".olmmWmmmmmKddO.",
+        ".oldOOddddOOddO.",
+        ".olO..OOOO..olO.",
+        ".OOO........OOO.",
+        "................",
         "................",
         "................",
     ]
     art("item/pet_raincoat", ["".join("m" if c in "WK" else c for c in row) for row in rows], RUBBER)
     art("item/pet_raincoat_overlay", ["".join(c if c in TRIM else "." for c in row) for row in rows], TRIM)
-    rnd = random.Random(19)
-
     def coat(name, boxes):
         """boxes: (u, v, width, length, depth, bands, hem). Bands are rows, counted from the front, that go all the way round."""
         cloth, trim = Image.new("RGBA", (64, 64), CLEAR), Image.new("RGBA", (64, 64), CLEAR)
@@ -717,7 +666,9 @@ def pet_coats():
                     cloth.putpixel((x, y), rgb(RUBBER["d"]))
             for y in range(h):
                 for x in range(2 * (w + d)):
-                    tone = "O" if hem and y == h - 1 else "d" if hem and y == h - 2 and x % 5 else rnd.choice("mmmmmlld")
+                    # Right side, belly, left side and back, each with its own light edge.
+                    i, wide = (x, d) if x < d else (x - d, w) if x < d + w else (x - d - w, d) if x < 2 * d + w else (x - 2 * d - w, w)
+                    tone = "O" if hem and y == h - 1 else "d" if hem and y == h - 2 else "l" if i == 0 and wide > 3 else "d" if i == wide - 1 and wide > 3 else "m"
                     cloth.putpixel((u + x, v + d + y), rgb(RUBBER[tone]))
                     if y in bands:
                         trim.putpixel((u + x, v + d + y), rgb(TRIM[bands[y]] if bands[y] in TRIM else bands[y]))
@@ -735,6 +686,34 @@ AGED = {"": COPPER,
         "oxidized_": dict(o="1d483e", d="3b7d6b", m="4fa185", l="68ba9b", h="9adcc3", r="306657", a="3f8f77", b="357a68")}
 AGED_METAL = {"": METAL, "exposed_": dict(O="42332b", D="6f5545", M="92745f", L="c3a68c"), "weathered_": dict(O="273f32", D="416350", M="5d8a6a", L="93bd97"),
               "oxidized_": dict(O="193f36", D="337060", M="489a80", L="84cfb3")}
+# The same four for everything that is not an umbrella: these stand beside the game's copper blocks. 'a' and 'b' are the spots.
+SHEET = {"": dict(o="7f3f2c", d="a75a40", m="c26b4c", l="d67b5b", h="ee9a7c", a="c26b4c", b="b26247"),
+         "exposed_": dict(o="5a4a3a", d="82694f", m="a87762", l="ba8277", h="d39a8f", a="7a9869", b="8a7a5c"),
+         "weathered_": dict(o="3b563f", d="4f7a5c", m="64a077", l="72b088", h="93caab", a="748d57", b="8d8770"),
+         "oxidized_": dict(o="2d5a4b", d="3d7864", m="4c9484", l="59b292", h="84d6b2", a="53a178", b="44877a")}
+# Where the spots are, in a tile of 16. Green runs down in patches, and on the weathered one some brown is left.
+PATCHES = {"": tile(["."]), "exposed_": tile([
+    "................", "..aa............", "..aaa.......b...", "...a.......aab..", "...........aaa..", "............a...", "................", "......bb........",
+    ".....baaa.......", "......aa........", "................", ".a...........aa.", "aab.........aaab", "aa...........aa.", "................", "................"]),
+    "weathered_": tile([
+    "................", "....bb..........", "...bbaa.....aa..", "....aa.....aaa..", "............a...", ".aa.............", "aaab......bb....", ".ab......bbaa...",
+    "..........aa....", "................", "....aaa.........", "...aaab......a..", "....bb......aaa.", "............aab.", "................", "................"]),
+    "oxidized_": tile([
+    "................", "..aaa...........", "..aaaa......bb..", "...........bbb..", "................", "................", "......bb........", ".....bbbb...aaa.",
+    "......bb....aaaa", "................", "................", ".aaa............", "aaaa......bb....", "..........bbb...", "................", "................"])}
+VANILLA_COPPER = {"": "copper_block", "exposed_": "exposed_copper", "weathered_": "weathered_copper", "oxidized_": "oxidized_copper"}
+
+
+def plate(x, y):
+    """Sheets of copper, eight pixels wide, like the game's cut copper: a lit edge, a dark seam, and a broad band of light across."""
+    i, j = x % 8, y % 8
+    if i == 7 or j == 7:
+        return "d"
+    if i == 0 or j == 0:
+        return "h" if i + j < 3 else "l"
+    return "l" if i + j in (5, 6) else "m"
+
+
 SPOTS = {"": 0.03, "exposed_": 0.22, "weathered_": 0.2, "oxidized_": 0.12}
 
 
@@ -770,35 +749,40 @@ ROOSTER = [  # the same as in client/VaneModel.java
 def weather_vane():
     letters = {"n": ["#...#", "##..#", "#.#.#", "#..##", "#...#"], "e": ["####.", "#....", "###..", "#....", "####."],
                "s": [".###.", "#....", ".##..", "...#.", "###.."], "w": ["#...#", "#...#", "#.#.#", "##.##", "#...#"]}
-    for stage, p in AGED.items():
-        metal = AGED_METAL[stage]
-        tones = {"t": p["r"], "u": p["m"], "c": p["d"], "h": p["l"], "e": p["o"], "s": metal["M"], "k": p["h"], "b": p["m"], "v": p["r"], "w": p["d"]}
-        rnd = random.Random(31)
+    for stage, p in SHEET.items():
+        spots = PATCHES[stage]
+        tones = {"t": p["d"], "u": p["m"], "c": p["d"], "h": p["l"], "e": p["o"], "s": p["d"], "k": p["h"], "b": p["m"], "v": p["d"], "w": p["l"]}
         img = Image.new("RGBA", (64, 32), CLEAR)
         for i, tone in enumerate("tucheskbvw"):
             for y in range(2 * i, 2 * i + 2):
                 for x in range(40):
-                    r, g, b, _ = rgb(tones[tone])
-                    shift = rnd.choice((-7, 0, 0, 0, 6))
-                    img.putpixel((x, y), (max(0, min(255, r + shift)), max(0, min(255, g + shift)), max(0, min(255, b + shift)), 255))
-                    if tone in "tubw" and rnd.random() < SPOTS[stage]:
-                        img.putpixel((x, y), rgb(p["a" if rnd.random() < 0.6 else "b"]))
+                    spot = spots(x + 5 * i, 1 + 3 * i) if tone in "tubw" else "."
+                    img.putpixel((x, y), rgb(p[spot] if spot != "." else tones[tone]))
         save(f"entity/weather_vane_{stage[:-1] or 'unaffected'}", img)
-        rows = ROOSTER + [".......s........"]
-        icon = Image.new("RGBA", (16, 16), CLEAR)
-        for y, row in enumerate(rows):
-            for x, c in enumerate(row):
-                if c != ".":
-                    icon.putpixel((x, y), rgb(tones[c]))
-                    if c in "tubw" and rnd.random() < SPOTS[stage] * 0.7:
-                        icon.putpixel((x, y), rgb(p["a"]))
-        save(f"item/{stage}weather_vane", icon)
+        art(f"item/{stage}weather_vane", [
+            "................",
+            "..oo.....o.o.o..",
+            ".ollO....odododO",
+            ".oldmO...olllmO.",
+            ".odlmdO..olOlmhh",
+            "..odlmO..olmmdO.",
+            ".oodmmdoollmdO..",
+            ".odddmmlllmmdO..",
+            "..OOdmmaalmmO...",
+            "....OdmaammdO...",
+            ".....OdmmdOO....",
+            "......OddO......",
+            ".o.....md.....O.",
+            ".olllllmdmmmmhhO",
+            ".O.....md.....O.",
+            "................",
+        ], {**p, "O": {"": "6b3322", "exposed_": "4a3c2f", "weathered_": "2e4632", "oxidized_": "21483b"}[stage]})
         # Metal in the first six rows, and the letters below it, two by two.
         img = Image.new("RGBA", (16, 16), CLEAR)
         for y in range(6):
             for x in range(16):
-                img.putpixel((x, y), rgb(metal["L" if y == 0 or (x * 3 + y * 5) % 7 == 0 else "D" if (x * 5 + y * 3) % 8 == 0 or y == 5 else "M"]))
-        spotted(rnd, img, p, SPOTS[stage])
+                spot = spots(x, y)
+                img.putpixel((x, y), rgb(p["l" if y == 0 else "d" if y == 5 else spot if spot != "." else "m"]))
         for i, side in enumerate("nesw"):
             for y, row in enumerate(letters[side]):
                 for x, c in enumerate(row):
@@ -808,28 +792,16 @@ def weather_vane():
 
 
 def lightning_parasol():
-    """Clean when it is new, so that the first green is seen."""
-    for stage, p in {**AGED, "": NEW}.items():
-        metal = AGED_METAL[stage]
-        rnd = random.Random(41)
-
-        def plate(x, y):
-            """Sheets of copper with seams, and rivets along them."""
-            if y % 8 == 7:
-                return "d"
-            if x % 8 == 0:
-                return "d"
-            if x % 8 == 1 or y % 8 == 0:
-                return "h" if x % 8 == 1 and y % 8 == 3 else "l"
-            return rnd.choice("mmmmmlr")
+    """Its pole and foot are the game's own copper."""
+    for stage, p in SHEET.items():
         full, corner = Image.new("RGBA", (16, 16)), Image.new("RGBA", (16, 16), CLEAR)
         for y in range(16):
             for x in range(16):
-                full.putpixel((x, y), rgb(p[plate(x, y)]))
-        spotted(rnd, full, p, (SPOTS[stage] if stage else 0) * 1.4)
+                spot = PATCHES[stage](x, y)
+                full.putpixel((x, y), rgb(p[spot if spot != "." and plate(x, y) != "d" else plate(x, y)]))
         for y in range(16):
             for x in range(y + 1):
-                corner.putpixel((x, y), rgb(p["o"]) if x == y else full.getpixel((x, y)))
+                corner.putpixel((x, y), rgb(p["d"]) if x == y else full.getpixel((x, y)))
         save(f"block/{stage}lightning_parasol_cloth", full)
         save(f"block/{stage}lightning_parasol_corner", corner)
         fringe = Image.new("RGBA", (16, 16), CLEAR)
@@ -837,30 +809,27 @@ def lightning_parasol():
             for y in range(3 if x % 4 in (1, 2) else 2):
                 fringe.putpixel((x, y), rgb(p["l" if y == 0 else "d" if y == 2 or x % 4 == 3 else "m"]))
         save(f"block/{stage}lightning_parasol_fringe", fringe)
-        shaft = Image.new("RGBA", (16, 16))
-        for y in range(16):
-            for x in range(16):
-                shaft.putpixel((x, y), rgb(metal["LMDM"[x % 4]]))
-        spotted(rnd, shaft, p, (SPOTS[stage] if stage else 0))
-        save(f"block/{stage}lightning_parasol_pole", shaft)
-        art(f"item/{stage}lightning_parasol", [
-            "......LMD.......",
-            ".......M........",
-            "......ohoo......",
-            "....oohllmoo....",
-            "..oohhlllmmdoo..",
-            ".ohhalllllmmddo.",
-            "ohhhalllmmmmmddo",
-            "ohlllllmmmbbmddo",
-            "ooloolmoomaoodoo",
-            ".o..o..LD..o..o.",
-            ".......LD.......",
-            ".......LD.......",
-            ".......LD.......",
-            ".......LD.......",
-            ".....OMMMDO.....",
-            "....OLMMMDDO....",
-        ], p, metal)
+        green = {"": "mmmm", "exposed_": "aaaa", "weathered_": "abba", "oxidized_": "aaaa"}[stage]
+        rows = [
+            ".......hm.......",
+            ".......hm.......",
+            "......oooO......",
+            "....oollmmOO....",
+            "...olhlmmdmdO...",
+            "..olhllm12mddO..",
+            ".ollh3lmm1dmmdO.",
+            ".olh34lmmmdmmdO.",
+            ".OddOddOOddOddO.",
+            "..OO.OO..OO.OO..",
+            ".......lm.......",
+            ".......lm.......",
+            ".......lm.......",
+            ".......lm.......",
+            ".....llmmdO.....",
+            "................",
+        ]
+        rows = ["".join(green[int(c) - 1] if c.isdigit() else c for c in row) for row in rows]
+        art(f"item/{stage}lightning_parasol", rows, {**p, "O": {"": "6b3322", "exposed_": "4a3c2f", "weathered_": "2e4632", "oxidized_": "21483b"}[stage]})
     hot = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16):
@@ -889,28 +858,27 @@ def aged_umbrellas():
 # ---------------------------------------------------------------- sky lanterns
 def sky_lanterns():
     """Grey paper that the game tints, and on top of that the hoop and the light of the flame. See client/SkyLanternModel.java for what is where."""
-    paper, flame = dict(o="8c8c8c", d="bcbcbc", m="dcdcdc", l="f0f0f0", h="ffffff"), dict(H="6b4a26", F="ffe28a", f="ffb23e", Y="fff6cf")
+    paper, flame = dict(o="9c9c9c", O="7c7c7c", d="c2c2c2", m="dcdcdc", l="f0f0f0", h="ffffff"), dict(H="6b4a26", F="ffe28a", f="ffb23e", Y="fff6cf")
     rows = [
         "................",
-        ".....oooooo.....",
-        "....olllmmdo....",
-        "...ollhlmmmdo...",
-        "..ollhllmmmmdo..",
-        "..olhllllmmmdo..",
-        "..olhllllmmmdo..",
-        "..olllFFFFmmdo..",
-        "..ollFFYYFFmdo..",
-        "..odlFYYYYFmdo..",
-        "...odFYYYYFdo...",
-        "....oFFYYFFo....",
-        "....HHHHHHHH....",
-        ".......fF.......",
-        ".......Ff.......",
+        ".....ooooo......",
+        "....olllmmO.....",
+        "...ollhlmmmO....",
+        "..ollhllmmmdO...",
+        "..olhlllmmmdO...",
+        "..ollllmmmmdO...",
+        "..olldddddddO...",
+        "..olllFFFmmdO...",
+        "...olFFYFFdO....",
+        "...olFYYYFdO....",
+        "....oFFYFFO.....",
+        "....HHHHHHH.....",
+        "......fFf.......",
+        ".......f........",
         "................",
     ]
     art("item/sky_lantern", ["".join(c if c in flame else "." for c in row) for row in rows], flame)
     art("item/sky_lantern_paper", ["".join("l" if c in "FY" and y < 12 else c if c in paper else "." for c in row) for y, row in enumerate(rows)], paper)
-    rnd = random.Random(23)
     bag, light = Image.new("RGBA", (64, 64), CLEAR), Image.new("RGBA", (64, 64), CLEAR)
     # Width, height and corner of each step in the picture, from the hoop up, and how high above the hoop it starts.
     for size, high, v, low in ((8, 2, 0, 0), (10, 3, 10, 2), (12, 8, 23, 5), (9, 2, 43, 13)):
@@ -924,13 +892,13 @@ def sky_lanterns():
                         light.putpixel((x, y), rgb(flame["H"]))
                     else:
                         light.putpixel((x, y), rgb(flame["Y" if r < 1 else "F" if r < 2 else "f"]))
-                bag.putpixel((x, y), rgb(paper["l" if (a + b) % 3 else "h"]))
+                bag.putpixel((x, y), rgb(paper["h" if max(abs(a), abs(b)) < size / 2 - 2 else "l"]))
         for y in range(high):
             up = low + high - 1 - y
             for x in range(4 * size):
                 along = x % size
                 edge = along in (0, size - 1)
-                tone = "d" if edge and size > 8 else "m" if up > 11 or edge else rnd.choice("lllh")
+                tone = "d" if edge and size > 8 else "m" if edge else "h" if 2 <= along <= 3 and up not in (4, 6, 12) else "l"
                 if up in (5, 13) and high > 2:
                     tone = "d"
                 bag.putpixel((x, v + size + y), rgb(paper[tone]))
@@ -939,8 +907,9 @@ def sky_lanterns():
                 else:  # the flame shines through the paper, most of all low down in the middle
                     from_middle = abs(along - (size - 1) / 2) / (size / 2)
                     glow = max(0, 1 - up / 15 - 0.45 * from_middle ** 2)
+                    glow = math.ceil(glow * 4) / 4  # in four steps
                     if glow > 0:
-                        light.putpixel((x, v + size + y), rgb("ffdc86", int(235 * glow)))
+                        light.putpixel((x, v + size + y), rgb("ffdc86", int(215 * glow)))
     save("entity/sky_lantern", bag)
     save("entity/sky_lantern_flame", light)
 
@@ -948,11 +917,10 @@ def sky_lanterns():
 # ---------------------------------------------------------------- beach towel and deck chair
 def beach():
     """White cloth, and on top of it what takes the colour. The towel is 14 wide and 30 long, with a fringe at both ends."""
-    rnd = random.Random(4)
-    white, tint = {"l": "fffaf0", "m": "f4ecdd", "d": "e2d7c3"}, {"l": "ffffff", "m": "ececec", "d": "cfcfcf"}
+    white, tint = {"l": "fffaf0", "m": "f4ecdd", "d": "e6dccb", "e": "d9cdb8"}, {"l": "fbfbfb", "m": "ededed", "d": "dfdfdf", "e": "c6c6c6"}
 
     def weave(img, x, y, shades, edge):
-        img.putpixel((x, y), rgb(shades["d" if edge else rnd.choice("lmmmm")]))
+        img.putpixel((x, y), rgb(shades["e" if edge else WEAVE(x, y)]))
     towel, stripes = Image.new("RGBA", (32, 32), CLEAR), Image.new("RGBA", (32, 32), CLEAR)
     for y in range(32):
         end = min(y, 31 - y)
@@ -974,52 +942,42 @@ def beach():
                 weave(stripes, x, y, tint, x in (0, 11))
     save("block/deck_chair", canvas)
     save("block/deck_chair_stripes", stripes)
-    wood = Image.new("RGBA", (16, 16), CLEAR)
-    for y in range(16):
-        shade = ("c79a5f", "b98a50", "d2a76c", "ab7d46")[y % 4]
-        for x in range(16):
-            wood.putpixel((x, y), rgb("a27540" if rnd.random() < 0.07 else shade))
-    save("block/deck_chair_wood", wood)
-    icon = [
-        "....f.f.f.f.....",
-        "...oRRRRRRRRo...",
-        "...oRRRRRRRSo...",
-        "...ohhhhhhhwo...",
-        "...oRRRRRRRSo...",
-        "...ohhhhhhhwo...",
-        "...oRRRRRRRSo...",
-        "...oRRRRRRRSo...",
-        "...oRRRRRRRSo...",
-        "...oRRRRRRRSo...",
-        "...oRRRRRRRSo...",
-        "...ohhhhhhhwo...",
-        "...oRRRRRRRSo...",
-        "...ohhhhhhhwo...",
-        "...oSSSSSSSSo...",
-        "....f.f.f.f.....",
-    ]
-    chair = [
-        "...KKKKKKKKKK...",
-        "...LRRhRRhRRL...",
-        "...LRRhRRhRRL...",
-        "...LRRhRRhRRL...",
-        "...LRRhRRhRRL...",
-        "...LRRhRRhRRL...",
-        "...LRRhRRhRRL...",
-        "..LoSSwSSwSSoL..",
-        "..LRRRhRRhRRRL..",
-        "..LRRRhRRhRRRL..",
-        "..KKKKKKKKKKKK..",
-        "..DL........LD..",
-        "...DL......LD...",
-        "..LD........DL..",
-        "..LD........DL..",
-        "..D..........D..",
-    ]
-    timber = dict(K="8a6134", L="c79a5f", D="8a6134")
-    for name, rows in (("beach_towel", icon), ("deck_chair", chair)):
-        art(f"item/{name}", ["".join("." if c in "oRS" else c for c in row) for row in rows], dict(h="fffaf0", w="dfd3c0", f="f4ecdd"), timber)
-        art(f"item/{name}_stripes", ["".join(c if c in "oRS" else "." for c in row) for row in rows], dict(o="7c7c7c", R="ffffff", S="d2d2d2"))
+    striped("beach_towel", [
+        "................",
+        "....w.w.w.w.....",
+        "...oRRRRRRrO....",
+        "...oRRrrrrSO....",
+        "...ohhhhhwwO....",
+        "...oRRrrrrSO....",
+        "...ohhhhhwwO....",
+        "...oRRrrrrSO....",
+        "...oRrrrrrSO....",
+        "...oRrrrrrSO....",
+        "...ohhhhhwwO....",
+        "...oRrrrrrSO....",
+        "...ohhhhhwwO....",
+        "...OSSSSSSSO....",
+        "....w.w.w.w.....",
+        "................",
+    ])
+    striped("deck_chair", [
+        "................",
+        "...PPPPPPPPPq...",
+        "...PRrhRrhRSq...",
+        "...PRrhRrhRSq...",
+        "...PRrhRrhRSq...",
+        "...PRrhRrhRSq...",
+        "...PRrhRrhRSq...",
+        "...PSSwSSwSSq...",
+        "..PRRrhRrhRRSq..",
+        "..PRRrhRrhRRSq..",
+        "..PPPPPPPPPPPq..",
+        "..QPq......PqQ..",
+        "...Pq......Pq...",
+        "..Pq........Pq..",
+        "..Qq........QQ..",
+        "................",
+    ])
 
 
 # ---------------------------------------------------------------- snow on parasols and awnings
@@ -1027,15 +985,15 @@ def snow_cover():
     """256x512. client/SnowCover.java says what is where: the parts are laid out like those of creatures, a top with its four sides below it."""
     img = Image.new("RGBA", (256, 512), CLEAR)
     rnd = random.Random(12)
-    tones = dict(h="ffffff", l="f6fafc", m="e9f1f6", d="d3e1eb", s="bfd2e0")
+    tones = dict(h="ffffff", l="f3fcfd", m="e6f2f6", d="d6e6ee")
     cos = math.cos(math.radians(22.5))
 
-    def tone(side=False):
-        roll = rnd.random()
-        return "d" if side and roll < 0.5 else "m" if side or roll < 0.16 else "h" if roll < 0.55 else "l"
+    # Like the game's snow: white, with a few slanting streaks of the palest blue.
+    drift = tile(["hhhhhhhhhhhhhhhh", "hhhhhhllhhhhhhhh", "hhhhlllhhhhhhhhh", "hhhhhhhhhhhhhllh", "hhhhhhhhhhhlllhh", "hhhhhhhhhhhhhhhh", "lhhhhhhhhhhhhhhh", "hhhhhhhhhhhhhhll",
+                  "hhhhhhhlllhhhhhh", "hhhhhlllhhhhhhhh", "hhhhhhhhhhhhhhhh", "hhhhhhhhhhhhhhhh", "hhllhhhhhhhhhhhh", "llllhhhhhhlllhhh", "hhhhhhhhhlllhhhh", "hhhhhhhhhhhhhhhh"])
     for y in range(56):
         for x in range(200):
-            img.putpixel((x, y), rgb(tones[tone(y > 49)]))
+            img.putpixel((x, y), rgb(tones["l" if y > 49 else drift(x, y)]))
 
     def sheet(u, v, width, length, thick, depth, inside, rim=True):
         """The top, with the low edge at its first row, and then the sides: one end, the high edge, the other end, the low edge."""
@@ -1049,25 +1007,25 @@ def snow_cover():
             edge = [0] * width
         holes = set()
         if depth == 0:
-            for _ in range(width * length // 26):
-                x0, y0 = rnd.randrange(width), rnd.randrange(length)
-                holes |= {(x0 + dx, y0 + dy) for dx in range(rnd.choice((1, 2, 3))) for dy in range(rnd.choice((1, 2)))}
+            for _ in range(width * length // 50):  # bare patches, wider than high
+                x0, y0, w = rnd.randrange(width), rnd.randrange(length), rnd.choice((3, 4, 5))
+                holes |= {(x0 + dx, y0 + dy) for dy in range(3) for dx in range(dy == 0, w - (dy == 2))}
         rows = math.ceil(thick)
         for x in range(width):
             for y in range(length):
                 if not inside(x, y) or y < edge[x] or (x, y) in holes:
                     continue
-                img.putpixel((u + length + x, v + y), rgb(tones["d" if y == edge[x] else tone()]))
+                img.putpixel((u + length + x, v + y), rgb(tones["d" if y == edge[x] else drift(x, y)]))
             for y in range(rows):
                 if inside(x, 0) and edge[x] == 0 and depth:
-                    img.putpixel((u + 2 * length + width + width - 1 - x, v + length + y), rgb(tones["m" if y == rows - 1 else tone()]))
+                    img.putpixel((u + 2 * length + width + width - 1 - x, v + length + y), rgb(tones["l" if y == rows - 1 else "h"]))
         if depth:
             for z in range(length):
                 for y in range(rows):  # only where there is snow up to that end
                     if inside(0, z):
-                        img.putpixel((u + z, v + length + y), rgb(tones[tone(True)]))
+                        img.putpixel((u + z, v + length + y), rgb(tones["h"]))
                     if inside(width - 1, length - 1 - z):
-                        img.putpixel((u + length + width + z, v + length + y), rgb(tones[tone(True)]))
+                        img.putpixel((u + length + width + z, v + length + y), rgb(tones["h"]))
     for i, thick in enumerate((0.7, 1.8, 3.2)):
         sheet(0, 56 + 37 * i, 16, 32, thick, i, lambda x, y: True)
         more = thick * math.sin(math.radians(22.5)) + 0.4  # the higher the snow, the further out two slopes meet
@@ -1094,21 +1052,21 @@ def snow_cover():
 
 # ---------------------------------------------------------------- string lights and clothesline
 def lines():
-    wire = dict(k="24302a", K="3a4a40")
-    bulbs = dict(R="ff6b5e", r="c93a32", Y="ffe08a", y="e0a63c", B="7cc4ff", b="3b7fd0", G="6fd05a", g="3f9a3c", W="fff8e8", w="d8cdb4")
+    wire = dict(k="2e3a33", K="48574d")
+    bulbs = dict(R="ea6257", r="b83c34", Y="ffdd80", y="dc9f3c", B="6fa8dc", b="3f6fb5", G="74b85a", g="477f3a", W="fbf7ee", w="d3c7ae")
     rows = [
-        "k..............k",
-        "kk............kk",
+        "................",
+        ".k............k.",
         ".kk..........kk.",
         "..kk........kk..",
-        ".KKkk......kkKK.",
-        ".RR.kkk..kkk.GG.",
-        "RRRr.KkkkkK.GGGg",
-        "RRRr.YYKKBB.GGGg",
-        ".Rr.YYYyBBBb.Gg.",
-        "....YYYyBBBb....",
-        ".....Yy..Bb.....",
-        "................",
+        "..KKkk....kkKK..",
+        "..RR.kkkkkk.GG..",
+        ".RRRr.KKKK.GGGg.",
+        ".RRRr.YYBB.GGGg.",
+        ".RRrrYYYBBBGGgg.".replace("YYYBBB", "YYyBBb"),
+        "..rr.YYyBBb.gg..",
+        ".....yyybbb.....",
+        "......y..b......",
         "................",
         "................",
         "................",
@@ -1119,25 +1077,25 @@ def lines():
         colour = {c: bulbs[o] for c, o in zip("RYBG", order)} | {c.lower(): bulbs[o.lower()] for c, o in zip("RYBG", order)}
         art(f"item/{name}", rows, wire, colour)
     rope = dict(t="d9cba6", u="a8976c")
-    tunic = dict(o="4a2a16", d="7a4a2a", m="98603a", l="b67a4e")
+    tunic = dict(o="72462c", O="4d2d1a", d="804f31", m="9a6340", l="b47c54")
     art("item/clothesline", [
         "................",
         "................",
-        "...M........M...",
-        "tutMtututututMtu",
-        "...DooooooooD...",
-        "..ommlo..olmmo..",
-        ".ommmmloolmmmdo.",
-        ".ommmmmmmmmmmdo.",
-        ".oddommmmmmoddo.",
-        "..oo.ommmmdo.oo.",
-        ".....ommmmdo....",
-        ".....ommmmdo....",
-        ".....ommmmdo....",
-        ".....oddddddo...".replace("ddddddo", "dddddo."),
-        "......ooooo.....",
+        "....P......P....",
+        ".ttuPttuttuPttu.",
+        "....q......q....",
+        "...ollO..OlmO...",
+        "..ollmlOOlmmmO..",
+        ".olmmmmllmmmmdO.",
+        ".oldOmmmmmmOddO.",
+        "..OOOlmmmmdOOO..",
+        "....olmmmmdO....",
+        "....olmmmmdO....",
+        "....oldddddO....",
+        ".....OOOOOO.....",
         "................",
-    ], rope, tunic, WOOD)
+        "................",
+    ], rope, tunic, OAK)
     # Bulb glass in grey at the top left, its socket to the right of that, and the wire in the last rows.
     img = Image.new("RGBA", (16, 16), rgb(wire["k"]))
     for y in range(7):
@@ -1167,13 +1125,13 @@ def lines():
         low, high = min(tones), max(tones)
         moving(f"block/string_lights_twinkling_{bulb}", [0.35 + 0.65 * (t - low) / (high - low) for t in tones], 5)
     # Rope in the top half and pegs in the bottom half.
-    img = Image.new("RGBA", (16, 16), rgb(WOOD["L"]))
+    img = Image.new("RGBA", (16, 16), rgb(POLE["M"]))
     for y in range(8):
         for x in range(16):
-            img.putpixel((x, y), rgb(rope["t" if (x + y) % 3 else "u"]))
+            img.putpixel((x, y), rgb(rope["t" if (x + y) % 4 < 2 else "u"]))
     for y in range(8, 16):
         for x in range(16):
-            img.putpixel((x, y), rgb(WOOD["M" if y in (9, 13) else "L"]))
+            img.putpixel((x, y), rgb(POLE["L" if y % 4 == 0 else "M"]))
     save("block/clothesline", img)
 
 
@@ -1191,15 +1149,17 @@ def valley():
 
 
 def blocks():
+    plain = {"h": (rgb("f8f8f8"), rgb("fbf7ee")), "m": (rgb("ececec"), rgb("f3ede0")), "d": (rgb("d4d4d4"), rgb("dfd6c6"))}
+    greys = {c[0] for c in plain.values()}
     # The stripes are grey pictures of their own, laid over the white cloth and tinted by the game.
-    red, red2, white, white2, hem = map(rgb, ("ffffff", "dadada", "fbf5e8", "e4dac8", "a6a6a6"))
+    red, red2, white, white2, hem = map(rgb, ("f8f8f8", "d4d4d4", "fbf7ee", "dfd6c6", "b0b0b0"))
 
     def split(name, img):
         cloth, stripes = img.copy(), Image.new("RGBA", (16, 16), CLEAR)
         for y in range(16):
             for x in range(16):
                 p = img.getpixel((x, y))
-                if p in (red, red2, hem):
+                if p in greys or p == hem:
                     stripes.putpixel((x, y), p)
                     cloth.putpixel((x, y), white2)
         save(name, cloth)
@@ -1212,9 +1172,10 @@ def blocks():
     corner = Image.new("RGBA", (16, 16), CLEAR)
     for y in range(16):
         for x in range(16):
-            c = red if stripe(x) else white
-            if (x * 7 + y * 5) % 11 == 0 or x % 8 in (1, 5):
-                c = red2 if stripe(x) else white2
+            # Each stripe is a fold of its own, four pixels wide: lit on its left and dark on its right.
+            fold = (x + 2) % 4
+            thread = WEAVE(x, y)
+            c = plain["h" if fold == 0 else "d" if fold == 3 else "h" if thread == "l" else "m"][0 if stripe(x) else 1]
             full.putpixel((x, y), c)
             if x <= y:
                 corner.putpixel((x, y), hem if x == y else c)
@@ -1231,98 +1192,39 @@ def blocks():
 
     valley()
 
-    wood = Image.new("RGBA", (16, 16))
-    base = Image.new("RGBA", (16, 16))
-    rnd = random.Random(4)
-    for y in range(16):
-        for x in range(16):
-            key = "LMDM"[x % 4]
-            if y in (3, 11):
-                key = "O"
-            wood.putpixel((x, y), rgb(POLE[key]))
-            stone = ["9a938a", "8b847b", "aaa39a"][rnd.choice((0, 0, 0, 1, 2))]
-            if x in (4, 11) or y in (4, 11):
-                stone = "b9b2a8" if x == 4 or y == 4 else "746e66"
-            base.putpixel((x, y), rgb(stone))
-    save("block/patio_parasol_pole", wood)
-    save("block/patio_parasol_base", base)
-
-    # Rain sensor: a copper tray with a glass dish that fills with water.
-    side = Image.new("RGBA", (16, 16), rgb("8a5a33"))
-    for y in range(16):
-        for x in range(16):
-            tone = ("a06c40", "936039", "835430")[(x * 5 + y * 3) % 7 % 3]
-            if y == 10:
-                tone = "f0a884"
-            elif y in (11, 12):
-                tone = "c96d43" if (x + y) % 5 else "a8522f"
-            elif y == 13:
-                tone = "6b2f1c"
-            side.putpixel((x, y), rgb(tone))
-    save("block/rain_sensor_side", side)
+    # Rain sensor: a wooden box with a copper tray, and in it a dish of glass that fills with water.
+    oak = dict(L="b8945f", M="af8f55", D="9f844d", S="7e6237", s="67502c")
+    p = SHEET[""]
+    art("block/rain_sensor_side", ["M" * 16] * 10 + [
+        "hhhlllllllllllll",
+        "mmmmmmmmmmmmmmdd",
+        "LLLLMMMMMLLLMMMM",
+        "MMMMMMDDDDMMMMMM",
+        "DDMMMMMMMMMMDDDD",
+        "S" * 16,
+    ], oak, {k: p[k] for k in "hlmd"})
     for inverted in (False, True):
+        ring = SHEET["oxidized_" if inverted else ""]
         for wet in (False, True):
-            top = Image.new("RGBA", (16, 16))
-            for y in range(16):
-                for x in range(16):
-                    ring = min(x, y, 15 - x, 15 - y)
-                    if ring == 0:
-                        tone = "f0a884" if x + y < 15 else "a8522f"
-                    elif ring == 1:
-                        tone = ("5fae94" if (x * y) % 7 == 2 else "c96d43") if not inverted else ("5fae94" if (x + y) % 3 else "3f8573")
-                    elif ring == 2:
-                        tone = "6b2f1c"
-                    elif wet:
-                        tone = "2f6fd0" if (x + 2 * y) % 5 else "3f86e6"
-                    else:
-                        tone = "b9c4c4" if (x + 2 * y) % 5 else "cfd8d6"
-                    top.putpixel((x, y), rgb(tone))
-            # A drop in the middle: pale when wet, a dull outline when dry.
-            for y, row in enumerate(["...o..", "..ooo.", ".oohoo", ".oooho", ".ooooo", "..ooo."]):
-                for x, c in enumerate(row):
-                    if c != ".":
-                        top.putpixel((x + 4, y + 5), rgb(("bfe3ff" if c == "o" else "ffffff") if wet else ("7f8f90" if c == "o" else "a3b0b0")))
-            save("block/rain_sensor" + ("_inverted" if inverted else "") + ("_wet" if wet else "") + "_top", top)
-
-    # Stand: a blue glazed pot with a cream band and a tiny umbrella painted on it.
-    glaze = dict(O="1f3b52", D="2f5a78", M="3f7698", L="5b97b8", H="8fc0d6", c="f1e6cc", s="d3c3a0", r="d8443a")
-    side = art("block/umbrella_stand_side", [
-        "OOOOOOOOOOOOOOOO",
-        "OOOOOOOOOOOOOOOO",
-        "OOOOOOOOOOOOOOOO",
-        "OOOOOOOOOOOOOOOO",
-        "OOOOOOOOOOOOOOOO",
-        "HHHHHHLLLLLLMMMM",
-        "DDDDDDDDDDDDDDDD",
-        "LLLLHLLMMMMMDDDD",
-        "LLLcccccccccsDDD",
-        "LLLccccrrcccsDDD",
-        "LLLcccrrrrccsDDD",
-        "LLLccccOccccsDDD",
-        "LLLccOcOccccsDDD",
-        "LLLcccOcccccsDDD",
-        "LLHLLLMMMMMDDDDD",
-        "DDDDDDDDDDDOOOOO",
-    ], glaze)
-    del side
-    art("block/umbrella_stand_top", [
-        "................",
-        "................",
-        "................",
-        "...HHHHHHHLLL...",
-        "...HLLLLLLLLM...",
-        "...HLOOOOOOLM...",
-        "...HLOOOOOOLM...",
-        "...HLOOOOOOLM...",
-        "...HLOOOOOOLM...",
-        "...LLOOOOOOLM...",
-        "...LLOOOOOOLM...",
-        "...LLLLLLLLMM...",
-        "...LMMMMMMMMD...",
-        "................",
-        "................",
-        "................",
-    ], glaze)
+            dish = dict(G="4f7fc4", g="3f6fb5", w="a9cdf0", W="e4f2ff", k="2c4f8a") if wet else dict(G="a9b5b6", g="98a5a7", w="7d8b8e", W="c6d0d0", k="5f6c6f")
+            art("block/rain_sensor" + ("_inverted" if inverted else "") + ("_wet" if wet else "") + "_top", [
+                "hhhllllllllllllm",
+                "hmmmmmmmmmmmmmmd",
+                "hmddddddddddddmd",
+                "lmdkkkkkkkkkkdmd",
+                "lmdkGGGGGGGgkdmd",
+                "lmdkGGGwGGGgkdmd",
+                "lmdkGGGwwGGgkdmd",
+                "lmdkGGwwwGGgkdmd",
+                "lmdkGwWwwwGgkdmd",
+                "lmdkGwWwwwGgkdmd",
+                "lmdkGGwwwGggkdmd",
+                "lmdkGgggggggkdmd",
+                "lmdkkkkkkkkkkdmd",
+                "lmddddddddddddmd",
+                "lmmmmmmmmmmmmmmd",
+                "mddddddddddddddd",
+            ], {k: ring[k] for k in "hlmd"}, dish)
 
 
 def mod_icon():
