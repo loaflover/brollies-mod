@@ -623,6 +623,10 @@ def outfit():
                      f"common-1.21.1/src/main/resources/assets/brollies/textures/models/armor/{piece}_layer_1{ending}",
                      f"common-26.4/src/main/resources/assets/brollies/textures/entity/equipment/humanoid/{piece}{ending}"):
             save(ASSETS.parents[3] / file, img)
+    # The hat is a model of its own, but the old versions still look for these, and warn when there are none.
+    for name in ("rain_hat_layer_1", "rain_hat_layer_1_overlay"):
+        save(ASSETS.parents[3] / f"common-1.20.1/src/main/resources/assets/minecraft/textures/models/armor/brollies_{name}", Image.new("RGBA", (64, 32), CLEAR))
+        save(ASSETS.parents[3] / f"common-1.21.1/src/main/resources/assets/brollies/textures/models/armor/{name}", Image.new("RGBA", (64, 32), CLEAR))
     # The hat as it sits on a head: cloth on the left, the band and the inside on the right.
     img = Image.new("RGBA", (32, 32), CLEAR)
     for y in range(32):
