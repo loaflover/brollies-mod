@@ -1,5 +1,5 @@
 {
-  "parent": "brollies:root",
+  "parent": "brollies:trade",
   "display": {
     "icon": {
       "item": "brollies:red_shroombrella"

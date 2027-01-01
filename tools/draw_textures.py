@@ -247,10 +247,10 @@ def patterns():
         return {(x0 + x, y0 + y) for x0, y0 in places for y, row in enumerate(shape) for x, c in enumerate(row) if c == "#"}
 
     every = [(x, y) for x in range(16) for y in range(16)]
-    dot, small = ["##", "##"], ["##"]
+    dot, small = ["##", "##", "##"], ["##"]  # a pixel is wider than it is high on the cloth, so this one is round
     open_cloth = {
         "stripes": {(x, y) for x, y in every if y in (4, 5, 9, 10, 14, 15)},
-        "dots": stamp(dot, [(7, 3), (4, 7), (10, 7), (7, 10), (2, 11), (12, 11)]) | stamp(small, [(5, 14), (9, 14)]),
+        "dots": stamp(dot, [(7, 4), (2, 12), (7, 12), (12, 12)]),
         "rim": {(x, y) for x, y in every if y >= 12},
         "creeper": stamp(CREEPER, [(4, 7)]),
         "flowers": stamp(FLOWER, [(6, 4), (2, 10), (10, 10)]) | stamp(small, [(7, 14)]),
@@ -265,7 +265,7 @@ def patterns():
         img = Image.new("RGBA", (16, 16), CLEAR)
         for spot in spots:
             if cloth.getpixel(spot)[3]:
-                img.putpixel(spot, cloth.getpixel(spot))
+                img.putpixel(spot, rgb("eeeef0") if name == "dots" else cloth.getpixel(spot))
         save(f"item/pattern_{name}", img)
     # In a slot the cloth is too low for a picture with a shape. There one big one is put on it, and this is its place.
     motif = {

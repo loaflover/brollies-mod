@@ -76,6 +76,7 @@ SMITH_SELLS = {1: [("paper_umbrella", 1, 2, 12, 1, None), ("umbrella", 1, 4, 12,
                4: [("copper_umbrella", 1, 9, 6, 15, None), ("rain_sensor", 1, 6, 12, 15, None), ("raincoat", 1, 9, 12, 15, None), ("pet_raincoat", 1, 6, 12, 15, "coloured")],
                5: [("rain_drum", 1, 10, 12, 30, None), ("umbrella", 1, 12, 6, 30, "glowing")]}
 # Our advancements: parent, icon, title, what to do. Goals.java gives them.
+# Four rows at most, or the window of the game cannot show them all at once.
 GOALS = {
     "root": (None, "umbrella", "Brollies", "Stay dry under an umbrella in the rain"),
     "pattern": ("root", "umbrella", "Make It Yours", "Craft an umbrella with a pattern"),
@@ -86,7 +87,7 @@ GOALS = {
     "snow": ("clothesline", "awning", "Cold Shoulder", "Close a snowy awning or parasol on somebody"),
     "raincoat": ("root", "pet_raincoat", "Raining Cats and Dogs", "Put a raincoat on your cat or dog"),
     "sky_lantern": ("raincoat", "sky_lantern", "Up Past Bedtime", "Let a sky lantern go at night"),
-    "shroombrellas": ("root", "red_shroombrella", "Mushroom for One More", "Stay dry under all four shroombrellas"),
+    "shroombrellas": ("trade", "red_shroombrella", "Mushroom for One More", "Stay dry under all four shroombrellas"),
 }
 DYES = ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black")
 PARASOLS = [n for n in RECIPES if n.endswith("parasol")]
