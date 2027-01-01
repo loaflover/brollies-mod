@@ -30,8 +30,8 @@ public final class RainyMonsters {
     }
 
     public static void equip(Mob monster) {
-        if (!Config.monsters || !isOne(monster)) return;
         Level level = monster.level();
+        if (!isOne(monster) || !Switch.MONSTER_UMBRELLAS.isOn(level)) return;
         RandomSource random = monster.getRandom();
         if (!level.isRaining() || random.nextFloat() >= CHANCE) return;
         // Structures place monsters while the world is still being made, on other threads. Leave those alone.

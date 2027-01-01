@@ -31,6 +31,7 @@ public class BrolliesNeoForge {
             helper.register(Brollies.id(RareUmbrella.ID), RareUmbrella.CODEC);
             helper.register(Brollies.id(SmithFinish.ID), SmithFinish.CODEC);
         });
+        event.register(Registries.GAME_RULE, helper -> Switch.register(helper::register));
         event.register(Registries.CREATIVE_MODE_TAB,
                 helper -> helper.register(Brollies.id("umbrellas"), Content.tab(CreativeModeTab.builder())));
     }

@@ -1,6 +1,5 @@
 package io.github.loaflover.brollies.mixin;
 
-import io.github.loaflover.brollies.Config;
 import io.github.loaflover.brollies.PetCoat;
 import io.github.loaflover.brollies.SeekShelterGoal;
 import net.minecraft.world.InteractionHand;
@@ -27,7 +26,7 @@ abstract class PetMixin extends TamableAnimal {
     /** Both follow their owner at 6, and that has to come first. */
     @Inject(method = "registerGoals", at = @At("TAIL"))
     private void brollies$seekShelter(CallbackInfo info) {
-        if (Config.pets) goalSelector.addGoal(7, new SeekShelterGoal(this));
+        goalSelector.addGoal(7, new SeekShelterGoal(this));
     }
 
     /** Their owner puts on a raincoat, or takes it off. Everything else they can be clicked with comes after that. */

@@ -9,3 +9,5 @@ import net\.minecraft\.world\.level\.block\.sounds\.BlockSoundSets;\n =>
 import net\.minecraft\.util\.CommonColors;\n => 
 \bCommonColors\.TEXTURE_TINT_COLORS\.pick\(colour\) => colour.getTextureDiffuseColor()
 [StandBlockEntity.java] \bHolderGetter\b => HolderLookup
+[Switch.java] net\.minecraft\.commands\.arguments\.BooleanArgument => com.mojang.brigadier.arguments.BoolArgumentType
+[Switch.java] BooleanArgument\.INSTANCE => BoolArgumentType.bool()

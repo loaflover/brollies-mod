@@ -1,7 +1,7 @@
 package io.github.loaflover.brollies.mixin;
 
-import io.github.loaflover.brollies.Config;
 import io.github.loaflover.brollies.SeekShelterGoal;
+import io.github.loaflover.brollies.Switch;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.CatSitOnBlockGoal;
 import net.minecraft.world.level.Level;
@@ -16,6 +16,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class CatSitOnBlockGoalMixin {
     @Inject(method = "isValidTarget", at = @At("RETURN"), cancellable = true)
     private void brollies$notInTheRain(LevelReader reader, BlockPos pos, CallbackInfoReturnable<Boolean> info) {
-        if (Config.pets && info.getReturnValue() && reader instanceof Level level && SeekShelterGoal.isWet(level, pos.above())) info.setReturnValue(false);
+        if (info.getReturnValue() && reader instanceof Level level && Switch.PETS_SHELTER.isOn(level) && SeekShelterGoal.isWet(level, pos.above())) info.setReturnValue(false);
     }
 }

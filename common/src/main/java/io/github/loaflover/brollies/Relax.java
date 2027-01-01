@@ -74,7 +74,7 @@ public class Relax extends Behavior<Villager> {
 
     private static boolean free(Villager villager) {
         var brain = villager.getBrain();
-        return Config.villagersRelax && !villager.isBaby() && !villager.isSleeping() && !villager.isPassenger() && !villager.isLeashed()
+        return Switch.VILLAGERS_RELAX.isOn(villager.level()) && !villager.isBaby() && !villager.isSleeping() && !villager.isPassenger() && !villager.isLeashed()
                 && !villager.isInWater() && villager.hurtTime == 0
                 && (brain.isActive(Activity.WORK) || brain.isActive(Activity.IDLE) || brain.isActive(Activity.MEET))
                 && !brain.hasMemoryValue(MemoryModuleType.BREED_TARGET);

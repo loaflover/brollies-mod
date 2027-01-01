@@ -76,7 +76,8 @@ public final class Config {
                     # Campfire smoke lifts whoever holds a phantom umbrella. Set on the server.
                     campfire_lift=%s
 
-                    # Some zombies and skeletons that spawn in the rain hold an umbrella. Set on the server.
+                    # Some zombies and skeletons that spawn in the rain hold an umbrella. Each world has its own switch for this one,
+                    # the game rule brollies:monster_umbrellas. What is here counts for worlds that do not have it yet.
                     monsters=%s
 
                     # Wind chimes ring by themselves. Each player sets this in their own game.
@@ -91,13 +92,15 @@ public final class Config {
                     # In December the wind now and then plays a Christmas tune on wind chimes. Each player sets this in their own game.
                     christmas=%s
 
-                    # Cats and wolves look for a dry place when it rains, also under their owner's umbrella. Set on the server.
+                    # Cats and wolves look for a dry place when it rains, also under their owner's umbrella. Each world has
+                    # its own switch for this one, the game rule brollies:pets_shelter. What is here counts for worlds that do not have it yet.
                     pets=%s
 
                     # Some new villages have the shop of a Brellasmith. Set on the server.
                     village_shops=%s
 
-                    # Villagers sit in deck chairs around midday, and go under parasols and awnings in the rain. Set on the server.
+                    # Villagers sit in deck chairs around midday, and go under parasols and awnings in the rain. Each world has
+                    # its own switch for this one, the game rule brollies:villagers_relax. What is here counts for worlds that do not have it yet.
                     villagers_relax=%s
 
                     # Copper umbrellas, lightning parasols and weather vanes slowly turn green. Set on the server.

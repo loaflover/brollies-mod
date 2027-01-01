@@ -244,6 +244,7 @@ public final class Content {
         Compat.washable(petCoatItem);
         Brellasmith.afterRegistration();
         //#if old
+        Switch.register();
         // The wandering trader takes one thing from this list of eight, and two of them are ours.
         VillagerTrades.ItemListing rare = (trader, random) -> Compat.sold(UmbrellaPattern.rare(random), 8 + random.nextInt(7));
         VillagerTrades.WANDERING_TRADER_TRADES.computeIfPresent(2, (level, listings) -> {

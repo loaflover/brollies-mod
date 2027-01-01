@@ -106,5 +106,17 @@
   "copper.brollies.weathered": "Weathered %s",
   "copper.brollies.oxidized": "Oxidized %s",
   "copper.brollies.waxed": "Waxed %s",
-  "subtitles.brollies.block.weather_vane.creak": "Weather vane spins"
+  "subtitles.brollies.block.weather_vane.creak": "Weather vane spins",
+  "gamerule.brollies:villagers_relax": "Villagers rest and take shelter",
+  "gamerule.brollies:villagers_relax.description": "Villagers sit in deck chairs around midday, and go under parasols and awnings when it rains. When turned off they get up at once",
+  "gamerule.brollies.villagers_relax": "Villagers rest and take shelter",
+  "gamerule.brollies.villagers_relax.description": "Villagers sit in deck chairs around midday, and go under parasols and awnings when it rains. When turned off they get up at once",
+  "gamerule.brollies:pets_shelter": "Pets look for shelter",
+  "gamerule.brollies:pets_shelter.description": "Cats and wolves go to a dry place when it rains, also under their owner's umbrella",
+  "gamerule.brollies.pets_shelter": "Pets look for shelter",
+  "gamerule.brollies.pets_shelter.description": "Cats and wolves go to a dry place when it rains, also under their owner's umbrella",
+  "gamerule.brollies:monster_umbrellas": "Monsters with umbrellas",
+  "gamerule.brollies:monster_umbrellas.description": "Some monsters that spawn in the rain hold an umbrella. Those that have one already keep it",
+  "gamerule.brollies.monster_umbrellas": "Monsters with umbrellas",
+  "gamerule.brollies.monster_umbrellas.description": "Some monsters that spawn in the rain hold an umbrella. Those that have one already keep it"
 }
