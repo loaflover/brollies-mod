@@ -2,11 +2,53 @@
   "multipart": [
     {
       "when": {
-        "axis": "x"
+        "axis": "x",
+        "lit": "false"
       },
       "apply": {
         "model": "brollies:block/string_lights"
       }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "lit": "true",
+        "mode": "steady"
+      },
+      "apply": {
+        "model": "brollies:block/string_lights"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "lit": "true",
+        "mode": "running"
+      },
+      "apply": {
+        "model": "brollies:block/string_lights_running"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "lit": "true",
+        "mode": "twinkling"
+      },
+      "apply": [
+        {
+          "model": "brollies:block/string_lights_twinkling_0"
+        },
+        {
+          "model": "brollies:block/string_lights_twinkling_1"
+        },
+        {
+          "model": "brollies:block/string_lights_twinkling_2"
+        },
+        {
+          "model": "brollies:block/string_lights_twinkling_3"
+        }
+      ]
     },
     {
       "when": {
@@ -28,12 +70,60 @@
     },
     {
       "when": {
-        "axis": "z"
+        "axis": "z",
+        "lit": "false"
       },
       "apply": {
         "model": "brollies:block/string_lights",
         "y": 90
       }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "lit": "true",
+        "mode": "steady"
+      },
+      "apply": {
+        "model": "brollies:block/string_lights",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "lit": "true",
+        "mode": "running"
+      },
+      "apply": {
+        "model": "brollies:block/string_lights_running",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "lit": "true",
+        "mode": "twinkling"
+      },
+      "apply": [
+        {
+          "model": "brollies:block/string_lights_twinkling_0",
+          "y": 90
+        },
+        {
+          "model": "brollies:block/string_lights_twinkling_1",
+          "y": 90
+        },
+        {
+          "model": "brollies:block/string_lights_twinkling_2",
+          "y": 90
+        },
+        {
+          "model": "brollies:block/string_lights_twinkling_3",
+          "y": 90
+        }
+      ]
     },
     {
       "when": {

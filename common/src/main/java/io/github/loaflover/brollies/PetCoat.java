@@ -34,6 +34,15 @@ public final class PetCoat {
         return !of(pet).isEmpty();
     }
 
+    /** On a grown, tamed one that wears nothing. Takes one from the stack. */
+    static boolean putOn(TamableAnimal pet, ItemStack coat) {
+        if (!(pet instanceof Wolf) && !(pet instanceof Cat) || !pet.isTame() || pet.isBaby() || !pet.getItemBySlot(PLACE).isEmpty()) return false;
+        pet.setItemSlot(PLACE, coat.split(1));
+        pet.setGuaranteedDrop(PLACE);
+        pet.level().playSound(null, pet.getX(), pet.getY(), pet.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.NEUTRAL, 1.0F, 1.0F);
+        return true;
+    }
+
     /** What the owner's click does, or null when it has nothing to do with raincoats. Puppies and kittens grow too fast for one. */
     public static InteractionResult click(TamableAnimal pet, Player player, InteractionHand hand) {
         if (!pet.isTame() || !pet.isOwnedBy(player) || pet.isBaby()) return null;

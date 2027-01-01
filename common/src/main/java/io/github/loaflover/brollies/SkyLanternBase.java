@@ -44,8 +44,26 @@ public abstract class SkyLanternBase extends Entity {
 
     protected abstract void set(DyeColor colour, long end);
 
+    /** Whether the next one makes an older one go. */
+    static boolean isFull(Level level) {
+        Deque<SkyLanternBase> flying = FLYING.get(level);
+        if (flying == null) return false;
+        flying.removeIf(Entity::isRemoved);
+        return flying.size() >= MOST;
+    }
+
     /** Somebody lets one go, right in front of them. */
     static void release(Level level, Player player, DyeColor colour) {
+        Vec3 front = Vec3.directionFromRotation(0, player.getYRot()).scale(0.9);
+        Vec3 from = player.getEyePosition();
+        Vec3 to = from.add(front).add(0, -0.7, 0);
+        // Not into a wall.
+        if (!level.getBlockState(BlockPos.containing(to)).getCollisionShape(level, BlockPos.containing(to)).isEmpty()) to = from.add(0, -0.7, 0);
+        release(level, to, colour, SoundSource.PLAYERS);
+    }
+
+    /** Always true. */
+    static boolean release(Level level, Vec3 to, DyeColor colour, SoundSource who) {
         Deque<SkyLanternBase> flying = FLYING.computeIfAbsent(level, l -> new ArrayDeque<>());
         flying.removeIf(Entity::isRemoved);
         long now = level.getGameTime();
@@ -57,16 +75,12 @@ public abstract class SkyLanternBase extends Entity {
             else if (old.end() > now + FADE_FAST) old.set(old.colour(), now + FADE_FAST);
         }
         SkyLantern lantern = new SkyLantern(Content.lanternEntity, level);
-        Vec3 front = Vec3.directionFromRotation(0, player.getYRot()).scale(0.9);
-        Vec3 from = player.getEyePosition();
-        Vec3 to = from.add(front).add(0, -0.7, 0);
-        // Not into a wall.
-        if (!level.getBlockState(BlockPos.containing(to)).getCollisionShape(level, BlockPos.containing(to)).isEmpty()) to = from.add(0, -0.7, 0);
         lantern.setPos(to.x, to.y, to.z);
         lantern.set(colour, now + LIFE);
         flying.add(lantern);
         level.addFreshEntity(lantern);
-        level.playSound(null, to.x, to.y, to.z, Content.lanternSound, SoundSource.PLAYERS, 0.8F, 0.92F + 0.16F * level.random.nextFloat());
+        level.playSound(null, to.x, to.y, to.z, Content.lanternSound, who, 0.8F, 0.92F + 0.16F * level.random.nextFloat());
+        return true;
     }
 
     /** From 1 down to 0. */

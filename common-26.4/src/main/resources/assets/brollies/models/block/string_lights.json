@@ -4,7 +4,10 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "particle": "brollies:block/string_lights",
-    "t": "brollies:block/string_lights"
+    "t": "brollies:block/string_lights",
+    "b0": "brollies:block/string_lights",
+    "b1": "brollies:block/string_lights",
+    "b2": "brollies:block/string_lights"
   },
   "elements": [
     {
@@ -248,7 +251,7 @@
             3.0,
             4.0
           ],
-          "texture": "#t",
+          "texture": "#b0",
           "tintindex": 0
         },
         "south": {
@@ -258,7 +261,7 @@
             3.0,
             4.0
           ],
-          "texture": "#t",
+          "texture": "#b0",
           "tintindex": 0
         },
         "east": {
@@ -268,7 +271,7 @@
             3.0,
             4.0
           ],
-          "texture": "#t",
+          "texture": "#b0",
           "tintindex": 0
         },
         "west": {
@@ -278,7 +281,7 @@
             3.0,
             4.0
           ],
-          "texture": "#t",
+          "texture": "#b0",
           "tintindex": 0
         },
         "down": {
@@ -288,7 +291,7 @@
             3.0,
             7.0
           ],
-          "texture": "#t",
+          "texture": "#b0",
           "tintindex": 0
         },
         "up": {
@@ -298,7 +301,7 @@
             3.0,
             7.0
           ],
-          "texture": "#t",
+          "texture": "#b0",
           "tintindex": 0
         }
       },
@@ -391,8 +394,8 @@
             3.0,
             4.0
           ],
-          "texture": "#t",
-          "tintindex": 0
+          "texture": "#b1",
+          "tintindex": 1
         },
         "south": {
           "uv": [
@@ -401,8 +404,8 @@
             3.0,
             4.0
           ],
-          "texture": "#t",
-          "tintindex": 0
+          "texture": "#b1",
+          "tintindex": 1
         },
         "east": {
           "uv": [
@@ -411,8 +414,8 @@
             3.0,
             4.0
           ],
-          "texture": "#t",
-          "tintindex": 0
+          "texture": "#b1",
+          "tintindex": 1
         },
         "west": {
           "uv": [
@@ -421,8 +424,8 @@
             3.0,
             4.0
           ],
-          "texture": "#t",
-          "tintindex": 0
+          "texture": "#b1",
+          "tintindex": 1
         },
         "down": {
           "uv": [
@@ -431,8 +434,8 @@
             3.0,
             7.0
           ],
-          "texture": "#t",
-          "tintindex": 0
+          "texture": "#b1",
+          "tintindex": 1
         },
         "up": {
           "uv": [
@@ -441,8 +444,8 @@
             3.0,
             7.0
           ],
-          "texture": "#t",
-          "tintindex": 0
+          "texture": "#b1",
+          "tintindex": 1
         }
       },
       "shade_direction_override": "up"
@@ -534,8 +537,8 @@
             3.0,
             4.0
           ],
-          "texture": "#t",
-          "tintindex": 0
+          "texture": "#b2",
+          "tintindex": 2
         },
         "south": {
           "uv": [
@@ -544,8 +547,8 @@
             3.0,
             4.0
           ],
-          "texture": "#t",
-          "tintindex": 0
+          "texture": "#b2",
+          "tintindex": 2
         },
         "east": {
           "uv": [
@@ -554,8 +557,8 @@
             3.0,
             4.0
           ],
-          "texture": "#t",
-          "tintindex": 0
+          "texture": "#b2",
+          "tintindex": 2
         },
         "west": {
           "uv": [
@@ -564,8 +567,8 @@
             3.0,
             4.0
           ],
-          "texture": "#t",
-          "tintindex": 0
+          "texture": "#b2",
+          "tintindex": 2
         },
         "down": {
           "uv": [
@@ -574,8 +577,8 @@
             3.0,
             7.0
           ],
-          "texture": "#t",
-          "tintindex": 0
+          "texture": "#b2",
+          "tintindex": 2
         },
         "up": {
           "uv": [
@@ -584,8 +587,8 @@
             3.0,
             7.0
           ],
-          "texture": "#t",
-          "tintindex": 0
+          "texture": "#b2",
+          "tintindex": 2
         }
       },
       "shade_direction_override": "up"

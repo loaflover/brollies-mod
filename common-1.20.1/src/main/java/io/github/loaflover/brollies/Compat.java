@@ -2,7 +2,9 @@ package io.github.loaflover.brollies;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockSource;
 import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -22,6 +24,7 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.storage.ServerLevelData;
@@ -161,5 +164,18 @@ public final class Compat {
         public int getColor(ItemStack stack) {
             return hasCustomColor(stack) ? DyeableLeatherItem.super.getColor(stack) : UNDYED;
         }
+    }
+
+    /** What a dispenser does with this item. */
+    static void dispenser(Item item, Dispensers.Use how) {
+        DispenserBlock.registerBehavior(item, new OptionalDispenseItemBehavior() {
+            @Override
+            protected ItemStack execute(BlockSource source, ItemStack stack) {
+                int had = stack.getCount();
+                setSuccess(how.at(source.getLevel(), source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING)), stack));
+                if (isSuccess() && stack.getCount() == had) stack.shrink(1);
+                return stack;
+            }
+        });
     }
 }

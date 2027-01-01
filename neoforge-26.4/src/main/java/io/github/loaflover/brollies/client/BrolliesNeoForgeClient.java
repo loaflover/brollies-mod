@@ -7,6 +7,7 @@ import io.github.loaflover.brollies.SeatEntity;
 import io.github.loaflover.brollies.SkyLantern;
 import io.github.loaflover.brollies.StandBlockEntity;
 import io.github.loaflover.brollies.VaneBlockEntity;
+import java.util.List;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -20,6 +21,7 @@ import net.minecraft.client.renderer.entity.WolfRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -59,7 +61,7 @@ public final class BrolliesNeoForgeClient {
     @SubscribeEvent
     static void blockColours(RegisterColorHandlersEvent.BlockTintSources event) {
         event.register(UmbrellaModels.CLOTH, Content.parasol, Content.awning, Content.towel, Content.chair);
-        event.register(UmbrellaModels.BULBS, Content.lights);
+        for (Block lights : List.of(Content.lights, Content.christmasLights, Content.colorfulLights)) event.register(UmbrellaModels.bulbs(lights), lights);
     }
 
     @SubscribeEvent

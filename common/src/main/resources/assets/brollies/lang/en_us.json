@@ -124,5 +124,11 @@
   "gamerule.brollies.silent_chimes": "Green chimes are silent",
   "gamerule.brollies.silent_chimes.description": "Fully oxidized wind chimes make no sound. When turned off they still ring, but dull",
   "subtitles.brollies.block.wind_chimes.ring_exposed": "Wind chimes ring",
-  "subtitles.brollies.block.wind_chimes.ring_weathered": "Wind chimes clink"
+  "subtitles.brollies.block.wind_chimes.ring_weathered": "Wind chimes clink",
+  "block.brollies.christmas_lights": "Christmas Lights",
+  "block.brollies.colorful_lights": "Colorful Lights",
+  "message.brollies.lights_steady": "Steady lights",
+  "message.brollies.lights_twinkling": "Twinkling lights",
+  "message.brollies.lights_running": "Running lights",
+  "message.brollies.lantern_there": "There is a lantern here already"
 }

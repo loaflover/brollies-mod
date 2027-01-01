@@ -2,6 +2,7 @@ package io.github.loaflover.brollies.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import io.github.loaflover.brollies.AwningBlock;
 import io.github.loaflover.brollies.Canopy;
 import io.github.loaflover.brollies.Content;
 import io.github.loaflover.brollies.HangingUmbrellaBlock;
@@ -30,6 +31,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /** Draws the stored umbrellas: closed and leaning slightly inside the stand, open and swaying when hung up. Also armour, banners, and what is on parasols and awnings: lanterns and snow. */
 public class StandRenderer implements BlockEntityRenderer<StandBlockEntity> {
@@ -77,6 +79,13 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity> {
         if (stand.getBlockState().getBlock() instanceof Canopy) {
             if (stand.snow() > 0) SnowCover.draw(stand.getBlockState(), stand.snow(), pose, part -> part.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(SnowCover.TEXTURE)), light, overlay));
             if (stand.getBlockState().getBlock() instanceof ParasolBlockBase parasol) lamps(stand, parasol, pose, buffers, light, overlay);
+            else if (stand.getBlockState().getBlock() instanceof AwningBlock && AwningBlock.lamp(stand.getBlockState()) != Lamp.NONE) {
+                Vec3 hook = AwningBlock.hook(stand.getBlockState());
+                pose.pushPose();
+                pose.translate(hook.x / 16, hook.y / 16 - 1, hook.z / 16);
+                blocks.renderSingleBlock(AwningBlock.lamp(stand.getBlockState()).hanging(), pose, buffers, light, overlay);
+                pose.popPose();
+            }
             return;
         }
         int count = stand.umbrellas().size();

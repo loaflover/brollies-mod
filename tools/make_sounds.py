@@ -53,7 +53,7 @@ def muffled_chime(rnd):
     t = seconds(0.9)
     f = CHIME * 2 ** ((-1.1 + rnd.uniform(-0.14, 0.14)) / 12)
     out = ring(t, [(f, 1, 0.13), (f * 1.013, 0.40, 0.15), (f * 2.66, 0.05, 0.04)], 0.004)
-    knock = soft_noise(rnd, len(t), 34) * np.exp(-t / 0.012) * 0.16
+    knock = soft_noise(rnd, len(t), 70) * np.exp(-t / 0.014) * 0.13
     return out + knock
 
 

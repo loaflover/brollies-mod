@@ -4,6 +4,7 @@
 Run from anywhere:  python3 draw_textures.py     (needs: pip install pillow)
 If you have replaced a picture by hand, do not run this again: it would draw over yours.
 """
+import json
 import math
 import random
 from pathlib import Path
@@ -1196,8 +1197,8 @@ def snow_cover():
 # ---------------------------------------------------------------- string lights and clothesline
 def lines():
     wire = dict(k="24302a", K="3a4a40")
-    bulbs = dict(R="ff6b5e", r="c93a32", Y="ffe08a", y="e0a63c", B="7cc4ff", b="3b7fd0", G="9be36a", g="5fa53f")
-    art("item/string_lights", [
+    bulbs = dict(R="ff6b5e", r="c93a32", Y="ffe08a", y="e0a63c", B="7cc4ff", b="3b7fd0", G="6fd05a", g="3f9a3c", W="fff8e8", w="d8cdb4")
+    rows = [
         "k..............k",
         "kk............kk",
         ".kk..........kk.",
@@ -1214,7 +1215,11 @@ def lines():
         "................",
         "................",
         "................",
-    ], wire, bulbs)
+    ]
+    # From left to right the four bulbs are R, Y, B and G.
+    for name, order in (("string_lights", "YYYY"), ("christmas_lights", "RGWR"), ("colorful_lights", "RGBY")):
+        colour = {c: bulbs[o] for c, o in zip("RYBG", order)} | {c.lower(): bulbs[o.lower()] for c, o in zip("RYBG", order)}
+        art(f"item/{name}", rows, wire, colour)
     rope = dict(t="d9cba6", u="a8976c")
     tunic = dict(o="4a2a16", d="7a4a2a", m="98603a", l="b67a4e")
     art("item/clothesline", [
@@ -1244,6 +1249,25 @@ def lines():
         for x in range(8, 10):
             img.putpixel((x, y), rgb(wire["K" if x == 8 else "k"]))
     save("block/string_lights", img)
+
+    # The same glass once more for each way it shines. Every picture is soft and slow: no bulb changes more than twice in a second.
+    def moving(name, tones, ticks):
+        out = Image.new("RGBA", (16, 16 * len(tones)))
+        for i, tone in enumerate(tones):
+            for y in range(16):
+                for x in range(16):
+                    r, g, b, a = img.getpixel((x, y))
+                    out.putpixel((x, 16 * i + y), (round(r * tone), round(g * tone), round(b * tone), a) if x < 3 and y < 7 else (r, g, b, a))
+        save(name, out)
+        (TEX / f"{name}.png.mcmeta").write_text(json.dumps({"animation": {"frametime": ticks, "interpolate": True}}) + "\n")
+    for bulb in range(3):  # once around in three seconds
+        moving(f"block/string_lights_running_{bulb}", [0.3 + 0.7 * max(0, math.cos(2 * math.pi * (i / 15 - bulb / 3))) ** 1.5 for i in range(15)], 4)
+    for bulb in range(6):  # waves of different length that fit eight seconds
+        rnd = random.Random(70 + bulb)
+        waves = [(n, rnd.uniform(0, 2 * math.pi), rnd.uniform(0.5, 1)) for n in rnd.sample((2, 3, 4, 5, 6, 7), 3)]
+        tones = [sum(h * math.sin(2 * math.pi * n * i / 32 + p) for n, p, h in waves) for i in range(32)]
+        low, high = min(tones), max(tones)
+        moving(f"block/string_lights_twinkling_{bulb}", [0.35 + 0.65 * (t - low) / (high - low) for t in tones], 5)
     # Rope in the top half and pegs in the bottom half.
     img = Image.new("RGBA", (16, 16), rgb(WOOD["L"]))
     for y in range(8):

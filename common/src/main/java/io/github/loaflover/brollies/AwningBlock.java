@@ -11,6 +11,7 @@ import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -44,6 +45,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
@@ -66,6 +68,8 @@ public class AwningBlock extends UsableBlock implements Canopy, EntityBlock {
     public static final EnumProperty<Bend> BEND = EnumProperty.create("bend", Bend.class);
     private static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     private static final EnumProperty<DyeColor> COLOR = ParasolBlockBase.COLOR;
+    /** What hangs below the cloth. */
+    private static final EnumProperty<Lamp> LAMP = ParasolBlockBase.LAMP;
     /** The most pieces that work together. Enough to go all the way round a house. */
     private static final int ROW = 128;
 
@@ -77,6 +81,10 @@ public class AwningBlock extends UsableBlock implements Canopy, EntityBlock {
 
     /** How far out the cloth ends, measured in blocks from the wall. */
     private static final double END = 1.86;
+    /** How far the middle of a rolled up one is from the middle of the block, and how high the cloth is there when it is open and when it is rolled up. */
+    private static final double AT_WALL = 4.6;
+    private static final double CLOTH = 11.7;
+    private static final double ROLL = 11.2;
     private static final Map<Integer, VoxelShape> SHAPES = new ConcurrentHashMap<>();
 
     /** Left and right as seen from the wall. LEFT, RIGHT and BOTH stand beside a corner that goes in, CORNER_... are such a corner, with the second wall on that side. */
@@ -108,14 +116,14 @@ public class AwningBlock extends UsableBlock implements Canopy, EntityBlock {
 
     public AwningBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.8F).sound(SoundType.WOOL)
-                .noOcclusion().pushReaction(PushReaction.DESTROY).ignitedByLava());
+                .noOcclusion().pushReaction(PushReaction.DESTROY).ignitedByLava().lightLevel(s -> s.getValue(LAMP).brightness));
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.SOUTH).setValue(OPEN, true).setValue(CORNER, false).setValue(BEND, Bend.NONE)
-                .setValue(POWERED, false).setValue(COLOR, DyeColor.RED));
+                .setValue(POWERED, false).setValue(COLOR, DyeColor.RED).setValue(LAMP, Lamp.NONE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, OPEN, CORNER, BEND, POWERED, COLOR);
+        builder.add(FACING, OPEN, CORNER, BEND, POWERED, COLOR, LAMP);
     }
 
     private static Direction second(BlockState state) {
@@ -383,6 +391,15 @@ public class AwningBlock extends UsableBlock implements Canopy, EntityBlock {
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
+        if (Lamp.of(held) != Lamp.NONE) return hangLamp(state, level, pos, player, held);
+        if (held.isEmpty() && player.isSecondaryUseActive() && state.getValue(LAMP) != Lamp.NONE) {
+            if (!level.isClientSide) {
+                level.setBlock(pos, state.setValue(LAMP, Lamp.NONE), Block.UPDATE_ALL);
+                player.setItemInHand(hand, new ItemStack(state.getValue(LAMP).item()));
+                level.playSound(null, pos, SoundEvents.LANTERN_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         // Someone is building a row, or hanging something below it.
         if (held.is(asItem()) || held.is(Content.chimesItem) || held.getItem() instanceof LineItem || held.getItem() instanceof UmbrellaItemBase) return InteractionResult.PASS;
         if (!level.isClientSide) {
@@ -394,6 +411,47 @@ public class AwningBlock extends UsableBlock implements Canopy, EntityBlock {
             if (!open) SnowLoad.slideOff(level, row, before);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** There is room for one below each piece, unless something hangs there already. */
+    private static InteractionResult hangLamp(BlockState state, Level level, BlockPos pos, Player player, ItemStack held) {
+        Block below = level.getBlockState(pos.below()).getBlock();
+        boolean used = state.getValue(LAMP) != Lamp.NONE;
+        if (used || below instanceof WindChimesBlock || below instanceof HangingUmbrellaBlock) {
+            if (!level.isClientSide) player.displayClientMessage(Component.translatable(used ? "message.brollies.lantern_there" : "message.brollies.blocked"), true);
+            return InteractionResult.CONSUME;
+        }
+        if (!level.isClientSide) {
+            level.setBlock(pos, state.setValue(LAMP, Lamp.of(held)), Block.UPDATE_ALL);
+            if (!player.getAbilities().instabuild) held.shrink(1);
+            level.playSound(null, pos, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    public static Lamp lamp(BlockState state) {
+        return state.getValue(LAMP);
+    }
+
+    /** Where something light hangs, in pixels: from the middle of the block, and the height of the cloth there. Rolled up, that is close to the wall. */
+    public static Vec3 hook(BlockState state) {
+        if (state.getValue(OPEN)) return new Vec3(0, CLOTH, 0);
+        Direction wall = state.getValue(FACING).getOpposite();
+        double x = wall.getStepX();
+        double z = wall.getStepZ();
+        if (state.getValue(CORNER)) {
+            x += wall.getClockWise().getStepX();
+            z += wall.getClockWise().getStepZ();
+        }
+        return new Vec3(x * AT_WALL, ROLL, z * AT_WALL);
+    }
+
+    /** The awning comes from its loot table, and the lantern from here. */
+    @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        List<ItemStack> out = new ArrayList<>(super.getDrops(state, params));
+        if (state.getValue(LAMP) != Lamp.NONE) out.add(new ItemStack(state.getValue(LAMP).item()));
+        return out;
     }
 
     /** Power anywhere in the row opens all of it. When the last power goes off, all of it closes. */

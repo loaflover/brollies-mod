@@ -2,6 +2,7 @@ package io.github.loaflover.brollies.client;
 
 import io.github.loaflover.brollies.Brollies;
 import io.github.loaflover.brollies.Content;
+import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
@@ -17,6 +18,7 @@ import net.minecraft.client.renderer.entity.WitchRenderer;
 import net.minecraft.client.renderer.entity.WolfRenderer;
 import net.minecraft.client.renderer.item.ItemModels;
 import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties;
+import net.minecraft.world.level.block.Block;
 
 public class BrolliesFabricClient implements ClientModInitializer {
     @Override
@@ -28,7 +30,7 @@ public class BrolliesFabricClient implements ClientModInitializer {
         SelectItemModelProperties.ID_MAPPER.put(Brollies.id("weathering"), UmbrellaModels.Weathering.TYPE);
         ItemModels.ID_MAPPER.put(Brollies.id("glow_model"), GlowModel.Unbaked.CODEC);
         BlockColorRegistry.register(UmbrellaModels.CLOTH, Content.parasol, Content.awning, Content.towel, Content.chair);
-        BlockColorRegistry.register(UmbrellaModels.BULBS, Content.lights);
+        for (Block lights : List.of(Content.lights, Content.christmasLights, Content.colorfulLights)) BlockColorRegistry.register(UmbrellaModels.bulbs(lights), lights);
         EntityRenderers.register(Content.seatEntity, NoopRenderer::new);
         EntityRenderers.register(Content.lanternEntity, SkyLanternRenderer::new);
         BlockEntityRenderers.register(Content.standEntity, StandRenderer::new);

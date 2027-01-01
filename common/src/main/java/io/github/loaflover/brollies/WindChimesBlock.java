@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -48,13 +49,8 @@ public class WindChimesBlock extends UsableBlock implements EntityBlock, Patina.
     /** Whether fully green ones are silent here, which only the server knows. It means nothing on the others. */
     public static final BooleanProperty SILENT = BooleanProperty.create("silent");
     private static final VoxelShape SHAPE = Block.box(4, 0, 4, 12, 16, 12);
-    /** Under a rolled up awning they hang from the roll, which is close to the wall. */
-    private static final double AT_WALL = 4.6;
     /** Under an awning they hang partly in the space of the awning itself, or the string would be very long. */
     private static final double RAISED = 5;
-    /** How far above the bottom of an awning its cloth is, right above the chimes: open and rolled up. */
-    private static final double CLOTH = 11.7;
-    private static final double ROLL = 11.2;
 
     public WindChimesBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.3F).sound(SoundType.CHAIN)
@@ -130,7 +126,7 @@ public class WindChimesBlock extends UsableBlock implements EntityBlock, Patina.
     /** Whether something light can hang from the underside of this block. */
     static boolean canHangBelow(LevelReader level, BlockPos holder) {
         BlockState above = level.getBlockState(holder);
-        return above.is(Blocks.TRIPWIRE) || above.is(BlockTags.LEAVES) || above.getBlock() instanceof AwningBlock
+        return above.is(Blocks.TRIPWIRE) || above.is(BlockTags.LEAVES) || above.getBlock() instanceof AwningBlock && AwningBlock.lamp(above) == Lamp.NONE
                 || canSupportCenter(level, holder, Direction.DOWN);
     }
 
@@ -161,15 +157,8 @@ public class WindChimesBlock extends UsableBlock implements EntityBlock, Patina.
             return new Hang(side.getStepX() * in, 0, side.getStepZ() * in, 15 - in);
         }
         if (!(holder.getBlock() instanceof AwningBlock)) return new Hang(0, 0, 0, 3.5);
-        if (holder.getValue(AwningBlock.OPEN)) return new Hang(0, RAISED, 0, 3.5 + CLOTH - RAISED);
-        Direction wall = holder.getValue(AwningBlock.FACING).getOpposite();
-        double x = wall.getStepX();
-        double z = wall.getStepZ();
-        if (holder.getValue(AwningBlock.CORNER)) {
-            x += wall.getClockWise().getStepX();
-            z += wall.getClockWise().getStepZ();
-        }
-        return new Hang(x * AT_WALL, RAISED, z * AT_WALL, 3.5 + ROLL - RAISED);
+        Vec3 hook = AwningBlock.hook(holder);
+        return new Hang(hook.x, RAISED, hook.z, 3.5 + hook.y - RAISED);
     }
 
     @Override

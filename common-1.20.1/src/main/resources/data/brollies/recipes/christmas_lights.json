@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "brollies:string_lights"
+    },
+    {
+      "item": "brollies:string_lights"
+    },
+    {
+      "item": "brollies:string_lights"
+    },
+    {
+      "item": "brollies:string_lights"
+    },
+    {
+      "item": "minecraft:red_dye"
+    },
+    {
+      "item": "minecraft:green_dye"
+    },
+    {
+      "item": "minecraft:white_dye"
+    }
+  ],
+  "result": {
+    "item": "brollies:christmas_lights",
+    "count": 4
+  }
+}

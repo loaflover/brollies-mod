@@ -52,7 +52,7 @@ public final class BrolliesNeoForgeClient {
     @SubscribeEvent
     static void blockColours(RegisterColorHandlersEvent.Block event) {
         event.register((state, level, pos, index) -> UmbrellaModels.parasolTint(state), Content.parasol, Content.awning, Content.towel, Content.chair);
-        event.register((state, level, pos, index) -> index == 0 ? UmbrellaModels.bulbTint(state) : -1, Content.lights);
+        event.register((state, level, pos, index) -> UmbrellaModels.bulbTint(state, index), Content.lights, Content.christmasLights, Content.colorfulLights);
     }
 
     @SubscribeEvent

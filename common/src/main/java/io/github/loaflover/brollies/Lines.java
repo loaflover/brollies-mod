@@ -51,8 +51,9 @@ public final class Lines {
                 || state.isFaceSturdy(level, pos, side);
     }
 
+    /** Lights of all kinds can be in one line, because pieces can be painted. */
     private static boolean continues(BlockState line, BlockState other) {
-        return other.is(line.getBlock()) && other.getValue(AXIS) == line.getValue(AXIS);
+        return (other.is(line.getBlock()) || line.getBlock() instanceof StringLightsBlock && other.getBlock() instanceof StringLightsBlock) && other.getValue(AXIS) == line.getValue(AXIS);
     }
 
     static boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
@@ -113,8 +114,9 @@ public final class Lines {
             for (int i = 0; i < path.size(); i++) {
                 boolean first = i == 0;
                 boolean last = i == path.size() - 1;
-                level.setBlock(path.get(i), line.defaultBlockState().setValue(AXIS, away.getAxis())
-                        .setValue(START, forwards ? first : last).setValue(END, forwards ? last : first), Block.UPDATE_ALL);
+                BlockState piece = line.defaultBlockState().setValue(AXIS, away.getAxis()).setValue(START, forwards ? first : last).setValue(END, forwards ? last : first);
+                if (line instanceof StringLightsBlock lights) piece = lights.piece(piece, i, forwards);
+                level.setBlock(path.get(i), piece, Block.UPDATE_ALL);
             }
             if (!player.getAbilities().instabuild) context.getItemInHand().shrink(path.size());
             level.playSound(null, path.get(0), SoundEvents.LEASH_KNOT_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -134,6 +136,7 @@ public final class Lines {
 
     private static BlockState turned(BlockState state, Direction end) {
         boolean swapped = end.getAxisDirection() == Direction.AxisDirection.NEGATIVE;
+        if (swapped && state.getBlock() instanceof StringLightsBlock lights) state = lights.endsSwapped(state);
         return state.setValue(AXIS, end.getAxis()).setValue(START, state.getValue(swapped ? END : START))
                 .setValue(END, state.getValue(swapped ? START : END));
     }

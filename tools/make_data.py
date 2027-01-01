@@ -63,6 +63,8 @@ RECIPES = {
 # What to add to an umbrella and a dye. UmbrellaPattern.java has the same list.
 PATTERNS = {"stripes": {"item": "minecraft:string"}, "dots": {"item": "minecraft:slime_ball"}, "rim": {"item": "minecraft:leather"},
             "creeper": {"item": "minecraft:gunpowder"}, "flowers": {"tag": "minecraft:small_flowers"}, "stars": {"item": "minecraft:glowstone_dust"}}
+# The colours of the bulbs, in order. Content.java has the same.
+LIGHTS = {"christmas_lights": ("red", "green", "white"), "colorful_lights": ("red", "green", "blue", "yellow")}
 # What the Brellasmith buys and sells at each level: (item, count, emeralds, uses, xp, finish). Brellasmith.java has the same list for the older versions.
 SMITH_BUYS = {1: [("white_wool", 18, 16, 2), ("paper", 24, 16, 2)], 2: [("bamboo", 32, 16, 10), ("red_wool", 18, 16, 10)], 3: [("copper_ingot", 12, 12, 20)],
               4: [("blue_wool", 16, 12, 30)], 5: []}
@@ -144,6 +146,12 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
         "ingredients": [{"item": f"{MOD}:umbrella"}, {"item": "minecraft:glow_ink_sac"}],
         "result": {"id" if new else "item": f"{MOD}:umbrella", "count": 1},
     })
+    for name, dyes in LIGHTS.items():
+        crafts[name] = ({"item": f"{MOD}:string_lights"}, {
+            "type": "minecraft:crafting_shapeless", "category": "building",
+            "ingredients": [{"item": f"{MOD}:string_lights"}] * 4 + [{"item": f"minecraft:{d}_dye"} for d in dyes],
+            "result": {"id" if new else "item": f"{MOD}:{name}", "count": 4},
+        })
     write(base, f"{MOD}/tags/item{s}/clothes.json", tag(*(f"minecraft:leather_{p}" for p in ("helmet", "chestplate", "leggings", "boots")), *(f"{MOD}:{p}" for p in OUTFIT)))
     write(base, f"{MOD}/tags/item{s}/dyes.json", tag(*(f"minecraft:{d}_dye" for d in DYES)))
     for name, (unlock, craft) in crafts.items():
@@ -162,7 +170,7 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
             "rewards": {"recipes": [f"{MOD}:{name}"]},
         })
 
-    for block in (*PARASOLS, "awning", "beach_towel", "deck_chair", "wind_chimes", "string_lights", "clothesline", "umbrella_stand", "rain_sensor", "rain_drum", "weather_vane"):
+    for block in (*PARASOLS, "awning", "beach_towel", "deck_chair", "wind_chimes", "string_lights", "christmas_lights", "colorful_lights", "clothesline", "umbrella_stand", "rain_sensor", "rain_drum", "weather_vane"):
         entry = {"type": "minecraft:item", "name": f"{MOD}:{block}"}
         entries = [entry]
         stick = {"type": "minecraft:item", "name": "minecraft:stick"}

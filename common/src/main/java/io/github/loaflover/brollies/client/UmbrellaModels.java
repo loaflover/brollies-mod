@@ -57,9 +57,10 @@ public final class UmbrellaModels {
     }
 
     /** The bulbs of string lights: warm unless dyed, and dark when they are off. */
-    public static int bulbTint(BlockState state) {
-        DyeColor colour = state.getValue(StringLightsBlock.COLOR);
-        int rgb = colour == DyeColor.WHITE ? 0xFFDF9A : Compat.dyeColour(colour);
+    public static int bulbTint(BlockState state, int bulb) {
+        if (bulb < 0 || bulb >= StringLightsBlock.BULBS) return -1;
+        DyeColor colour = StringLightsBlock.colourOf(state, bulb);
+        int rgb = colour == DyeColor.WHITE ? state.is(Content.lights) ? 0xFFDF9A : 0xFFF0D2 : Compat.dyeColour(colour);
         return state.getValue(StringLightsBlock.LIT) ? paler(rgb) : 0xFF000000 | (rgb >> 2 & 0x3F3F3F) + 0x101010;
     }
 

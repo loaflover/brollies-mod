@@ -2,6 +2,7 @@ package io.github.loaflover.brollies.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import io.github.loaflover.brollies.AwningBlock;
 import io.github.loaflover.brollies.Canopy;
 import io.github.loaflover.brollies.Content;
 import io.github.loaflover.brollies.HangingUmbrellaBlock;
@@ -85,6 +86,8 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity, Stan
         private BannerPatternLayers patterns;
         private final Map<Direction, BlockModelRenderState> lamps = new EnumMap<>(Direction.class);
         private float lampDistance;
+        /** The lantern below an awning, or null. */
+        private BlockModelRenderState lantern;
         private int snow;
         private float time;
         private float rain;
@@ -113,9 +116,14 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity, Stan
         state.clothes = null;
         state.banner = null;
         state.lamps.clear();
+        state.lantern = null;
         state.snow = 0;
         if (state.block.getBlock() instanceof Canopy) {
             state.snow = stand.snow();
+            if (state.block.getBlock() instanceof AwningBlock && AwningBlock.lamp(state.block) != Lamp.NONE) {
+                state.lantern = new BlockModelRenderState();
+                blocks.update(state.lantern, AwningBlock.lamp(state.block).hanging(), LAMPS);
+            }
             if (!(state.block.getBlock() instanceof ParasolBlockBase parasol) || !ParasolBlockBase.hasLamp(state.block)) return;
             state.lampDistance = parasol.lampDistance(state.block);
             for (Direction side : Direction.Plane.HORIZONTAL) {
@@ -196,6 +204,13 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity, Stan
 
     /** The game's own hanging lanterns, each on a short arm. */
     private static void lamps(State state, PoseStack pose, SubmitNodeCollector out) {
+        if (state.lantern != null) {
+            Vec3 hook = AwningBlock.hook(state.block);
+            pose.pushPose();
+            pose.translate(hook.x / 16, hook.y / 16 - 1, hook.z / 16);
+            state.lantern.submit(pose, out, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+            pose.popPose();
+        }
         state.lamps.forEach((side, lamp) -> {
             pose.pushPose();
             pose.translate(0.5, LAMP_ARM / 16, 0.5);

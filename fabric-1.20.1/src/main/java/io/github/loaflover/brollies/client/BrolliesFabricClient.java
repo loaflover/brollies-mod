@@ -38,8 +38,8 @@ public class BrolliesFabricClient implements ClientModInitializer {
         }
         ColorProviderRegistry.ITEM.register(UmbrellaModels::parasolTint, Content.parasolItem, Content.awningItem, Content.towelItem, Content.chairItem, Content.lanternItem);
         ColorProviderRegistry.BLOCK.register((state, level, pos, index) -> UmbrellaModels.parasolTint(state), Content.parasol, Content.awning, Content.towel, Content.chair);
-        ColorProviderRegistry.BLOCK.register((state, level, pos, index) -> index == 0 ? UmbrellaModels.bulbTint(state) : -1, Content.lights);
-        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), Content.parasol, Content.awning, Content.chimes, Content.lights, Content.clothesline, Content.towel, Content.chair, Content.vane, Content.lightningParasol);
+        ColorProviderRegistry.BLOCK.register((state, level, pos, index) -> UmbrellaModels.bulbTint(state, index), Content.lights, Content.christmasLights, Content.colorfulLights);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), Content.parasol, Content.awning, Content.chimes, Content.lights, Content.christmasLights, Content.colorfulLights, Content.clothesline, Content.towel, Content.chair, Content.vane, Content.lightningParasol);
         for (Block mushroom : Content.MUSHROOM_PARASOLS.values()) BlockRenderLayerMap.INSTANCE.putBlock(mushroom, RenderType.cutout());
         EntityRendererRegistry.register(Content.seatEntity, NoopRenderer::new);
         EntityRendererRegistry.register(Content.lanternEntity, SkyLanternRenderer::new);

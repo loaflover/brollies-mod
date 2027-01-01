@@ -806,26 +806,39 @@ def lines():
         return out
 
     # String lights: the wire dips once in every block, with a bulb at the lowest point and one on each slope.
+    # How they twinkle and run is in the pictures of the bulbs, which move. The wave of running lights is one block long, so it goes on from block to block.
     texture, long = "brollies:block/string_lights", 8 / math.cos(math.radians(22.5))
     parts = [rope(0, long, 12, 0.3, 12, (0, -22.5)), rope(16 - long, 16, 12, 0.3, 12, (16, 22.5))]
-    for x in (16 / 6, 8, 16 - 16 / 6):
+    for i, x in enumerate((16 / 6, 8, 16 - 16 / 6)):
         y = 12 - min(x, 16 - x) * math.tan(math.radians(22.5))
         socket = {s: ("#t", (8, 0, 10, 2)) for s in ("north", "south", "east", "west", "up", "down")}
-        glass = {**{s: ("#t", (0, 0, 3, 4)) for s in ("north", "south", "east", "west")}, "down": ("#t", (0, 4, 3, 7)), "up": ("#t", (0, 4, 3, 7))}
-        bulb = box((x - 1.2, y - 4.4, 6.8), (x + 1.2, y - 1.2, 9.2), glass, 0)
+        glass = {**{s: (f"#b{i}", (0, 0, 3, 4)) for s in ("north", "south", "east", "west")}, "down": (f"#b{i}", (0, 4, 3, 7)), "up": (f"#b{i}", (0, 4, 3, 7))}
+        bulb = box((x - 1.2, y - 4.4, 6.8), (x + 1.2, y - 1.2, 9.2), glass, i)
         bulb["shade"] = False
         parts += [box((x - 0.8, y - 1.2, 7.2), (x + 0.8, y + 0.2, 8.8), socket), bulb]
-    model("string_lights", texture, parts)
     model("string_lights_start", texture, [rope(-7, 0, 12, 0.3, 12)])
     model("string_lights_end", texture, [rope(16, 23, 12, 0.3, 12)])
-    line_state("string_lights")
     # From 26.3 on, a bulb that takes no shade says so in another way.
-    old = json.loads((OUT / "models/block/string_lights.json").read_text())
-    write("models/block/string_lights", old, ROOT / "common-26.2/src/main/resources/assets/brollies")
-    for part in parts:
-        if part.pop("shade", True) is False:
-            part["shade_direction_override"] = "up"
-    write("models/block/string_lights", {**old, "elements": parts}, NEW)
+    newer = [{**{k: v for k, v in part.items() if k != "shade"}, **({"shade_direction_override": "up"} if "shade" in part else {})} for part in parts]
+    looks = {"string_lights": [texture] * 3, "string_lights_running": [f"{texture}_running_{i}" for i in range(3)],
+             **{f"string_lights_twinkling_{n}": [f"{texture}_twinkling_{i}" for i in bulbs] for n, bulbs in enumerate(((0, 1, 2), (3, 4, 5), (2, 5, 1), (4, 0, 3)))}}
+    for name, bulbs in looks.items():
+        model(name, texture, parts)
+        data = json.loads((OUT / f"models/block/{name}.json").read_text())
+        data["textures"].update({f"b{i}": b for i, b in enumerate(bulbs)})
+        write(f"models/block/{name}", data)
+        write(f"models/block/{name}", data, ROOT / "common-26.2/src/main/resources/assets/brollies")
+        write(f"models/block/{name}", {**data, "elements": newer}, NEW)
+    parts = []
+    for axis, turn in (("x", {}), ("z", {"y": 90})):
+        use = lambda name: {"model": f"brollies:block/{name}", **turn}
+        # The game picks one of the four for each place, and always the same one.
+        for when, apply in (({"lit": "false"}, use("string_lights")), ({"lit": "true", "mode": "steady"}, use("string_lights")), ({"lit": "true", "mode": "running"}, use("string_lights_running")),
+                            ({"lit": "true", "mode": "twinkling"}, [use(f"string_lights_twinkling_{n}") for n in range(4)]),
+                            ({"start": "true"}, use("string_lights_start")), ({"end": "true"}, use("string_lights_end"))):
+            parts.append({"when": {"axis": axis, **when}, "apply": apply})
+    for name in ("string_lights", "christmas_lights", "colorful_lights"):
+        write(f"blockstates/{name}", {"multipart": parts})
 
     texture = "brollies:block/clothesline"
     model("clothesline", texture, [rope(0, 16, 13, 0.35, 0)])
@@ -834,7 +847,7 @@ def lines():
     wood = {**{s: ("#t", (0, 8, 1.2, 11)) for s in ("north", "south", "east", "west")}, "up": ("#t", (0, 8, 1.2, 9)), "down": ("#t", (0, 8, 1.2, 9))}
     model("clothesline_pegs", texture, [box((x - 0.6, 11.4, 7.2), (x + 0.6, 14.4, 8.8), wood) for x in (4.5, 11.5)])
     line_state("clothesline", (({"used": "true"}, "clothesline_pegs"),))
-    for name in ("string_lights", "clothesline"):
+    for name in ("string_lights", "christmas_lights", "colorful_lights", "clothesline"):
         write(f"models/item/{name}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"brollies:item/{name}"}})
 
 
@@ -915,7 +928,7 @@ def item_files():
                                                             {"texture": f"brollies:{name}_overlay"}]}}, NEW)
     for name in ("lightning_parasol", "weather_vane", "wind_chimes"):
         item(name, choose("brollies:weathering", [(s[:-1], model(s + name)) for s in STAGES[1:]], model(name)))
-    for name in ("string_lights", "clothesline", "umbrella_stand", "rain_sensor", "rain_drum",
+    for name in ("string_lights", "christmas_lights", "colorful_lights", "clothesline", "umbrella_stand", "rain_sensor", "rain_drum",
                  *(f"{c}_mushroom_parasol" for c in ("red", "brown", "crimson", "warped"))):
         item(name, model(name))
 

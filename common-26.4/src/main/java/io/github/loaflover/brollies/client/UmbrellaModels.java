@@ -12,6 +12,7 @@ import io.github.loaflover.brollies.StringLightsBlock;
 import io.github.loaflover.brollies.UmbrellaItemBase;
 import io.github.loaflover.brollies.UmbrellaKind;
 import io.github.loaflover.brollies.UmbrellaPattern;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.ToIntFunction;
@@ -27,6 +28,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 
@@ -61,9 +63,9 @@ public final class UmbrellaModels {
     }
 
     /** The bulbs of string lights: warm unless dyed, and dark when they are off. */
-    private static int bulbTint(BlockState state) {
-        DyeColor colour = state.getValue(StringLightsBlock.COLOR);
-        int rgb = colour == DyeColor.WHITE ? 0xFFDF9A : Compat.dyeColour(colour);
+    private static int bulbTint(BlockState state, int bulb) {
+        DyeColor colour = StringLightsBlock.colourOf(state, bulb);
+        int rgb = colour == DyeColor.WHITE ? state.is(Content.lights) ? 0xFFDF9A : 0xFFF0D2 : Compat.dyeColour(colour);
         return state.getValue(StringLightsBlock.LIT) ? paler(rgb) : 0xFF000000 | (rgb >> 2 & 0x3F3F3F) + 0x101010;
     }
 
@@ -83,7 +85,15 @@ public final class UmbrellaModels {
     }
 
     /** For blocks: the first number is for faces with tint index 0. */
-    public static final List<BlockTintSource> BULBS = List.of(new BlockTint(UmbrellaModels::bulbTint, Set.of(StringLightsBlock.COLOR, StringLightsBlock.LIT)));
+    public static List<BlockTintSource> bulbs(Block lights) {
+        List<BlockTintSource> out = new ArrayList<>();
+        for (int i = 0; i < StringLightsBlock.BULBS; i++) {
+            int bulb = i;
+            out.add(new BlockTint(state -> bulbTint(state, bulb), Set.copyOf(lights.getStateDefinition().getProperties())));
+        }
+        return out;
+    }
+
     private static final BlockTint STRIPES = new BlockTint(state -> ParasolColours.of(state.getValue(ParasolBlockBase.COLOR)), Set.of(ParasolBlockBase.COLOR));
     public static final List<BlockTintSource> CLOTH = List.of(STRIPES, STRIPES);
 

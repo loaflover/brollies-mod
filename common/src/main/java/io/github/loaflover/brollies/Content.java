@@ -32,6 +32,8 @@ public final class Content {
     public static Block chimes;
     public static Block hanging;
     public static Block lights;
+    public static Block christmasLights;
+    public static Block colorfulLights;
     public static Block clothesline;
     public static Block parasolBanner;
     public static Block stand;
@@ -45,6 +47,8 @@ public final class Content {
     public static Item awningItem;
     public static Item chimesItem;
     public static Item lightsItem;
+    public static Item christmasLightsItem;
+    public static Item colorfulLightsItem;
     public static Item clotheslineItem;
     public static Item sensorItem;
     public static Item standItem;
@@ -88,6 +92,8 @@ public final class Content {
         out.accept(Brollies.id("hanging_umbrella"), hanging = new HangingUmbrellaBlock());
         out.accept(Brollies.id("wind_chimes"), chimes = new WindChimesBlock());
         out.accept(Brollies.id("string_lights"), lights = new StringLightsBlock());
+        out.accept(Brollies.id("christmas_lights"), christmasLights = new PatternLightsBlock(DyeColor.RED, DyeColor.GREEN, DyeColor.WHITE));
+        out.accept(Brollies.id("colorful_lights"), colorfulLights = new PatternLightsBlock(DyeColor.RED, DyeColor.GREEN, DyeColor.BLUE, DyeColor.YELLOW));
         out.accept(Brollies.id("clothesline"), clothesline = new ClotheslineBlock());
         out.accept(Brollies.id("parasol_banner"), parasolBanner = new ParasolBannerBlock());
         out.accept(Brollies.id("umbrella_stand"), stand = new StandBlock());
@@ -138,6 +144,8 @@ public final class Content {
         out.accept(Brollies.id("awning"), awningItem = new DescribedBlockItem(awning, "tooltip.brollies.awning"));
         out.accept(Brollies.id("wind_chimes"), chimesItem = new DescribedBlockItem(chimes, "tooltip.brollies.wind_chimes"));
         out.accept(Brollies.id("string_lights"), lightsItem = new LineItem(lights, "tooltip.brollies.string_lights"));
+        out.accept(Brollies.id("christmas_lights"), christmasLightsItem = new LineItem(christmasLights, "tooltip.brollies.string_lights"));
+        out.accept(Brollies.id("colorful_lights"), colorfulLightsItem = new LineItem(colorfulLights, "tooltip.brollies.string_lights"));
         out.accept(Brollies.id("clothesline"), clotheslineItem = new LineItem(clothesline, "tooltip.brollies.clothesline"));
         out.accept(Brollies.id("umbrella_stand"), standItem = new DescribedBlockItem(stand, "tooltip.brollies.umbrella_stand"));
         out.accept(Brollies.id("rain_sensor"), sensorItem = new DescribedBlockItem(sensor, "tooltip.brollies.rain_sensor"));
@@ -229,6 +237,8 @@ public final class Content {
                     for (DyeColor colour : DyeColor.values()) output.accept(Compat.coloured(lanternItem, colour));
                     output.accept(chimesItem);
                     output.accept(lightsItem);
+                    output.accept(christmasLightsItem);
+                    output.accept(colorfulLightsItem);
                     output.accept(clotheslineItem);
                     output.accept(standItem);
                     output.accept(sensorItem);
@@ -247,6 +257,7 @@ public final class Content {
         OUTFIT.values().forEach(Compat::washable);
         Compat.washable(petCoatItem);
         Brellasmith.afterRegistration();
+        Dispensers.register();
         //#if old
         Switch.register();
         // The wandering trader takes one thing from this list of eight, and two of them are ours.
