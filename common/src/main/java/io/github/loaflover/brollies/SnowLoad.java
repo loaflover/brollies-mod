@@ -124,6 +124,9 @@ public final class SnowLoad {
             }
         }
         if (area == null) return;
+        if (AwningBlock.goesIn(state)) { // down the valley, to where the fringes meet
+            below.add(ground(level, pos.relative(state.getValue(AwningBlock.FACING)).relative(AwningBlock.fromSecondWall(state))));
+        }
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, area.inflate(0.4, 0, 0.4), LivingEntity::isAlive)) {
             if (!victim.isSpectator() && isOpenAbove(level, victim, pos.getY())) bury(level, victim, lumps);
         }

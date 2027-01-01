@@ -1,0 +1,475 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "brollies:block/patio_parasol_cloth",
+    "pole": "brollies:block/patio_parasol_pole",
+    "valley": "brollies:block/patio_parasol_valley",
+    "valley_stripes": "brollies:block/patio_parasol_valley_stripes"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        14.5,
+        0.0
+      ],
+      "to": [
+        16.0,
+        15.5,
+        1.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            16.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "texture": "#pole"
+        },
+        "south": {
+          "uv": [
+            16.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "texture": "#pole"
+        },
+        "up": {
+          "uv": [
+            16.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "texture": "#pole"
+        },
+        "down": {
+          "uv": [
+            16.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "texture": "#pole"
+        },
+        "west": {
+          "uv": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "texture": "#pole"
+        },
+        "east": {
+          "uv": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "texture": "#pole"
+        }
+      }
+    },
+    {
+      "from": [
+        15.0,
+        14.5,
+        1.0
+      ],
+      "to": [
+        16.0,
+        15.5,
+        16.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            15.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "texture": "#pole"
+        },
+        "east": {
+          "uv": [
+            15.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "texture": "#pole"
+        },
+        "up": {
+          "uv": [
+            15.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "texture": "#pole"
+        },
+        "down": {
+          "uv": [
+            15.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "texture": "#pole"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        15.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        15.0,
+        16.0
+      ],
+      "rotation": {
+        "origin": [
+          8.0,
+          15.0,
+          0.0
+        ],
+        "axis": "x",
+        "angle": 22.5
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            8.0,
+            0.0,
+            0.0,
+            8.0
+          ],
+          "texture": "#valley"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            8.0,
+            0.0,
+            0.0
+          ],
+          "texture": "#valley"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        8.8771,
+        14.7821
+      ],
+      "to": [
+        2.0,
+        8.8771,
+        16.7821
+      ],
+      "rotation": {
+        "origin": [
+          8.0,
+          8.8771,
+          14.7821
+        ],
+        "axis": "x",
+        "angle": 22.5
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "texture": "#valley"
+        },
+        "down": {
+          "uv": [
+            1.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "texture": "#valley"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        15.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        15.0,
+        16.0
+      ],
+      "rotation": {
+        "origin": [
+          16.0,
+          15.0,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            8.0
+          ],
+          "rotation": 90,
+          "texture": "#valley"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            8.0,
+            8.0,
+            0.0
+          ],
+          "rotation": 270,
+          "texture": "#valley"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.7821,
+        8.8771,
+        14.0
+      ],
+      "to": [
+        1.2179,
+        8.8771,
+        16.0
+      ],
+      "rotation": {
+        "origin": [
+          1.2179,
+          8.8771,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "rotation": 90,
+          "texture": "#valley"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            1.0,
+            1.0,
+            0.0
+          ],
+          "rotation": 270,
+          "texture": "#valley"
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        15.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        15.0,
+        16.0
+      ],
+      "rotation": {
+        "origin": [
+          8.0,
+          15.0,
+          0.0
+        ],
+        "axis": "x",
+        "angle": 22.5
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            8.0,
+            0.0,
+            0.0,
+            8.0
+          ],
+          "texture": "#valley_stripes",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            8.0,
+            8.0,
+            0.0,
+            0.0
+          ],
+          "texture": "#valley_stripes",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        8.8771,
+        14.7821
+      ],
+      "to": [
+        2.0,
+        8.8771,
+        16.7821
+      ],
+      "rotation": {
+        "origin": [
+          8.0,
+          8.8771,
+          14.7821
+        ],
+        "axis": "x",
+        "angle": 22.5
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            1.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "texture": "#valley_stripes",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            1.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          "texture": "#valley_stripes",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        15.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        15.0,
+        16.0
+      ],
+      "rotation": {
+        "origin": [
+          16.0,
+          15.0,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            8.0
+          ],
+          "rotation": 90,
+          "texture": "#valley_stripes",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            0.0,
+            8.0,
+            8.0,
+            0.0
+          ],
+          "rotation": 270,
+          "texture": "#valley_stripes",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "from": [
+        -0.7821,
+        8.8771,
+        14.0
+      ],
+      "to": [
+        1.2179,
+        8.8771,
+        16.0
+      ],
+      "rotation": {
+        "origin": [
+          1.2179,
+          8.8771,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 22.5
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "rotation": 90,
+          "texture": "#valley_stripes",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            0.0,
+            1.0,
+            1.0,
+            0.0
+          ],
+          "rotation": 270,
+          "texture": "#valley_stripes",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}

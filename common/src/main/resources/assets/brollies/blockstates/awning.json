@@ -1,62 +1,362 @@
 {
   "variants": {
-    "corner=false,facing=south,open=true": {
+    "bend=none,corner=false,facing=south,open=true": {
       "model": "brollies:block/awning_open"
     },
-    "corner=true,facing=south,open=true": {
+    "bend=none,corner=true,facing=south,open=true": {
       "model": "brollies:block/awning_corner_open"
     },
-    "corner=false,facing=south,open=false": {
+    "bend=none,corner=false,facing=south,open=false": {
       "model": "brollies:block/awning_closed"
     },
-    "corner=true,facing=south,open=false": {
+    "bend=none,corner=true,facing=south,open=false": {
       "model": "brollies:block/awning_corner_closed"
     },
-    "corner=false,facing=west,open=true": {
+    "bend=none,corner=false,facing=west,open=true": {
       "model": "brollies:block/awning_open",
       "y": 90
     },
-    "corner=true,facing=west,open=true": {
+    "bend=none,corner=true,facing=west,open=true": {
       "model": "brollies:block/awning_corner_open",
       "y": 90
     },
-    "corner=false,facing=west,open=false": {
+    "bend=none,corner=false,facing=west,open=false": {
       "model": "brollies:block/awning_closed",
       "y": 90
     },
-    "corner=true,facing=west,open=false": {
+    "bend=none,corner=true,facing=west,open=false": {
       "model": "brollies:block/awning_corner_closed",
       "y": 90
     },
-    "corner=false,facing=north,open=true": {
+    "bend=none,corner=false,facing=north,open=true": {
       "model": "brollies:block/awning_open",
       "y": 180
     },
-    "corner=true,facing=north,open=true": {
+    "bend=none,corner=true,facing=north,open=true": {
       "model": "brollies:block/awning_corner_open",
       "y": 180
     },
-    "corner=false,facing=north,open=false": {
+    "bend=none,corner=false,facing=north,open=false": {
       "model": "brollies:block/awning_closed",
       "y": 180
     },
-    "corner=true,facing=north,open=false": {
+    "bend=none,corner=true,facing=north,open=false": {
       "model": "brollies:block/awning_corner_closed",
       "y": 180
     },
-    "corner=false,facing=east,open=true": {
+    "bend=none,corner=false,facing=east,open=true": {
       "model": "brollies:block/awning_open",
       "y": 270
     },
-    "corner=true,facing=east,open=true": {
+    "bend=none,corner=true,facing=east,open=true": {
       "model": "brollies:block/awning_corner_open",
       "y": 270
     },
-    "corner=false,facing=east,open=false": {
+    "bend=none,corner=false,facing=east,open=false": {
       "model": "brollies:block/awning_closed",
       "y": 270
     },
-    "corner=true,facing=east,open=false": {
+    "bend=none,corner=true,facing=east,open=false": {
+      "model": "brollies:block/awning_corner_closed",
+      "y": 270
+    },
+    "bend=left,corner=false,facing=south,open=true": {
+      "model": "brollies:block/awning_open_left"
+    },
+    "bend=left,corner=true,facing=south,open=true": {
+      "model": "brollies:block/awning_corner_open_left"
+    },
+    "bend=left,corner=false,facing=south,open=false": {
+      "model": "brollies:block/awning_closed"
+    },
+    "bend=left,corner=true,facing=south,open=false": {
+      "model": "brollies:block/awning_corner_closed"
+    },
+    "bend=left,corner=false,facing=west,open=true": {
+      "model": "brollies:block/awning_open_left",
+      "y": 90
+    },
+    "bend=left,corner=true,facing=west,open=true": {
+      "model": "brollies:block/awning_corner_open_left",
+      "y": 90
+    },
+    "bend=left,corner=false,facing=west,open=false": {
+      "model": "brollies:block/awning_closed",
+      "y": 90
+    },
+    "bend=left,corner=true,facing=west,open=false": {
+      "model": "brollies:block/awning_corner_closed",
+      "y": 90
+    },
+    "bend=left,corner=false,facing=north,open=true": {
+      "model": "brollies:block/awning_open_left",
+      "y": 180
+    },
+    "bend=left,corner=true,facing=north,open=true": {
+      "model": "brollies:block/awning_corner_open_left",
+      "y": 180
+    },
+    "bend=left,corner=false,facing=north,open=false": {
+      "model": "brollies:block/awning_closed",
+      "y": 180
+    },
+    "bend=left,corner=true,facing=north,open=false": {
+      "model": "brollies:block/awning_corner_closed",
+      "y": 180
+    },
+    "bend=left,corner=false,facing=east,open=true": {
+      "model": "brollies:block/awning_open_left",
+      "y": 270
+    },
+    "bend=left,corner=true,facing=east,open=true": {
+      "model": "brollies:block/awning_corner_open_left",
+      "y": 270
+    },
+    "bend=left,corner=false,facing=east,open=false": {
+      "model": "brollies:block/awning_closed",
+      "y": 270
+    },
+    "bend=left,corner=true,facing=east,open=false": {
+      "model": "brollies:block/awning_corner_closed",
+      "y": 270
+    },
+    "bend=right,corner=false,facing=south,open=true": {
+      "model": "brollies:block/awning_open_right"
+    },
+    "bend=right,corner=true,facing=south,open=true": {
+      "model": "brollies:block/awning_corner_open_right"
+    },
+    "bend=right,corner=false,facing=south,open=false": {
+      "model": "brollies:block/awning_closed"
+    },
+    "bend=right,corner=true,facing=south,open=false": {
+      "model": "brollies:block/awning_corner_closed"
+    },
+    "bend=right,corner=false,facing=west,open=true": {
+      "model": "brollies:block/awning_open_right",
+      "y": 90
+    },
+    "bend=right,corner=true,facing=west,open=true": {
+      "model": "brollies:block/awning_corner_open_right",
+      "y": 90
+    },
+    "bend=right,corner=false,facing=west,open=false": {
+      "model": "brollies:block/awning_closed",
+      "y": 90
+    },
+    "bend=right,corner=true,facing=west,open=false": {
+      "model": "brollies:block/awning_corner_closed",
+      "y": 90
+    },
+    "bend=right,corner=false,facing=north,open=true": {
+      "model": "brollies:block/awning_open_right",
+      "y": 180
+    },
+    "bend=right,corner=true,facing=north,open=true": {
+      "model": "brollies:block/awning_corner_open_right",
+      "y": 180
+    },
+    "bend=right,corner=false,facing=north,open=false": {
+      "model": "brollies:block/awning_closed",
+      "y": 180
+    },
+    "bend=right,corner=true,facing=north,open=false": {
+      "model": "brollies:block/awning_corner_closed",
+      "y": 180
+    },
+    "bend=right,corner=false,facing=east,open=true": {
+      "model": "brollies:block/awning_open_right",
+      "y": 270
+    },
+    "bend=right,corner=true,facing=east,open=true": {
+      "model": "brollies:block/awning_corner_open_right",
+      "y": 270
+    },
+    "bend=right,corner=false,facing=east,open=false": {
+      "model": "brollies:block/awning_closed",
+      "y": 270
+    },
+    "bend=right,corner=true,facing=east,open=false": {
+      "model": "brollies:block/awning_corner_closed",
+      "y": 270
+    },
+    "bend=both,corner=false,facing=south,open=true": {
+      "model": "brollies:block/awning_open_both"
+    },
+    "bend=both,corner=true,facing=south,open=true": {
+      "model": "brollies:block/awning_corner_open_both"
+    },
+    "bend=both,corner=false,facing=south,open=false": {
+      "model": "brollies:block/awning_closed"
+    },
+    "bend=both,corner=true,facing=south,open=false": {
+      "model": "brollies:block/awning_corner_closed"
+    },
+    "bend=both,corner=false,facing=west,open=true": {
+      "model": "brollies:block/awning_open_both",
+      "y": 90
+    },
+    "bend=both,corner=true,facing=west,open=true": {
+      "model": "brollies:block/awning_corner_open_both",
+      "y": 90
+    },
+    "bend=both,corner=false,facing=west,open=false": {
+      "model": "brollies:block/awning_closed",
+      "y": 90
+    },
+    "bend=both,corner=true,facing=west,open=false": {
+      "model": "brollies:block/awning_corner_closed",
+      "y": 90
+    },
+    "bend=both,corner=false,facing=north,open=true": {
+      "model": "brollies:block/awning_open_both",
+      "y": 180
+    },
+    "bend=both,corner=true,facing=north,open=true": {
+      "model": "brollies:block/awning_corner_open_both",
+      "y": 180
+    },
+    "bend=both,corner=false,facing=north,open=false": {
+      "model": "brollies:block/awning_closed",
+      "y": 180
+    },
+    "bend=both,corner=true,facing=north,open=false": {
+      "model": "brollies:block/awning_corner_closed",
+      "y": 180
+    },
+    "bend=both,corner=false,facing=east,open=true": {
+      "model": "brollies:block/awning_open_both",
+      "y": 270
+    },
+    "bend=both,corner=true,facing=east,open=true": {
+      "model": "brollies:block/awning_corner_open_both",
+      "y": 270
+    },
+    "bend=both,corner=false,facing=east,open=false": {
+      "model": "brollies:block/awning_closed",
+      "y": 270
+    },
+    "bend=both,corner=true,facing=east,open=false": {
+      "model": "brollies:block/awning_corner_closed",
+      "y": 270
+    },
+    "bend=corner_left,corner=false,facing=south,open=true": {
+      "model": "brollies:block/awning_inside_left_open"
+    },
+    "bend=corner_left,corner=true,facing=south,open=true": {
+      "model": "brollies:block/awning_corner_open"
+    },
+    "bend=corner_left,corner=false,facing=south,open=false": {
+      "model": "brollies:block/awning_inside_left_closed"
+    },
+    "bend=corner_left,corner=true,facing=south,open=false": {
+      "model": "brollies:block/awning_corner_closed"
+    },
+    "bend=corner_left,corner=false,facing=west,open=true": {
+      "model": "brollies:block/awning_inside_left_open",
+      "y": 90
+    },
+    "bend=corner_left,corner=true,facing=west,open=true": {
+      "model": "brollies:block/awning_corner_open",
+      "y": 90
+    },
+    "bend=corner_left,corner=false,facing=west,open=false": {
+      "model": "brollies:block/awning_inside_left_closed",
+      "y": 90
+    },
+    "bend=corner_left,corner=true,facing=west,open=false": {
+      "model": "brollies:block/awning_corner_closed",
+      "y": 90
+    },
+    "bend=corner_left,corner=false,facing=north,open=true": {
+      "model": "brollies:block/awning_inside_left_open",
+      "y": 180
+    },
+    "bend=corner_left,corner=true,facing=north,open=true": {
+      "model": "brollies:block/awning_corner_open",
+      "y": 180
+    },
+    "bend=corner_left,corner=false,facing=north,open=false": {
+      "model": "brollies:block/awning_inside_left_closed",
+      "y": 180
+    },
+    "bend=corner_left,corner=true,facing=north,open=false": {
+      "model": "brollies:block/awning_corner_closed",
+      "y": 180
+    },
+    "bend=corner_left,corner=false,facing=east,open=true": {
+      "model": "brollies:block/awning_inside_left_open",
+      "y": 270
+    },
+    "bend=corner_left,corner=true,facing=east,open=true": {
+      "model": "brollies:block/awning_corner_open",
+      "y": 270
+    },
+    "bend=corner_left,corner=false,facing=east,open=false": {
+      "model": "brollies:block/awning_inside_left_closed",
+      "y": 270
+    },
+    "bend=corner_left,corner=true,facing=east,open=false": {
+      "model": "brollies:block/awning_corner_closed",
+      "y": 270
+    },
+    "bend=corner_right,corner=false,facing=south,open=true": {
+      "model": "brollies:block/awning_inside_right_open"
+    },
+    "bend=corner_right,corner=true,facing=south,open=true": {
+      "model": "brollies:block/awning_corner_open"
+    },
+    "bend=corner_right,corner=false,facing=south,open=false": {
+      "model": "brollies:block/awning_inside_right_closed"
+    },
+    "bend=corner_right,corner=true,facing=south,open=false": {
+      "model": "brollies:block/awning_corner_closed"
+    },
+    "bend=corner_right,corner=false,facing=west,open=true": {
+      "model": "brollies:block/awning_inside_right_open",
+      "y": 90
+    },
+    "bend=corner_right,corner=true,facing=west,open=true": {
+      "model": "brollies:block/awning_corner_open",
+      "y": 90
+    },
+    "bend=corner_right,corner=false,facing=west,open=false": {
+      "model": "brollies:block/awning_inside_right_closed",
+      "y": 90
+    },
+    "bend=corner_right,corner=true,facing=west,open=false": {
+      "model": "brollies:block/awning_corner_closed",
+      "y": 90
+    },
+    "bend=corner_right,corner=false,facing=north,open=true": {
+      "model": "brollies:block/awning_inside_right_open",
+      "y": 180
+    },
+    "bend=corner_right,corner=true,facing=north,open=true": {
+      "model": "brollies:block/awning_corner_open",
+      "y": 180
+    },
+    "bend=corner_right,corner=false,facing=north,open=false": {
+      "model": "brollies:block/awning_inside_right_closed",
+      "y": 180
+    },
+    "bend=corner_right,corner=true,facing=north,open=false": {
+      "model": "brollies:block/awning_corner_closed",
+      "y": 180
+    },
+    "bend=corner_right,corner=false,facing=east,open=true": {
+      "model": "brollies:block/awning_inside_right_open",
+      "y": 270
+    },
+    "bend=corner_right,corner=true,facing=east,open=true": {
+      "model": "brollies:block/awning_corner_open",
+      "y": 270
+    },
+    "bend=corner_right,corner=false,facing=east,open=false": {
+      "model": "brollies:block/awning_inside_right_closed",
+      "y": 270
+    },
+    "bend=corner_right,corner=true,facing=east,open=false": {
       "model": "brollies:block/awning_corner_closed",
       "y": 270
     }

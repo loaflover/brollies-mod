@@ -553,60 +553,134 @@ def stand():
     write("models/item/umbrella_stand", {"parent": "brollies:block/umbrella_stand"})
 
 
+def mirrored(parts):
+    """The same elements with east and west changed over."""
+    out = []
+    for part in parts:
+        faces = {}
+        for side, face in part["faces"].items():
+            u1, v1, u2, v2 = face["uv"]
+            turned = face.get("rotation", 0) % 180
+            faces[{"east": "west", "west": "east"}.get(side, side)] = {**face, "uv": [u1, v2, u2, v1] if turned else [u2, v1, u1, v2]}
+        new = {**part, "from": [R(16 - part["to"][0]), *part["from"][1:]], "to": [R(16 - part["from"][0]), *part["to"][1:]], "faces": faces}
+        if "rotation" in part:
+            turn = part["rotation"]
+            new["rotation"] = {**turn, "origin": [R(16 - turn["origin"][0]), *turn["origin"][1:]], "angle": turn["angle"] if turn["axis"] == "x" else -turn["angle"]}
+        out.append(new)
+    return out
+
+
 def awning():
-    """Drawn as if the wall is to the north. Two sheets and a fringe; the stripes lie on top like on the parasol."""
+    """Drawn as if the wall is to the north. Two sheets and a fringe; the stripes lie on top like on the parasol.
+    Left and right are as seen from the wall, so left is east here."""
     cos, sin = math.cos(math.radians(22.5)), math.sin(math.radians(22.5))
     bar = "#pole"
 
-    def rail(y0, y1, z0, z1):
-        face = (bar, (0, 0, 16, 1))
-        return box((0, y0, z0), (16, y1, z1), {**{s: face for s in ("north", "south", "up", "down")}, "east": (bar, (0, 0, 1, 1)), "west": (bar, (0, 0, 1, 1))})
+    def rail(y0, y1, z0, z1, x0=0, x1=16):
+        face = (bar, (0, 0, x1 - x0, 1))
+        return box((x0, y0, z0), (x1, y1, z1), {**{s: face for s in ("north", "south", "up", "down")}, "east": (bar, (0, 0, 1, 1)), "west": (bar, (0, 0, 1, 1))})
 
     top, layers = 15, [("", None), ("_stripes", 0)]
     mid, edge = top - 16 * sin, top - 32 * sin
-    opened, closed = [rail(14.5, 15.5, 0, 1), rail(edge - 1.1, edge - 0.1, 32 * cos - 1.1, 32 * cos - 0.1)], [rail(14.8, 15.8, 0, 1)]
+    ledge = (edge - 1.1, edge - 0.1)
+    c = 16 * cos
+    end_of_valley = 2 * c - 16  # how far the cloth of the other wall reaches into this block, along the edge
+
+    def straight(left, right):
+        """left, right: whether a valley cuts off that end."""
+        out = [rail(14.5, 15.5, 0, 1)]
+        if not (left and right):
+            # Where two of these meet, the right one of them has the corner.
+            out.append(rail(*ledge, 2 * c - 1.1, 2 * c - 0.1, end_of_valley - 1.1 if right else 0, 16 - end_of_valley + 0.1 if left else 16))
+        for layer, tint in layers:
+            cloth, valley = f"#cloth{layer}", f"#valley{layer}"
+            out.append(slope("s", -8, top, 16, 22.5, (-8, 8), (0, 16), (0, 16), cloth, tint))
+            far = lambda x0, x1, uv, v, texture: slope("s", -8 + c, mid, 16, 22.5, (x0, x1), uv, v, texture, tint)
+            # The picture of a valley is two blocks wide and starts at the other wall, one block to the right or left of here.
+            cut_right = lambda x0, x1: far(x0, x1, ((x0 + 24) / 2, (x1 + 24) / 2), (8, 16), valley)
+            cut_left = lambda x0, x1: far(x0, x1, ((24 - x0) / 2, (24 - x1) / 2), (8, 16), valley)
+            if left and right:
+                out += [cut_right(-8, 0), cut_left(0, 8)]
+                continue
+            out.append(cut_right(-8, 8) if right else cut_left(-8, 8) if left else far(-8, 8, (0, 16), (0, 16), cloth))
+            x0, x1 = end_of_valley if right else 0, 16 - end_of_valley if left else 16
+            fringe = (f"#fringe{layer}", (x0, 0, x1, 3))
+            out.append(box((x0, edge - 3, 2 * c), (x1, edge, 2 * c), {"north": fringe, "south": fringe}, tint))
+        return out
+
+    closed = [rail(14.8, 15.8, 0, 1)]
+    # Two walls that meet, with the second one to the right, which is west. Both slopes end at the line between them.
+    inside = [rail(14.5, 15.5, 0, 1), box((0, 14.5, 1), (1, 15.5, 16), {s: (bar, (0, 0, 15, 1)) for s in ("east", "west", "up", "down")})]
+    inside_closed = [rail(14.8, 15.8, 0, 1), box((0, 14.8, 1), (1, 15.8, 16), {s: (bar, (0, 0, 15, 1)) for s in ("east", "west", "up", "down")})]
     for layer, tint in layers:
-        cloth, fringe = f"#cloth{layer}", (f"#fringe{layer}", (0, 0, 16, 3))
-        opened += [slope("s", -8, top, 16, 22.5, (-8, 8), (0, 16), (0, 16), cloth, tint),
-                   slope("s", -8 + 16 * cos, mid, 16, 22.5, (-8, 8), (0, 16), (0, 16), cloth, tint),
-                   box((0, edge - 3, 32 * cos), (16, edge, 32 * cos), {"north": fringe, "south": fringe}, tint)]
+        cloth, fringe, valley = f"#cloth{layer}", (f"#fringe{layer}", (0, 0, 16, 3)), f"#valley{layer}"
         end = (cloth, (0, 0, 4, 4))
         roll = lambda y0, y1, z1: box((0, y0, 0.2), (16, y1, z1), {
             **{s: (cloth, (0, 16 - y1, 16, 16 - y0)) for s in ("north", "south")}, "up": (cloth, (0, 0, 16, z1)), "down": (cloth, (0, 0, 16, z1)), "east": end, "west": end}, tint)
         closed += [roll(11, 15, 4.2), box((0, 8, 3), (16, 11, 3), {"north": fringe, "south": fringe}, tint)]
+        for side in "se":
+            inside += [slope(side, -8, top, 16, 22.5, (-8, 8), (0, 8), (0, 8), valley, tint),
+                       slope(side, -8 + c, mid, 2, 22.5, (6, 8), (0, 1), (0, 1), valley, tint)]
+        side, flat = (cloth, (4.2, 1, 16, 5)), (cloth, (0, 4.2, 4, 16))
+        part = (f"#fringe{layer}", (3, 0, 16, 3))
+        inside_closed += [roll(11, 15, 4.2), box((0.2, 11, 4.2), (4.2, 15, 16), {"east": side, "west": side, "up": flat, "down": flat, "south": end}, tint),
+                          box((3, 8, 3), (16, 11, 3), {"north": part, "south": part}, tint), box((3, 8, 3), (3, 11, 16), {"west": part, "east": part}, tint)]
     # The corner, as if the building's corner is to the north-east: it slopes down to the south and to the west.
     # The cloth of a side is as wide as it is deep here, or the two sides would not meet on the diagonal.
-    c = 16 * cos
-    around, tucked = [], [box((15, 14.8, 0), (16, 15.8, 1), {s: (bar, (0, 0, 1, 1)) for s in ("south", "west", "up", "down")})]
-    ledge = (edge - 1.1, edge - 0.1)
-    face = (bar, (0, 0, 16, 1))
-    for x0, x1 in ((16 - 2 * c + 0.1, 16 - c), (16 - c, 16)):
-        around.append(box((x0, ledge[0], 2 * c - 1.1), (x1, ledge[1], 2 * c - 0.1), {s: face for s in ("north", "south", "up", "down", "west")}))
-        z0, z1 = 16 - x1, 16 - x0
-        around.append(box((16 - 2 * c + 0.1, ledge[0], z0), (16 - 2 * c + 1.1, ledge[1], min(z1, 2 * c - 1.1)), {s: face for s in ("west", "east", "up", "down")}))
+    tucked = [box((15, 14.8, 0), (16, 15.8, 1), {s: (bar, (0, 0, 1, 1)) for s in ("south", "west", "up", "down")})]
+
+    def around(left, right):
+        out, face = [], (bar, (0, 0, 16, 1))
+        for x0, x1 in ((16 - 2 * c + 0.1, 16 - c), (16 - c, 16)):
+            z0, z1 = 16 - x1, 16 - x0
+            if left and x1 == 16:
+                x1 -= end_of_valley - 0.1
+            if right and z0 == 0:
+                z0 = end_of_valley - 1.1
+            out.append(box((x0, ledge[0], 2 * c - 1.1), (x1, ledge[1], 2 * c - 0.1), {s: face for s in ("north", "south", "up", "down", "west")}))
+            out.append(box((16 - 2 * c + 0.1, ledge[0], z0), (16 - 2 * c + 1.1, ledge[1], min(z1, 2 * c - 1.1)), {s: face for s in ("west", "east", "up", "down")}))
+        for layer, tint in layers:
+            cloth, cut, valley = f"#cloth{layer}", f"#corner{layer}", f"#valley{layer}"
+            near, far = (8 - c, 8), (8 - 2 * c, 8 - c)  # across the south side, from the middle of the block
+            away = lambda pair: (-pair[1], -pair[0])  # the same strip across the west side
+            for side, a, b, uv, ends in (("s", near, far, (16, 0), left), ("w", away(near), away(far), (0, 16), right)):
+                long = tuple(8 + u * c / 32 for u in uv)
+                out += [slope(side, -8, top, 16, 22.5, a, uv, (0, 16), cut, tint),
+                        slope(side, -8 + c, mid, 16, 22.5, a, *((long, (8, 16), valley) if ends else (uv, (0, 16), cloth)), tint),
+                        slope(side, -8 + c, mid, 16, 22.5, b, uv, (0, 16), cut, tint)]
+            for i in (0, 1):
+                x1, z0 = 16 - (end_of_valley if left and not i else i * c), end_of_valley if right and not i else i * c
+                fringe = lambda w: (f"#fringe{layer}", (0, 0, 16 if w > 14 else w, 3))
+                out += [box((16 - (i + 1) * c, edge - 3, 2 * c), (x1, edge, 2 * c), {s: fringe(x1 - 16 + (i + 1) * c) for s in ("north", "south")}, tint),
+                        box((16 - 2 * c, edge - 3, z0), (16 - 2 * c, edge, (i + 1) * c), {s: fringe((i + 1) * c - z0) for s in ("west", "east")}, tint)]
+        return out
+
     for layer, tint in layers:
-        cloth, cut, fringe = f"#cloth{layer}", f"#corner{layer}", (f"#fringe{layer}", (0, 0, 16, 3))
-        near, far = (8 - c, 8), (8 - 2 * c, 8 - c)  # across the south side, from the middle of the block
-        away = lambda pair: (-pair[1], -pair[0])  # the same strip across the west side
-        for side, a, b, uv in (("s", near, far, (16, 0)), ("w", away(near), away(far), (0, 16))):
-            around += [slope(side, -8, top, 16, 22.5, a, uv, (0, 16), cut, tint),
-                       slope(side, -8 + c, mid, 16, 22.5, a, uv, (0, 16), cloth, tint),
-                       slope(side, -8 + c, mid, 16, 22.5, b, uv, (0, 16), cut, tint)]
-        for i in (0, 1):
-            around += [box((16 - (i + 1) * c, edge - 3, 2 * c), (16 - i * c, edge, 2 * c), {"north": fringe, "south": fringe}, tint),
-                       box((16 - 2 * c, edge - 3, i * c), (16 - 2 * c, edge, (i + 1) * c), {"west": fringe, "east": fringe}, tint)]
+        cloth = f"#cloth{layer}"
         side = (cloth, (0, 0, 4.2, 4))
         tucked += [box((11.8, 11, 0), (15.8, 15, 4.2), {**{s: side for s in ("south", "west")}, "up": (cloth, (0, 0, 4, 4)), "down": (cloth, (0, 0, 4, 4))}, tint),
                    box((13, 8, 3), (16, 11, 3), {s: (f"#fringe{layer}", (0, 0, 3, 3)) for s in ("north", "south")}, tint),
                    box((13, 8, 0), (13, 11, 3), {s: (f"#fringe{layer}", (0, 0, 3, 3)) for s in ("west", "east")}, tint)]
     textures = {"particle": "brollies:block/patio_parasol_cloth", "pole": "brollies:block/patio_parasol_pole",
-                **{t + l: f"brollies:block/patio_parasol_{t}{l}" for t in ("cloth", "corner", "fringe") for l, _ in layers}}
-    for name, parts in (("open", opened), ("closed", closed), ("corner_open", around), ("corner_closed", tucked)):
-        write(f"models/block/awning_{name}", {"parent": "minecraft:block/block", "ambientocclusion": False,
-                                              "render_type": "minecraft:cutout", "textures": textures, "elements": parts})
+                **{t + l: f"brollies:block/patio_parasol_{t}{l}" for t in ("cloth", "corner", "fringe", "valley") for l, _ in layers}}
+    bends = {"none": (False, False), "left": (True, False), "right": (False, True), "both": (True, True)}
+    shapes = {"closed": closed, "corner_closed": tucked, "inside_right_open": inside, "inside_right_closed": inside_closed,
+              "inside_left_open": mirrored(inside), "inside_left_closed": mirrored(inside_closed)}
+    for bend, ends in bends.items():
+        ending = "" if bend == "none" else f"_{bend}"
+        shapes[f"open{ending}"], shapes[f"corner_open{ending}"] = straight(*ends), around(*ends)
+    for name, parts in shapes.items():
+        used = {f["texture"][1:] for p in parts for f in p["faces"].values()}
+        write(f"models/block/awning_{name}", {"parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
+                                              "textures": {k: v for k, v in textures.items() if k in used or k == "particle"}, "elements": parts})
+
+    def model(corner, bend, opened):
+        if not corner and bend.startswith("corner_"):
+            return f"inside_{bend[7:]}_{opened}"
+        return ("corner_" if corner else "") + opened + (f"_{bend}" if opened == "open" and bend in ("left", "right", "both") else "")
     write("blockstates/awning", {"variants": {
-        f"corner={k},facing={f},open={o}": {"model": "brollies:block/awning_" + ("corner_" if k == "true" else "") + ("open" if o == "true" else "closed"), **({"y": y} if y else {})}
-        for f, y in (("south", 0), ("west", 90), ("north", 180), ("east", 270)) for o in ("true", "false") for k in ("false", "true")}})
+        f"bend={b},corner={k},facing={f},open={o}": {"model": "brollies:block/awning_" + model(k == "true", b, "open" if o == "true" else "closed"), **({"y": y} if y else {})}
+        for b in (*bends, "corner_left", "corner_right") for f, y in (("south", 0), ("west", 90), ("north", 180), ("east", 270)) for o in ("true", "false") for k in ("false", "true")}})
     write("models/item/awning", {"parent": "minecraft:item/generated", "textures": {
         "layer0": "brollies:item/awning", "layer1": "brollies:item/awning_stripes"}})
 

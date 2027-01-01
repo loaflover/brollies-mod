@@ -1122,8 +1122,8 @@ def beach():
 
 # ---------------------------------------------------------------- snow on parasols and awnings
 def snow_cover():
-    """256x256. client/SnowCover.java says what is where: the parts are laid out like those of creatures, a top with its four sides below it."""
-    img = Image.new("RGBA", (256, 256), CLEAR)
+    """256x512. client/SnowCover.java says what is where: the parts are laid out like those of creatures, a top with its four sides below it."""
+    img = Image.new("RGBA", (256, 512), CLEAR)
     rnd = random.Random(12)
     tones = dict(h="ffffff", l="f6fafc", m="e9f1f6", d="d3e1eb", s="bfd2e0")
     cos = math.cos(math.radians(22.5))
@@ -1135,7 +1135,7 @@ def snow_cover():
         for x in range(200):
             img.putpixel((x, y), rgb(tones[tone(y > 49)]))
 
-    def sheet(u, v, width, length, thick, depth, inside):
+    def sheet(u, v, width, length, thick, depth, inside, rim=True):
         """The top, with the low edge at its first row, and then the sides: one end, the high edge, the other end, the low edge."""
         edge, ragged = [0] * width, {0: (3, 4), 1: (0, 2), 2: (0, 0)}[depth]
         step = rnd.randint(*ragged)
@@ -1143,6 +1143,8 @@ def snow_cover():
             if x % 3 == 0:
                 step = rnd.randint(*ragged)
             edge[x] = step
+        if not rim:
+            edge = [0] * width
         holes = set()
         if depth == 0:
             for _ in range(width * length // 26):
@@ -1159,14 +1161,23 @@ def snow_cover():
                     img.putpixel((u + 2 * length + width + width - 1 - x, v + length + y), rgb(tones["m" if y == rows - 1 else tone()]))
         if depth:
             for z in range(length):
-                for y in range(rows):
-                    img.putpixel((u + z, v + length + y), rgb(tones[tone(True)]))
-                    img.putpixel((u + length + width + z, v + length + y), rgb(tones[tone(True)]))
+                for y in range(rows):  # only where there is snow up to that end
+                    if inside(0, z):
+                        img.putpixel((u + z, v + length + y), rgb(tones[tone(True)]))
+                    if inside(width - 1, length - 1 - z):
+                        img.putpixel((u + length + width + z, v + length + y), rgb(tones[tone(True)]))
     for i, thick in enumerate((0.7, 1.8, 3.2)):
         sheet(0, 56 + 37 * i, 16, 32, thick, i, lambda x, y: True)
         more = thick * math.sin(math.radians(22.5)) + 0.4  # the higher the snow, the further out two slopes meet
         sheet(100, 56 + 37 * i, 31, 32, thick, i, lambda x, y: x < (32 - y) * cos + more)
         sheet(0, 168 + 29 * i, 50, 26, thick, i, lambda x, y: abs(x - 24.5) < (26 - y) * cos + more)
+    for i, thick in enumerate((0.7, 1.8, 3.2)):  # beside a corner that goes in, with the second wall on the left: see valley()
+        from_left = lambda x, y: x + 17 > (31.5 - y) * cos
+        hip = lambda x, y: x < (32 - y) * cos + thick * math.sin(math.radians(22.5)) + 0.4
+        sheet(0, 256 + 37 * i, 16, 32, thick, i, from_left)
+        sheet(100, 256 + 37 * i, 16, 18, thick, i, lambda x, y: x + 1 > (17.5 - y) * cos, False)
+        sheet(0, 367 + 37 * i, 31, 32, thick, i, lambda x, y: from_left(x, y) and hip(x, y))
+        sheet(130, 367 + 37 * i, 16, 32, thick, i, lambda x, y: from_left(x, y) and from_left(15 - x, y))
     # Where two slopes meet there is no side to see.
     for i in range(3):
         for u0, v0, w, d in ((100, 56 + 37 * i, 31, 32), (0, 168 + 29 * i, 50, 26)):
@@ -1242,6 +1253,18 @@ def lines():
 
 
 # ---------------------------------------------------------------- blocks
+def valley():
+    """Cloth that ends where it meets the cloth of a second wall: two blocks wide, two long, with that wall on the left.
+    Cloth slopes, so a row is a bit less than a pixel deep seen from above. Both sides have the pixels on the line, so no hole is left."""
+    for layer in ("", "_stripes"):
+        cloth, out = Image.open(TEX / f"block/patio_parasol_cloth{layer}.png").convert("RGBA"), Image.new("RGBA", (32, 32), CLEAR)
+        for y in range(32):
+            for x in range(32):
+                if x + 1 > (y + 0.5) * math.cos(math.radians(22.5)):
+                    out.putpixel((x, y), cloth.getpixel((x % 16, y % 16)))
+        save(f"block/patio_parasol_valley{layer}", out)
+
+
 def blocks():
     # The stripes are grey pictures of their own, laid over the white cloth and tinted by the game.
     red, red2, white, white2, hem = map(rgb, ("ffffff", "dadada", "fbf5e8", "e4dac8", "a6a6a6"))
@@ -1280,6 +1303,8 @@ def blocks():
             c = red if stripe(x) else white
             fringe.putpixel((x, y), hem if y == 0 else c if y < length - 1 else (red2 if stripe(x) else white2))
     split("block/patio_parasol_fringe", fringe)
+
+    valley()
 
     wood = Image.new("RGBA", (16, 16))
     base = Image.new("RGBA", (16, 16))
