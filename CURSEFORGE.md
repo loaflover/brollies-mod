@@ -77,7 +77,7 @@ Everything since 1.9.0.
 
 - Umbrellas can be closed. Right-click to close and open the one in your hand, and sneak and right-click for the one in your off hand. A closed one keeps nothing off and does not wear out. The icon shows which it is.
 - Awnings go around inside corners too, so they fit courtyards and L-shaped shops.
-- A lantern or soul lantern can hang under each awning, and wind chimes can hang there too.
+- A lantern or soul lantern can hang under each awning.
 - String lights can twinkle or run. Sneak and right-click the line with an empty hand to change it.
 - Christmas lights (red, green and white) and colorful lights. Craft four string lights together with the dyes.
 - Wind chimes turn green like other copper, and sound duller with each step. Fully green ones are silent, unless you turn off the game rule `brollies:silent_chimes`.
