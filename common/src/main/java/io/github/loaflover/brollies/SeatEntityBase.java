@@ -6,6 +6,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.Level;
@@ -83,6 +84,8 @@ public abstract class SeatEntityBase extends Entity {
         super.addPassenger(rider);
         BlockState state = state();
         if (!(state.getBlock() instanceof Seat seat)) return;
+        // The game has just made them stand, in everybody's game, and would only tell the others about a pose that has changed since.
+        if (seat.lying()) rider.setPose(Pose.SLEEPING);
         float yaw = seat.view(state).toYRot();
         rider.setYRot(yaw);
         rider.yRotO = yaw;

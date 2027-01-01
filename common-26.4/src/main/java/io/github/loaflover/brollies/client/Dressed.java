@@ -22,6 +22,11 @@ public interface Dressed {
 
     void brollies$dress(int coat, ItemStackRenderState held);
 
+    /** Whether somebody lies on a beach towel. */
+    boolean brollies$lies();
+
+    void brollies$lie(boolean lies);
+
     /** Looks at the creature itself. */
     default void brollies$look(LivingEntity mob) {
         if (mob instanceof Wolf || mob instanceof Cat) {

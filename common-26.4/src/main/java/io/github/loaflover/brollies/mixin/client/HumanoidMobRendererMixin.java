@@ -1,6 +1,8 @@
 package io.github.loaflover.brollies.mixin.client;
 
 import io.github.loaflover.brollies.SeatEntityBase;
+import io.github.loaflover.brollies.client.Dressed;
+import io.github.loaflover.brollies.client.LyingHead;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
@@ -15,6 +17,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class HumanoidMobRendererMixin {
     @Inject(method = "extractHumanoidRenderState", at = @At("TAIL"))
     private static void brollies$lie(LivingEntity entity, HumanoidRenderState state, float partialTick, ItemModelResolver items, CallbackInfo info) {
-        if (SeatEntityBase.lies(entity) != null) state.isPassenger = false;
+        boolean lies = SeatEntityBase.lies(entity) != null;
+        if (lies) {
+            state.isPassenger = false;
+            state.yRot = LyingHead.yaw(state.yRot);
+            state.xRot = LyingHead.pitch(state.xRot);
+        }
+        ((Dressed) state).brollies$lie(lies);
     }
 }

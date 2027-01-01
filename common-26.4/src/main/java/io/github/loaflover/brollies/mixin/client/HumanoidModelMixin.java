@@ -1,6 +1,8 @@
 package io.github.loaflover.brollies.mixin.client;
 
 import io.github.loaflover.brollies.UmbrellaItemBase;
+import io.github.loaflover.brollies.client.Dressed;
+import io.github.loaflover.brollies.client.LyingHead;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -18,6 +20,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class HumanoidModelMixin<T extends HumanoidRenderState> {
     @Shadow @Final public ModelPart rightArm;
     @Shadow @Final public ModelPart leftArm;
+    @Shadow @Final public ModelPart head;
+
+    /** On a beach towel. The turned head comes up a little, and lies on its edge. */
+    @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V", at = @At("TAIL"))
+    private void brollies$restHead(T state, CallbackInfo ci) {
+        if (((Dressed) state).brollies$lies()) head.z -= LyingHead.lift(state.yRot);
+    }
 
     @Inject(method = "poseRightArm", at = @At("TAIL"))
     private void brollies$rightArm(T entity, CallbackInfo ci) {

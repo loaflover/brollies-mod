@@ -12,6 +12,18 @@ abstract class LivingEntityRenderStateMixin implements Dressed {
     private int brollies$coat;
     @Unique
     private ItemStackRenderState brollies$held;
+    @Unique
+    private boolean brollies$lies;
+
+    @Override
+    public boolean brollies$lies() {
+        return brollies$lies;
+    }
+
+    @Override
+    public void brollies$lie(boolean lies) {
+        brollies$lies = lies;
+    }
 
     @Override
     public int brollies$coat() {
