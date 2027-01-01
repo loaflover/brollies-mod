@@ -36,7 +36,7 @@ Umbrellas that really keep the rain and sun off: hold them, hang them up or glid
 - **Umbrella Stand**: holds up to four umbrellas and shows them. Works with comparators.
 - **Beach Towel** and **Deck Chair**: lie down in the sun, or sit under a parasol. In 16 colours. They are not beds.
 
-**Rain outfit**: a rain hat, a raincoat and rubber boots, yellow or dyed like leather. Hat and coat together keep you dry with both hands free. The boots do not trample fields, and they splash when you jump in the rain. That puts out anyone who burns next to you.
+**Rain outfit**: a rain hat, a raincoat and rubber boots, yellow or dyed like leather. Hat and coat together keep you dry with both hands free. The boots splash when you jump in the rain, and that puts out anyone who burns next to you.
 
 **Sky lanterns**, in 16 colours: light one and let go. It floats up slowly and fades after a minute. They never set anything on fire.
 
@@ -98,6 +98,8 @@ Changed
 
 - A new copper umbrella is clean orange copper. It only has green on it when it gets older.
 - Animals, villagers and monsters no longer get stuck at an awning close to the ground.
+- The Brellasmith's shop has one plain umbrella in the stand, and none inside.
+- Rubber boots use the game's own splash sound, and no longer protect farmland.
 
 ## Categories
 

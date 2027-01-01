@@ -30,15 +30,6 @@
       "brollies:snow_slide3"
     ]
   },
-  "item.rubber_boots.splash": {
-    "subtitle": "subtitles.brollies.item.rubber_boots.splash",
-    "sounds": [
-      "brollies:boot_splash1",
-      "brollies:boot_splash2",
-      "brollies:boot_splash3",
-      "brollies:boot_splash4"
-    ]
-  },
   "entity.sky_lantern.release": {
     "subtitle": "subtitles.brollies.entity.sky_lantern.release",
     "sounds": [
@@ -53,6 +44,17 @@
       "brollies:weather_vane1",
       "brollies:weather_vane2",
       "brollies:weather_vane3"
+    ]
+  },
+  "item.rubber_boots.splash": {
+    "subtitle": "subtitles.brollies.item.rubber_boots.splash",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fishing_bobber.splash",
+        "type": "event",
+        "volume": 0.3,
+        "pitch": 1.25
+      }
     ]
   }
 }

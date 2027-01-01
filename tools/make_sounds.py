@@ -72,21 +72,6 @@ def snow_slide(rnd):
     return slip + body + puff + crumbs
 
 
-def boot_splash(rnd):
-    """A boot in shallow water: a slap, a spray that dies away, and a few drops falling back."""
-    t = seconds(0.6)
-    n = len(t)
-    slap = soft_noise(rnd, n, 26) * np.exp(-t / 0.028) * np.minimum(1, t / 0.003) * 0.9
-    spray = soft_noise(rnd, n, 7) * np.exp(-((t - 0.07) / 0.075) ** 2) * 0.42
-    thud = np.sin(2 * np.pi * np.cumsum(120 + 90 * np.exp(-t / 0.02)) / RATE) * np.exp(-t / 0.035) * 0.45
-    out = slap + spray + thud
-    for _ in range(7):  # a drop closes over a bubble, which rings and rises in pitch
-        at, f = rnd.uniform(0.10, 0.42), rnd.uniform(650, 1500)
-        own = np.clip(t - at, 0, None)
-        out = out + np.sin(2 * np.pi * (f * own + f * 3.5 * own ** 2)) * np.exp(-own / 0.016) * (t > at) * rnd.uniform(0.06, 0.16)
-    return out
-
-
 def lantern(rnd):
     """A match on a wick and warm air in a paper bag: a short scratch, a soft low "fwoof", and the paper rustling as it fills."""
     t = seconds(1.3)
@@ -131,7 +116,7 @@ def save(name, wave):
 
 SOUNDS = {"block.wind_chimes.ring": ("wind_chimes", chime, 3), "block.rain_drum.note": ("rain_drum", drum, 3),
           "block.mushroom_parasol.bounce": ("mushroom_bounce", bounce, 2), "block.canopy.snow": ("snow_slide", snow_slide, 3),
-          "item.rubber_boots.splash": ("boot_splash", boot_splash, 4), "entity.sky_lantern.release": ("sky_lantern", lantern, 3),
+          "entity.sky_lantern.release": ("sky_lantern", lantern, 3),
           "block.weather_vane.creak": ("weather_vane", creak, 3)}
 
 if __name__ == "__main__":
@@ -140,4 +125,7 @@ if __name__ == "__main__":
         for i in range(1, count + 1):
             save(f"{name}{i}", make(np.random.default_rng(i)))
         events[event] = {"subtitle": f"subtitles.brollies.{event}", "sounds": [f"brollies:{name}{i}" for i in range(1, count + 1)]}
+    # The boots use the splash of the game itself, smaller and lighter.
+    splash = {"name": "minecraft:entity.fishing_bobber.splash", "type": "event", "volume": 0.3, "pitch": 1.25}
+    events["item.rubber_boots.splash"] = {"subtitle": "subtitles.brollies.item.rubber_boots.splash", "sounds": [splash]}
     (OUT / "sounds.json").write_text(json.dumps(events, indent=2) + "\n")

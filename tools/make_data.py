@@ -211,8 +211,7 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
              "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": most}, "add": False}]}
             for name, weight, most in (("paper", 4, 4), ("string", 3, 3), ("stick", 3, 4), ("white_wool", 3, 2), ("leather", 2, 2), ("bread", 2, 3))]},
         {"rolls": 1, "bonus_rolls": 0, "entries": [
-            {"type": "minecraft:empty", "weight": 4}, {"type": "minecraft:item", "name": f"{MOD}:paper_umbrella", "weight": 3},
-            {"type": "minecraft:item", "name": "minecraft:emerald", "weight": 3}]}]}
+            {"type": "minecraft:empty", "weight": 7}, {"type": "minecraft:item", "name": "minecraft:emerald", "weight": 3}]}]}
     write(base, f"{MOD}/loot_table{s}/chests/brellasmith.json", shorter(loot) if newest else loot)
     if newer:
         # Dyeing is a recipe like others now, and what the wandering trader sells is data too.

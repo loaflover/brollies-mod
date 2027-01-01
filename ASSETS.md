@@ -167,7 +167,7 @@ Open these in [Blockbench](https://www.blockbench.net) (free) with *File > Open 
 
 ## 6. Sounds
 
-Five sounds are our own. `tools/make_sounds.py` makes them from sine waves and noise, so there are no recordings in them:
+Six sounds are our own. `tools/make_sounds.py` makes them from sine waves and noise, so there are no recordings in them:
 
 | Files in `assets/brollies/sounds/` | Sound |
 |---|---|
@@ -175,7 +175,8 @@ Five sounds are our own. `tools/make_sounds.py` makes them from sine waves and n
 | `rain_drum1.ogg` to `3` | One tongue of the rain drum, also on F, one octave lower |
 | `mushroom_bounce1.ogg`, `2` | Bouncing on a mushroom parasol |
 | `snow_slide1.ogg` to `3` | Snow sliding off a parasol or an awning |
-| `boot_splash1.ogg` to `4` | Rubber boots on wet ground |
+| `sky_lantern1.ogg` to `3` | Letting go of a sky lantern |
+| `weather_vane1.ogg` to `3` | The weather vane turning before rain |
 
 Keep the chimes and the drum on F when you replace them, or the drum and the chimes no longer fit together. Use mono `.ogg` files.
 
@@ -186,6 +187,7 @@ For everything else Brollies uses the game's own sounds:
 | Putting an umbrella in the stand | Item placed in an item frame |
 | Taking one out | Item taken from an item frame |
 | Umbrella breaking | Tool breaking |
+| Rubber boots on wet ground | Fishing bobber splashing, quieter and a bit higher |
 | Parasol placed, broken or walked on | Wool |
 | Mushroom parasol placed, broken or walked on | Wood |
 | Nether mushroom parasol placed, broken or walked on | Nether wood |

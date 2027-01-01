@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -93,7 +92,7 @@ public final class RainOutfit {
         level.sendParticles(ParticleTypes.SPLASH, entity.getX(), ground + 0.1, entity.getZ(), landed ? 30 : 14, 0.45, 0.05, 0.45, 0.1);
         level.sendParticles(ParticleTypes.RAIN, entity.getX(), ground + 0.1, entity.getZ(), landed ? 12 : 5, 0.6, 0.02, 0.6, 0);
         level.playSound(null, entity.getX(), ground, entity.getZ(), Content.splashSound, entity.getSoundSource(),
-                landed ? 0.7F : 0.4F, (landed ? 0.9F : 1.15F) + 0.2F * entity.getRandom().nextFloat());
+                landed ? 1 : 0.5F, 0.9F + 0.2F * entity.getRandom().nextFloat());
         for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(REACH, 0.5, REACH), e -> e != entity && e.isAlive())) {
             double top = near.getY() + near.getBbHeight() * 0.5;
             level.sendParticles(ParticleTypes.SPLASH, near.getX(), top, near.getZ(), 12, near.getBbWidth() * 0.4, near.getBbHeight() * 0.25, near.getBbWidth() * 0.4, 0.1);
@@ -102,10 +101,5 @@ public final class RainOutfit {
             near.clearFire();
             level.playSound(null, near.getX(), near.getY(), near.getZ(), SoundEvents.GENERIC_EXTINGUISH_FIRE, near.getSoundSource(), 0.5F, 1.8F + 0.4F * near.getRandom().nextFloat());
         }
-    }
-
-    /** Whether these feet leave a field as it is. */
-    public static boolean spares(Entity entity) {
-        return entity instanceof LivingEntity living && Piece.BOOTS.isWornBy(living);
     }
 }

@@ -25,7 +25,7 @@ Umbrellas that really keep the rain and sun off.
 | Rain Sensor | 3 glass, 3 copper ingots, 3 wooden slabs | Like a daylight detector, but for rain: gives a redstone signal while rain falls on it. Right-click to reverse it. |
 | Rain Hat | 5 leather, honeycomb | With the raincoat it keeps you dry, just like an umbrella in your hand. No shade from the sun. |
 | Raincoat | 7 leather, honeycomb | The other half. Hat and coat share the wear, about as fast as an umbrella. |
-| Rubber Boots | 4 leather, honeycomb | You do not trample fields. Jump or land in the rain and it splashes, which puts out anyone burning next to you. |
+| Rubber Boots | 4 leather, honeycomb | Jump or land in the rain and it splashes, which puts out anyone burning next to you. |
 | Pet Raincoat | 5 leather, honeycomb | For grown cats and dogs, yellow or dyed like leather. Right-click your pet to put it on. It stays dry then, and does not run for shelter. Take it off with shears, or sneak and use an empty hand. |
 | Sky Lantern (makes 4) | 5 paper, dye, torch | Right-click to light it and let it go. It floats up slowly and is gone after a minute. In 16 colours. Never sets anything on fire. |
 | Beach Towel | 3 wool, 2 string | Two blocks long. Right-click it to lie down, sneak to get up. Takes the colour of its middle wool, and can be dyed in place. |

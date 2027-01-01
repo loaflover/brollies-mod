@@ -126,13 +126,12 @@ def shop(style, new):
     put(4, 1, 3, s["other"] + "_carpet")
     put(3, 3, 2, "wall_torch", facing="south")
     put(5, 3, 5, "wall_torch", facing="north")
-    put(5, 3, 4, "brollies:hanging_umbrella", holds(item("brollies:umbrella", s["other"])), line=False, glowing=False)
     # in front
     for z in (7, 8, 9):
         put(4, 0, z, s["path"])
     for x in range(1, 8):
         put(x, 3, 7, "brollies:awning", facing="south", open=True, corner=False, powered=False, color=s["colour"])
-    put(2, 1, 7, "brollies:umbrella_stand", holds(item("brollies:umbrella", s["colour"]), item("brollies:paper_umbrella"), item("brollies:umbrella", s["other"]), item("brollies:paper_umbrella")))
+    put(2, 1, 7, "brollies:umbrella_stand", holds(item("brollies:umbrella")))
     for y in (1, 2, 3):
         for x in (5, 8):
             put(x, y, 9, s["fence"])
