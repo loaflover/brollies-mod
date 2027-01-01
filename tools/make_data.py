@@ -139,6 +139,8 @@ for base in ("common-1.20.1", "common-1.21.1", "common-26.4", "common-26.2"):
     newer = base.startswith("common-26")
     newest = base == "common-26.4"
     s = "" if new else "s"  # 1.21 dropped the plural folder names
+    if newest:  # What a dispenser does is data from 26.4 on. The older versions of 26 do not read this.
+        write(base, f"{MOD}/dispense_behavior/use.json", [{"type": f"{MOD}:use"}])
     crafts = {}
     for name, (pattern, key, unlock, category, *count) in RECIPES.items():
         crafts[name] = (unlock, {

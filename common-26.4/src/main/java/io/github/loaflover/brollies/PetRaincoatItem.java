@@ -11,7 +11,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 /** Dyed and washed like leather, only yellow to begin with (see Compat). What it does is in PetCoat. */
 public class PetRaincoatItem extends Item {
     public PetRaincoatItem() {
-        super(Ids.item("pet_raincoat").stacksTo(1));
+        super(Ids.item("pet_raincoat").stacksTo(1).dispensed(DispenserUse.FILE));
     }
 
     @Override

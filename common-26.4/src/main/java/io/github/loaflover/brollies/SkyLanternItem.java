@@ -17,7 +17,7 @@ public class SkyLanternItem extends Item {
     private static final int PAUSE = 8;
 
     public SkyLanternItem() {
-        super(Ids.item("sky_lantern"));
+        super(Ids.item("sky_lantern").dispensed(DispenserUse.FILE));
     }
 
     @Override

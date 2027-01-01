@@ -203,4 +203,24 @@ public final class UmbrellaModels {
             return TYPE;
         }
     }
+
+    /** "brollies:closed" as a choice between models: "closed", or nothing while it is open. */
+    public record Closed() implements SelectItemModelProperty<String> {
+        public static final SelectItemModelProperty.Type<Closed, String> TYPE = SelectItemModelProperty.Type.create(MapCodec.unit(new Closed()), Codec.STRING);
+
+        @Override
+        public String get(ItemStack stack, ClientLevel level, LivingEntity holder, int seed, ItemDisplayContext context) {
+            return UmbrellaItemBase.isOpen(stack) ? null : "closed";
+        }
+
+        @Override
+        public Codec<String> valueCodec() {
+            return Codec.STRING;
+        }
+
+        @Override
+        public SelectItemModelProperty.Type<Closed, String> type() {
+            return TYPE;
+        }
+    }
 }

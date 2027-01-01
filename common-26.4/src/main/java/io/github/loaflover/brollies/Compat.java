@@ -8,8 +8,6 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -36,7 +34,6 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -181,15 +178,7 @@ public final class Compat {
 
     /** What a dispenser does with this item. */
     static void dispenser(Item item, Dispensers.Use how) {
-        DispenserBlock.registerBehavior(item, new OptionalDispenseItemBehavior() {
-            @Override
-            protected ItemStack execute(BlockSource source, ItemStack stack) {
-                int had = stack.getCount();
-                setSuccess(how.at(source.level(), source.pos().relative(source.state().getValue(DispenserBlock.FACING)), stack));
-                if (isSuccess() && stack.getCount() == had) stack.shrink(1);
-                return stack;
-            }
-        });
+        DispenserUse.set(item, how);
     }
 
     /** Gives one part of an advancement. Nothing happens when they have it, or when a data pack has taken it out. */

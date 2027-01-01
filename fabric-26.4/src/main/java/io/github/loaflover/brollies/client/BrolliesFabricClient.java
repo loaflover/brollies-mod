@@ -32,6 +32,7 @@ public class BrolliesFabricClient implements ClientModInitializer {
         Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, Brollies.id("stripes"), UmbrellaModels.StripesTint.CODEC);
         Registry.register(BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, Brollies.id("pattern"), UmbrellaModels.Pattern.TYPE);
         Registry.register(BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, Brollies.id("weathering"), UmbrellaModels.Weathering.TYPE);
+        Registry.register(BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, Brollies.id("closed"), UmbrellaModels.Closed.TYPE);
         Registry.register(BuiltInClientRegistries.ITEM_MODEL_TYPE, Brollies.id("glow_model"), GlowModel.Unbaked.CODEC);
         BlockColorRegistry.register(UmbrellaModels.CLOTH, Content.parasol, Content.awning, Content.towel, Content.chair);
         for (Block lights : List.of(Content.lights, Content.christmasLights, Content.colorfulLights)) BlockColorRegistry.register(UmbrellaModels.bulbs(lights), lights);

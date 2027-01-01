@@ -11,3 +11,6 @@ import net\.minecraft\.util\.CommonColors;\n =>
 [StandBlockEntity.java] \bHolderGetter\b => HolderLookup
 [Switch.java] net\.minecraft\.commands\.arguments\.BooleanArgument => com.mojang.brigadier.arguments.BoolArgumentType
 [Switch.java] BooleanArgument\.INSTANCE => BoolArgumentType.bool()
+
+# What a dispenser does is not written on the item
+\.dispensed\(DispenserUse\.FILE\) => 

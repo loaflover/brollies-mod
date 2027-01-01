@@ -18,6 +18,7 @@ public class BrolliesFabric implements ModInitializer {
         Content.items((id, item) -> Registry.register(BuiltInRegistries.ITEM, id, item));
         Content.blockEntities((id, type) -> Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, type));
         Content.entities((id, type) -> Registry.register(BuiltInRegistries.ENTITY_TYPE, id, type));
+        Registry.register(BuiltInRegistries.DISPENSE_BEHAVIOR_TYPE, Brollies.id(DispenserUse.ID), DispenserUse.CODEC);
         Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, Brollies.id(RareUmbrella.ID), RareUmbrella.CODEC);
         Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, Brollies.id(SmithFinish.ID), SmithFinish.CODEC);
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Brollies.id("umbrellas"), Content.tab(FabricCreativeModeTab.builder()));

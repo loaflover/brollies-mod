@@ -27,6 +27,7 @@ public class BrolliesNeoForge {
         event.register(Registries.ITEM, helper -> Content.items(helper::register));
         event.register(Registries.BLOCK_ENTITY_TYPE, helper -> Content.blockEntities(helper::register));
         event.register(Registries.ENTITY_TYPE, helper -> Content.entities(helper::register));
+        event.register(Registries.DISPENSE_BEHAVIOR_TYPE, helper -> helper.register(Brollies.id(DispenserUse.ID), DispenserUse.CODEC));
         event.register(Registries.LOOT_FUNCTION_TYPE, helper -> {
             helper.register(Brollies.id(RareUmbrella.ID), RareUmbrella.CODEC);
             helper.register(Brollies.id(SmithFinish.ID), SmithFinish.CODEC);

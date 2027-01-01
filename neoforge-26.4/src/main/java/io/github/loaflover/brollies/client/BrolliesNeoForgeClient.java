@@ -44,6 +44,7 @@ public final class BrolliesNeoForgeClient {
         event.register(ClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, helper -> {
             helper.register(Brollies.id("pattern"), UmbrellaModels.Pattern.TYPE);
             helper.register(Brollies.id("weathering"), UmbrellaModels.Weathering.TYPE);
+            helper.register(Brollies.id("closed"), UmbrellaModels.Closed.TYPE);
         });
         event.register(ClientRegistries.ITEM_MODEL_TYPE, helper -> helper.register(Brollies.id("glow_model"), GlowModel.Unbaked.CODEC));
         BlockEntityRendererProvider<StandBlockEntity, StandRenderer.State> stand = StandRenderer::new;

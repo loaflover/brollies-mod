@@ -38,6 +38,7 @@ public final class BrolliesNeoForgeClient {
     static void itemChoices(RegisterSelectItemModelPropertyEvent event) {
         event.register(Brollies.id("pattern"), UmbrellaModels.Pattern.TYPE);
         event.register(Brollies.id("weathering"), UmbrellaModels.Weathering.TYPE);
+        event.register(Brollies.id("closed"), UmbrellaModels.Closed.TYPE);
     }
 
     @SubscribeEvent

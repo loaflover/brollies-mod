@@ -28,6 +28,7 @@ public class BrolliesFabricClient implements ClientModInitializer {
         ItemTintSources.ID_MAPPER.put(Brollies.id("stripes"), UmbrellaModels.StripesTint.CODEC);
         SelectItemModelProperties.ID_MAPPER.put(Brollies.id("pattern"), UmbrellaModels.Pattern.TYPE);
         SelectItemModelProperties.ID_MAPPER.put(Brollies.id("weathering"), UmbrellaModels.Weathering.TYPE);
+        SelectItemModelProperties.ID_MAPPER.put(Brollies.id("closed"), UmbrellaModels.Closed.TYPE);
         ItemModels.ID_MAPPER.put(Brollies.id("glow_model"), GlowModel.Unbaked.CODEC);
         BlockColorRegistry.register(UmbrellaModels.CLOTH, Content.parasol, Content.awning, Content.towel, Content.chair);
         for (Block lights : List.of(Content.lights, Content.christmasLights, Content.colorfulLights)) BlockColorRegistry.register(UmbrellaModels.bulbs(lights), lights);

@@ -70,8 +70,6 @@ level\.getGameRules\(\)\.getInt\(net\.minecraft\.world\.level\.GameRules\.RULE_S
 MobEffects\.MOVEMENT_SLOWDOWN => MobEffects.SLOWNESS
 net\.minecraft\.world\.entity\.animal\.Cat\b => net.minecraft.world.entity.animal.feline.Cat
 net\.minecraft\.world\.entity\.animal\.Wolf\b => net.minecraft.world.entity.animal.wolf.Wolf
-\bFarmBlock\b => FarmlandBlock
-[FarmBlockMixin.java] float distance => double distance
 [SnowCover.java] pose\.mulPose\(Axis\.(\w+)\.rotationDegrees\((.*)\)\); => pose.rotateDegrees(Axis.$1, $2);
 [SeatEntityBase.java] PushReaction\.IGNORE\b => PushReaction.IGNORE_ENTITY
 
