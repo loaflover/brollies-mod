@@ -118,7 +118,7 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity, Stan
         state.lamps.clear();
         state.lantern = null;
         state.snow = 0;
-        if (state.block.getBlock() instanceof Canopy) {
+        if (isCanopy(state.block)) {
             state.snow = stand.snow();
             if (state.block.getBlock() instanceof AwningBlock && AwningBlock.lamp(state.block) != Lamp.NONE) {
                 state.lantern = new BlockModelRenderState();
@@ -178,12 +178,17 @@ public class StandRenderer implements BlockEntityRenderer<StandBlockEntity, Stan
     public void submit(State state, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
         pose.pushPose();
         if (state.snow > 0) SnowCover.draw(state.block, state.snow, pose, part -> out.submitModelPart(part, pose, RenderTypes.entityCutout(SnowCover.TEXTURE), state.lightCoords, OverlayTexture.NO_OVERLAY, null));
-        if (state.block.getBlock() instanceof Canopy) lamps(state, pose, out);
+        if (isCanopy(state.block)) lamps(state, pose, out);
         else if (state.clothes != null) clothes(state, pose, out, camera);
         else if (state.banner != null) banner(state, pose, out);
         else if (!state.block.is(Content.hanging)) standing(state, pose, out);
         else if (!state.umbrellas.isEmpty()) hanging(state, pose, out);
         pose.popPose();
+    }
+
+    /** An umbrella on a line keeps rain off as well, but what is drawn there is the umbrella. */
+    private static boolean isCanopy(BlockState block) {
+        return block.getBlock() instanceof Canopy && !block.is(Content.hanging);
     }
 
     private static void standing(State state, PoseStack pose, SubmitNodeCollector out) {
